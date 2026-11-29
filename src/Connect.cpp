@@ -472,11 +472,11 @@ void CConnect::Update(void)
 				pFade->StartFadeOut(Mode::Tutorial);
 			}
 		}
-	}
-	else
-	{
-		// 誰かが準備解除、または未準備ならカウントをリセット
-		m_fCount = 3.0f;
+		else
+		{
+			// 誰かが準備解除、または未準備ならカウントをリセット
+			m_fCount = 3.0f;
+		}
 	}
 
 	// 参加要求は1回だけ送信
