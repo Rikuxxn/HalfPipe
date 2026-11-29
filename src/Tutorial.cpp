@@ -338,6 +338,11 @@ void CTutorial::Update(void)
 			pFade->StartFadeOut(Mode::Game);
 		}
 	}
+	else
+	{
+		// 誰かが準備解除、または未準備ならカウントをリセット
+		m_fCount = 3.0f;
+	}
 
 	// スキップ状態の設定
 	if (network)

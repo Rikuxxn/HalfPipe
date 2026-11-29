@@ -54,7 +54,7 @@ CConnect::CConnect() :
 	m_pJoinUI			(nullptr),
 	m_JoinRequestSent	(false),
 	m_PlayerSpawned		(false),
-	m_fCount			(2.0f)
+	m_fCount			(3.0f)
 {
 	// 値のクリア
 }
@@ -473,11 +473,11 @@ void CConnect::Update(void)
 			}
 		}
 	}
-	//else
-	//{
-	//	// 誰かが準備解除、または未準備ならカウントをリセット
-	//	m_fCount = 2.0f;
-	//}
+	else
+	{
+		// 誰かが準備解除、または未準備ならカウントをリセット
+		m_fCount = 3.0f;
+	}
 
 	// 参加要求は1回だけ送信
 	if (!m_JoinRequestSent)
