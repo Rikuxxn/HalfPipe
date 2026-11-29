@@ -383,19 +383,27 @@ void CConnect::Update(void)
 					continue;
 				}
 
-				// ‘ŠŽè‚ÌˆÊ’uE‰ñ“]‚ð”½‰f
-				transform->Position =
-				{
+				D3DXVECTOR3 position(
 					state.posX,
 					state.posY,
 					state.posZ
-				};
+				);
 
-				transform->Rotation.x = state.rotX;
-				transform->Rotation.y = state.rotY;
-				transform->Rotation.z = state.rotZ;
+				D3DXVECTOR3 rotation(
+					state.rotX,
+					state.rotY,
+					state.rotZ
+				);
+
+				D3DXQUATERNION quaternion(
+					state.quatX,
+					state.quatY,
+					state.quatZ,
+					state.quatW
+				);
 
 				player->UpdateNetworkMotion(state.isMoving != 0);
+				player->SetNetworkTransform(position, rotation, quaternion);
 			}
 		}
 	}
