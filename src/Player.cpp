@@ -756,6 +756,7 @@ void CPlayer::Update(void)
 				);
 			}
 		}
+
 		// ハーフパイプの面に合わせた姿勢制御
 		UpdateSurfaceAlignment(dt);
 	}
