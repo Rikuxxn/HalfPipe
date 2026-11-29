@@ -1042,7 +1042,7 @@ void CPlayer::UpdateReady(void)
 	auto network = CManager::Instance()->GetNetworkManager();
 
 	// TutorialƒV[ƒ“
-	if (CManager::Instance()->GetSceneManager()->GetMode() == CScene::Mode::Tutorial &/*& 
+	if (CManager::Instance()->GetSceneManager()->GetMode() == CScene::Mode::Tutorial /*&& 
 		!network->IsAllPlayersSkipWaiting()*/)
 	{
 		UpdateTutorialSkip();
