@@ -1042,14 +1042,14 @@ void CPlayer::UpdateReady(void)
 	auto network = CManager::Instance()->GetNetworkManager();
 
 	// Tutorialシーン
-	if (CManager::Instance()->GetSceneManager()->GetMode() == CScene::Mode::Tutorial && 
-		!network->IsAllPlayersSkipWaiting())
+	if (CManager::Instance()->GetSceneManager()->GetMode() == CScene::Mode::Tutorial &/*& 
+		!network->IsAllPlayersSkipWaiting()*/)
 	{
 		UpdateTutorialSkip();
 	}
 	// Connectシーン
-	else if(CManager::Instance()->GetSceneManager()->GetMode() == CScene::Mode::Connect &&
-		!network->IsAllPlayersReady())
+	else if(CManager::Instance()->GetSceneManager()->GetMode() == CScene::Mode::Connect /*&&
+		!network->IsAllPlayersReady()*/)
 	{
 		// 現在の準備完了処理
 		UpdateConnectReady();
