@@ -24,6 +24,7 @@ CNetworkManager::CNetworkManager() :
 	m_IsConnected			(false), 
 	m_IsJoined				(false),
 	m_IsGameReady			(false),
+	m_IsTutorialSkipped		(false),
 	m_IsGameFinish			(false),
 	m_HasPlayerLeft			(false),
 	m_LocalPlayerId			(255),
@@ -77,6 +78,7 @@ void CNetworkManager::Uninit(void)
 	m_IsJoined = false;
 	m_IsGameReady = false;
 	m_IsGameFinish = false;
+	m_IsTutorialSkipped = false;
 	m_LocalPlayerId = 255;
 
 	if (enet_linked_version() != 0)
@@ -393,6 +395,7 @@ void CNetworkManager::Disconnect(void)
     m_IsJoined = false;
     m_IsGameReady = false;
     m_IsGameFinish = false;
+	m_IsTutorialSkipped = false;
 
     m_LocalPlayerId = 255;
 
@@ -405,6 +408,7 @@ void CNetworkManager::Disconnect(void)
         m_PlayerStates[i] = {};
 
 		m_PlayerReady[i] = false;
+		m_PlayerSkipWaiting[i] = false;
     }
 
     OutputDebugStringA("[Network] サーバーから切断しました\n");
@@ -607,6 +611,39 @@ void CNetworkManager::OnReceive( ENetPeer* peer, ENetPacket* packet)
 			readyPacket.isReady
 			});
 	}
+	else if (header.type == Network::PacketType::PlayerSkipWaiting)
+	{
+		if (packet->dataLength < sizeof(Network::PlayerSkipPacket))
+		{
+			return;
+		}
+
+		Network::PlayerSkipPacket skipPacket{};
+		std::memcpy(&skipPacket, packet->data, sizeof(skipPacket));
+
+		const uint8_t playerId = skipPacket.playerId;
+
+		if (playerId >= Network::MAX_PLAYERS)
+		{
+			return;
+		}
+
+		// プレイヤーのスキップ状態を保存
+		m_PlayerSkipWaiting[skipPacket.playerId] = skipPacket.isSkipWaiting;
+
+		// ゲーム側に通知するためのキューに入れる
+		m_PlayerSkipQueue.push({
+			skipPacket.playerId,
+			skipPacket.isSkipWaiting
+			});
+	}
+	else if (header.type == Network::PacketType::TutorialSkip)
+	{
+		// チュートリアルスキップを受信
+		m_IsTutorialSkipped = true;
+
+		std::printf("[Network] チュートリアルスキップ\n");
+	}
 	else if (header.type == Network::PacketType::GameStart)
 	{
 		if (packet->dataLength < sizeof(Network::GameStartPacket))
@@ -724,6 +761,7 @@ void CNetworkManager::OnDisconnect(ENetPeer* peer)
 	m_IsJoined = false;
 	m_IsGameReady = false;
 	m_IsGameFinish = false;
+	m_IsTutorialSkipped = false;
 
 	m_LocalPlayerId = 255;
 
@@ -732,6 +770,7 @@ void CNetworkManager::OnDisconnect(ENetPeer* peer)
 		m_HasPlayerState[i] = false;
 		m_PlayerStates[i] = {};
 		m_PlayerReady[i] = false;
+		m_PlayerSkipWaiting[i] = false;
 		//m_PlayerGoalReached[i] = false;
 	}
 
@@ -969,6 +1008,19 @@ bool CNetworkManager::IsPlayerReady(uint8_t playerId) const
 }
 
 //=============================================================================
+// スキップ待ちか
+//=============================================================================
+bool CNetworkManager::IsPlayerSkipWaiting(uint8_t playerId) const
+{
+	if (playerId >= Network::MAX_PLAYERS)
+	{
+		return false;
+	}
+
+	return m_PlayerSkipWaiting[playerId];
+}
+
+//=============================================================================
 // 全参加プレイヤーの準備完了確認
 //=============================================================================
 bool CNetworkManager::IsAllPlayersReady(void) const
@@ -991,6 +1043,37 @@ bool CNetworkManager::IsAllPlayersReady(void) const
 
 		// 参加プレイヤーが未準備ならfalse
 		if (!m_PlayerReady[playerId])
+		{
+			return false;
+		}
+	}
+
+	return true;
+}
+
+//=============================================================================
+// 全参加プレイヤーのチュートリアルスキップ待ち確認
+//=============================================================================
+bool CNetworkManager::IsAllPlayersSkipWaiting(void) const
+{
+	// サーバーから受け取った参加プレイヤー一覧
+	const auto& playerIds = GetActivePlayerIds();
+
+	// 参加者がいなければ開始しない
+	if (playerIds.empty())
+	{
+		return false;
+	}
+
+	for (uint8_t playerId : playerIds)
+	{
+		if (playerId >= Network::MAX_PLAYERS)
+		{
+			continue;
+		}
+
+		// 参加プレイヤーが未準備ならfalse
+		if (!m_PlayerSkipWaiting[playerId])
 		{
 			return false;
 		}
@@ -1028,6 +1111,34 @@ void CNetworkManager::SendPlayerReady(bool isReady)
 }
 
 //=============================================================================
+// プレイヤーのスキップ状態を送信
+//=============================================================================
+void CNetworkManager::SendPlayerSkipWaiting(bool isWaiting)
+{
+	if (!m_IsConnected || !m_IsJoined)
+	{
+		return;
+	}
+
+	Network::PlayerSkipPacket packet{};
+
+	packet.header.type = Network::PacketType::PlayerSkipWaiting;
+	packet.header.size = sizeof(packet);
+
+	packet.isSkipWaiting = isWaiting;
+
+	ENetPacket* sendPacket = enet_packet_create(
+		&packet,
+		sizeof(packet),
+		ENET_PACKET_FLAG_RELIABLE);
+
+	if (sendPacket)
+	{
+		enet_peer_send(m_ServerPeer, 0, sendPacket);
+	}
+}
+
+//=============================================================================
 // 準備状態をキューから取り出す
 //=============================================================================
 bool CNetworkManager::PopPlayerReady(PlayerReadyInfo& info)
@@ -1039,6 +1150,22 @@ bool CNetworkManager::PopPlayerReady(PlayerReadyInfo& info)
 
 	info = m_PlayerReadyQueue.front();
 	m_PlayerReadyQueue.pop();
+
+	return true;
+}
+
+//=============================================================================
+// スキップ状態をキューから取り出す
+//=============================================================================
+bool CNetworkManager::PopPlayerSkipWaiting(PlayerSkipInfo& info)
+{
+	if (m_PlayerSkipQueue.empty())
+	{
+		return false;
+	}
+
+	info = m_PlayerSkipQueue.front();
+	m_PlayerSkipQueue.pop();
 
 	return true;
 }

@@ -34,6 +34,8 @@ namespace Network
 		JoinAccepted,
 		JoinRejected,
 		PlayerReady,
+		PlayerSkipWaiting,
+		TutorialSkip,
 		GameStart,
 		AddScore,
 		PlayerScore,
@@ -115,6 +117,17 @@ namespace Network
 		PacketHeader header;
 		uint8_t playerId = 255;
 		bool isReady = false;
+	};
+
+	//============================================================
+	// スキップ
+	// 
+	//============================================================
+	struct PlayerSkipPacket
+	{
+		PacketHeader header;
+		uint8_t playerId = 255;
+		bool isSkipWaiting = false;
 	};
 
 	//============================================================

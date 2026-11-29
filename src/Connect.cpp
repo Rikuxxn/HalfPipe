@@ -54,7 +54,7 @@ CConnect::CConnect() :
 	m_pJoinUI			(nullptr),
 	m_JoinRequestSent	(false),
 	m_PlayerSpawned		(false),
-	m_fCount			(3.0f)
+	m_fCount			(2.0f)
 {
 	// 値のクリア
 }
@@ -457,7 +457,7 @@ void CConnect::Update(void)
 		//============================================================
 		// 参加プレイヤー全員が準備完了になったらゲーム開始
 		//============================================================
-		if (network->IsAllPlayersReady()/*network->IsGameReady()*/)
+		if (network->IsAllPlayersReady())
 		{
 			// デルタタイムの取得
 			float dt = CManager::Instance()->GetTimeSystem()->GetDeltaTime();
@@ -468,15 +468,15 @@ void CConnect::Update(void)
 			{
 				m_fCount = 0.0f;
 
-				// ゲーム画面に移行
-				pFade->StartFadeOut(Mode::Game);
+				// チュートリアル画面に移行
+				pFade->StartFadeOut(Mode::Tutorial);
 			}
 		}
 	}
 	//else
 	//{
 	//	// 誰かが準備解除、または未準備ならカウントをリセット
-	//	m_fCount = 3.0f;
+	//	m_fCount = 2.0f;
 	//}
 
 	// 参加要求は1回だけ送信

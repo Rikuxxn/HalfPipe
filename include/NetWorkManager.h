@@ -32,6 +32,12 @@ public:
 		bool isReady = false;
 	};
 
+	struct PlayerSkipInfo
+	{
+		uint8_t playerId = 255;
+		bool isSkipWaiting = false;
+	};
+
 	struct PointCircleScoredInfo
 	{
 		uint32_t BasketId;
@@ -89,9 +95,13 @@ public:
 	void ResetGameFinish(void) { m_IsGameFinish = false; }
 	void ResetGameSession(void);
 	bool IsPlayerReady(uint8_t playerId) const;
+	bool IsPlayerSkipWaiting(uint8_t playerId) const;
 	bool IsAllPlayersReady(void) const;
+	bool IsAllPlayersSkipWaiting(void) const;	// 全員のスキップ待ち確認
 	void SendPlayerReady(bool isReady);
+	void SendPlayerSkipWaiting(bool isWaiting);	// スキップ待ち状態の送信
 	bool PopPlayerReady(PlayerReadyInfo& info);
+	bool PopPlayerSkipWaiting(PlayerSkipInfo& info);
 	bool PopPointCircleScored(PointCircleScoredInfo& info);
 	void SendPointCircleScored(uint32_t basketId, uint32_t circleId);
 	void SendAddScore(int point);
@@ -128,10 +138,14 @@ private:
 	bool						m_IsJoined;
 	bool						m_IsGameReady;
 	bool						m_IsGameFinish;
+	bool						m_IsTutorialSkipped;
 	bool						m_HasPlayerLeft;
 	bool						m_PlayerReady[Network::MAX_PLAYERS] = {};
+	bool						m_PlayerSkipWaiting[Network::MAX_PLAYERS] = {};
+
 
 	std::queue<PlayerReadyInfo> m_PlayerReadyQueue;
+	std::queue<PlayerSkipInfo> m_PlayerSkipQueue;
 
 	std::queue<PointCircleScoredInfo> m_PointCircleScoredQueue;
 

@@ -61,6 +61,7 @@ public:
 
     void SendPlayerTransform(void);
     void SetReady(bool isReady);
+    void SetSkipWaiting(bool isWaiting);
 
     // ネットワーク位置設定
     void SetNetworkTransform(

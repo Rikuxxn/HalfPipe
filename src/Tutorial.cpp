@@ -320,11 +320,14 @@ void CTutorial::Update(void)
 	//	}
 	//}
 
-	// デルタタイムの取得
-	float dt = CManager::Instance()->GetTimeSystem()->GetDeltaTime();
-
-	if (network && network->IsGameFinish())
+	//============================================================
+	// 参加プレイヤー全員がスキップ待ちになったらゲーム開始
+	//============================================================
+	if (network->IsAllPlayersSkipWaiting())
 	{
+		// デルタタイムの取得
+		float dt = CManager::Instance()->GetTimeSystem()->GetDeltaTime();
+
 		m_fCount -= dt;
 
 		if (pFade->GetFade() == CFade::FADE_NONE && m_fCount <= 0.0f)
@@ -336,20 +339,19 @@ void CTutorial::Update(void)
 		}
 	}
 
-	// スキップ
-	if (network->IsJoined())
+	// スキップ状態の設定
+	if (network)
 	{
-		// 全員が準備完了になったら
-		if (network->IsGameReady())
+		CNetworkManager::PlayerSkipInfo info;
+
+		while (network->PopPlayerSkipWaiting(info))
 		{
-			m_fCount -= dt;
+			// 該当するプレイヤーを取得
+			auto player = FindPlayerById(info.playerId);
 
-			if (pFade->GetFade() == CFade::FADE_NONE && m_fCount <= 0.0f)
+			if (player)
 			{
-				m_fCount = 0.0f;
-
-				// ゲーム画面に移行
-				pFade->StartFadeOut(Mode::Game);
+				player->SetSkipWaiting(info.isSkipWaiting);
 			}
 		}
 	}
@@ -360,31 +362,44 @@ void CTutorial::Update(void)
 	{
 		if (network && network->IsConnected())
 		{
-			auto players = FindGameObjects<CPlayer>();
-
-			for (auto player : players)
+			for (uint8_t playerId = 0;
+				playerId < Network::MAX_PLAYERS;
+				++playerId)
 			{
+				Network::PlayerState state{};
+
+				// サーバーから状態を受信していないIDは処理しない
+				if (!network->GetPlayerState(playerId, state))
+				{
+					continue;
+				}
+
+				// Snapshotに含まれるPlayerIDと配列添字を確認
+				if (state.playerId != playerId)
+				{
+					continue;
+				}
+
+				// 自分のプレイヤーは参加確定後の処理で生成する
+				if (network->IsJoined() &&
+					playerId == network->GetLocalPlayerId())
+				{
+					continue;
+				}
+
+				// 生成されたプレイヤーを取得
+				CPlayer* player = FindPlayerById(playerId);
+
 				if (!player)
 				{
 					continue;
 				}
 
-				// 自分のPlayerは自分で操作する
+				// サーバーから受信済みの準備状態を反映
+				player->SetSkipWaiting(network->IsPlayerSkipWaiting(playerId));
+
+				// 自分のプレイヤーはローカル側で制御
 				if (player->IsLocalPlayer())
-				{
-					continue;
-				}
-
-				uint8_t playerId = player->GetPlayerId();
-
-				if (playerId >= Network::MAX_PLAYERS)
-				{
-					continue;
-				}
-
-				Network::PlayerState state{};
-
-				if (!network->GetPlayerState(playerId, state))
 				{
 					continue;
 				}

@@ -582,10 +582,10 @@ HRESULT CPlayer::TutorialInit(void)
 		return E_FAIL;
 	}
 
-	// 準備UIオブジェクトの生成
+	// スキップUIオブジェクトの生成
 	m_pReadyUI = scene->CreateObject();
 
-	m_pReadyUI->SetTag("ReadyUI");
+	m_pReadyUI->SetTag("SkipUI");
 
 	// UIコンポーネント
 	auto uiReady = m_pReadyUI->AddComponent<CUIComponent>();
@@ -790,11 +790,8 @@ void CPlayer::Update(void)
 	}
 #endif
 
-	if (!network->IsAllPlayersReady())
-	{
-		// プレイヤーの準備・スキップ処理
-		UpdateReady();
-	}
+	// プレイヤーの準備・スキップ処理
+	UpdateReady();
 
 	// エイムコンポーネント取得
 	auto aim = GetComponent<CAimComponent>();
@@ -992,8 +989,11 @@ void CPlayer::UpdateTutorialSkip(void)
 	auto keyboard = CManager::Instance()->GetInput()->GetKeyboard();
 	auto joypad = CManager::Instance()->GetInput()->GetJoypad();
 
-	// STARTボタン
-	if (keyboard->GetTrigger(DIK_RETURN) ||
+	// サーバーへ準備完了を送信
+	auto network = CManager::Instance()->GetNetworkManager();
+
+	// STARTボタン/TAB
+	if (keyboard->GetTrigger(DIK_TAB) ||
 		joypad->GetTrigger(CInputJoypad::JOYKEY_START))
 	{
 		// スキップ待ち状態を切り替える
@@ -1008,11 +1008,27 @@ void CPlayer::UpdateTutorialSkip(void)
 			{
 				// スキップ待ち
 				skipUI->SetUVFrame(2, 3);
+
+				// 準備完了状態
+				m_IsReady = true;
+
+				if (network)
+				{
+					network->SendPlayerSkipWaiting(true);
+				}
 			}
 			else
 			{
 				// 通常状態
 				skipUI->SetUVFrame(1, 3);
+
+				// 準備完了状態解除
+				m_IsReady = false;
+
+				if (network)
+				{
+					network->SendPlayerSkipWaiting(false);
+				}
 			}
 		}
 	}
@@ -1026,11 +1042,14 @@ void CPlayer::UpdateReady(void)
 	auto network = CManager::Instance()->GetNetworkManager();
 
 	// Tutorialシーン
-	if (CManager::Instance()->GetSceneManager()->GetMode() == CScene::Mode::Tutorial)
+	if (CManager::Instance()->GetSceneManager()->GetMode() == CScene::Mode::Tutorial && 
+		!network->IsAllPlayersSkipWaiting())
 	{
 		UpdateTutorialSkip();
 	}
-	else 
+	// Connectシーン
+	else if(CManager::Instance()->GetSceneManager()->GetMode() == CScene::Mode::Connect &&
+		!network->IsAllPlayersReady())
 	{
 		// 現在の準備完了処理
 		UpdateConnectReady();
@@ -1413,6 +1432,35 @@ void CPlayer::SetReady(bool isReady)
 	}
 
 	if (isReady)
+	{
+		readyUI->SetUVFrame(2, 3);
+	}
+	else
+	{
+		readyUI->SetUVFrame(1, 3);
+	}
+}
+
+//=============================================================================
+// スキップ状態の設定
+//=============================================================================
+void CPlayer::SetSkipWaiting(bool isWaiting)
+{
+	m_IsReady = isWaiting;
+
+	if (!m_pReadyUI)
+	{
+		return;
+	}
+
+	auto readyUI = m_pReadyUI->GetComponent<CUIComponent>();
+
+	if (!readyUI)
+	{
+		return;
+	}
+
+	if (isWaiting)
 	{
 		readyUI->SetUVFrame(2, 3);
 	}
