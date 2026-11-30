@@ -231,7 +231,7 @@ void CGame::Update(void)
 #endif
 
 	// P‚Åƒ|[ƒYON/OFF
-	if (pKeyboard->GetTrigger(DIK_P) || pJoypad->GetTrigger(CInputJoypad::JOYKEY_START))
+	if (pKeyboard->GetTrigger(DIK_P)/* || pJoypad->GetTrigger(CInputJoypad::JOYKEY_START)*/)
 	{
 		bool pause = !m_PauseManager->IsEnable();
 
