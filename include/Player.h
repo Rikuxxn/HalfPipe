@@ -146,7 +146,7 @@ private:
 
     // 送信間隔
     float m_NetworkSendTimer = 0.0f;
-    float m_NetworkSendInterval = 0.05f;
+    float m_NetworkSendInterval = 0.01f;
 
     // ハーフパイプの面に沿って向きを変える用
     D3DXVECTOR3     m_SurfaceNormal;        // 面の法線
