@@ -757,14 +757,17 @@ void CNetworkManager::OnDisconnect(ENetPeer* peer)
 
 	m_ServerPeer = nullptr;
 
+	// 接続状態をリセット
 	m_IsConnected = false;
 	m_IsJoined = false;
 	m_IsGameReady = false;
 	m_IsGameFinish = false;
 	m_IsTutorialSkipped = false;
 
+	// ローカルプレイヤーIDを初期化
 	m_LocalPlayerId = 255;
 
+	// プレイヤー情報を初期化
 	for (uint8_t i = 0; i < Network::MAX_PLAYERS; ++i)
 	{
 		m_HasPlayerState[i] = false;
@@ -772,6 +775,15 @@ void CNetworkManager::OnDisconnect(ENetPeer* peer)
 		m_PlayerReady[i] = false;
 		m_PlayerSkipWaiting[i] = false;
 		//m_PlayerGoalReached[i] = false;
+	}
+
+	// 参加プレイヤー情報を初期化
+	m_ActivePlayerIds.clear();
+
+	// 受信キューを初期化
+	while (!m_PlayerReadyQueue.empty())
+	{
+		m_PlayerReadyQueue.pop();
 	}
 
 	OutputDebugStringA("[Network] サーバーから切断されました\n");
