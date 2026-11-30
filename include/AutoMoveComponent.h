@@ -79,10 +79,10 @@ public:
     void UpdateJump(float deltaTime);
 
     // 自動移動開始
-    void StartAutoMove(void)
+    void StartAutoMove(int restartpoint = 1)
     {
         m_IsAutoMove = true;
-        m_CurrentMovePoint = 1;
+        m_CurrentMovePoint = restartpoint;
     }
 
     // 自動移動停止
@@ -101,6 +101,9 @@ public:
 
     // ポイント削除
     void ClearMovePoints(void);
+
+    // 現在のポイントの取得
+    int GetCurrentMovePoint(void) { return m_CurrentMovePoint; }
 
     // 自動移動中か
     bool IsAutoMove(void) const

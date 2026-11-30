@@ -819,10 +819,6 @@ void CPlayer::Update(void)
 				ballThrow->SetThrowNum(50);
 				count->SetCount(ballThrow->GetCurrentThrowCount());
 			}
-
-			transform->Position = { -400.0f, 580.0f, -1330.0f };
-			autoMove->ResetAutoMove();
-			autoMove->StartAutoMove();
 		}
 	}
 

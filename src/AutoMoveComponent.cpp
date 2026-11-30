@@ -81,6 +81,8 @@ void CAutoMoveComponent::ResetAutoMove(void)
 		m_MovePoints = m_OriginalMovePoints;
 	}
 
+	//m_CurrentPoint = {};
+
 	m_CurrentMovePoint = 1;
 	m_CurrentMovePointMinas = 0;
 	m_CurrentMovePointPlus = 2;
@@ -147,10 +149,10 @@ void CAutoMoveComponent::AddMovePoint(const D3DXVECTOR3& position, MovePointType
 
 	m_MovePoints.push_back(point);
 
-//#ifdef _DEBUG
-//	// デバッグ用自動移動ポイントモデルの生成
-//	CreateMovePointObject(position, type);
-//#endif
+#ifdef _DEBUG
+	// デバッグ用自動移動ポイントモデルの生成
+	CreateMovePointObject(position, type);
+#endif
 }
 
 //=============================================================================
@@ -205,6 +207,7 @@ void CAutoMoveComponent::UpdateAutoMove(float deltaTime)
 
 	// 現在の移動ポイント
 	MovePoint& currentPoint = m_MovePoints[m_CurrentMovePoint];
+
 	MovePoint& NextPoint = m_MovePoints[m_CurrentMovePoint+1];
 	if (NextPoint.Type == MovePointType::JumpBranch)
 	{
@@ -977,11 +980,11 @@ void CAutoMoveComponent::LoadMovePoint(const char* filename)
 			point.Type = type;
 
 			m_MovePoints.push_back(point);
-//
-//#ifdef _DEBUG
-//			// ポイントデバッグ表示用モデルの生成
-//			CreateMovePointObject(position, type);
-//#endif
+
+#ifdef _DEBUG
+			// ポイントデバッグ表示用モデルの生成
+			CreateMovePointObject(position, type);
+#endif
 		}
 	}
 

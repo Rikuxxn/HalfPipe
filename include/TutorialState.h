@@ -33,8 +33,6 @@ public:
 private:
 
 	float m_fTime = 0.0f;
-
-	CGameObject* m_Text;
 };
 
 //*****************************************************************************
@@ -49,10 +47,6 @@ public:
 	void OnExit(CTutorial* /*pTutorial*/) override {}
 
 private:
-	float m_fTime = 0.0f;
-
-	// îwåi UI
-	CGameObject* m_pBackUI;
 
 };
 
@@ -63,17 +57,12 @@ class CLandingTimingState :public StateBase<CTutorial>
 {
 public:
 
-	void OnStart(CTutorial* /*pTutorial*/) override;
+	void OnStart(CTutorial* pTutorial) override;
 	void OnUpdate(CTutorial* /*pTutorial*/) override;
-	void OnExit(CTutorial* /*pTutorial*/) override;
+	void OnExit(CTutorial* pTutorial) override;
 
 private:
 	float m_fTime = 0.0f;
-
-	// îwåi UI
-	CGameObject* m_pBackUI;
-
-	CGameObject* m_Text;
 };
 
 //*****************************************************************************
@@ -88,10 +77,6 @@ public:
 	void OnExit(CTutorial* /*pTutorial*/) override {}
 
 private:
-	float m_fTime = 0.0f;
-
-	// îwåi UI
-	CGameObject* m_pBackUI;
 };
 
 //*****************************************************************************
@@ -101,17 +86,12 @@ class CJumpTimingState :public StateBase<CTutorial>
 {
 public:
 
-	void OnStart(CTutorial* /*pTutorial*/) override;
+	void OnStart(CTutorial* pTutorial) override;
 	void OnUpdate(CTutorial* /*pTutorial*/) override;
-	void OnExit(CTutorial* /*pTutorial*/) override;
+	void OnExit(CTutorial* pTutorial) override;
 
 private:
 	float m_fTime = 0.0f;
-
-	// îwåi UI
-	CGameObject* m_pBackUI;
-
-	CGameObject* m_Text;
 };
 
 //*****************************************************************************
@@ -126,7 +106,38 @@ public:
 	void OnExit(CTutorial* /*pTutorial*/) override {}
 
 private:
+};
+
+//*****************************************************************************
+// ìäù±ê‡ñæèÛë‘
+//*****************************************************************************
+class CThrowState :public StateBase<CTutorial>
+{
+public:
+
+	void OnStart(CTutorial* pTutorial) override;
+	void OnUpdate(CTutorial* /*pTutorial*/) override;
+	void OnExit(CTutorial* pTutorial) override;
+
+private:
 	float m_fTime = 0.0f;
+
+};
+
+//*****************************************************************************
+// ìäù±ó˚èKèÛë‘
+//*****************************************************************************
+class CThrowPracticeState :public StateBase<CTutorial>
+{
+public:
+
+	void OnStart(CTutorial* /*pTutorial*/) override;
+	void OnUpdate(CTutorial* /*pTutorial*/) override;
+	void OnExit(CTutorial* /*pTutorial*/) override {}
+
+private:
+	float m_fTime = 0.0f;
+
 };
 
 #endif

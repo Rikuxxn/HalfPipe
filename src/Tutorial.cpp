@@ -143,8 +143,35 @@ HRESULT CTutorial::Init(void)
 	//	score->SetScore(0);
 	//}
 
+	////-----------------------------------------------------
+	//// JSONに保存したUI (「点」 UI)
+	////-----------------------------------------------------
+	//{
+	//	// UIアニメーションデータの読み込み
+	//	auto uiManager = CManager::Instance()->GetUIAnimationManager();
+
+	//	if (uiManager)
+	//	{
+	//		uiManager->Load("data/UIAnimation/Point.json");
+	//	}
+
+	//	// 登録済みのUIデータを取得
+	//	UIAnimationData* data = uiManager->GetData("Point");
+
+	//	// UI生成
+	//	m_pPointUI = CUIFactory::Create(this, *data);
+
+	//	// 最初は非表示
+	//	auto sprite = m_pPointUI->GetComponent<CSpriteRenderComponent>();
+
+	//	if (sprite)
+	//	{
+	//		sprite->SetIsVisible(true);
+	//	}
+	//}
+
 	//-----------------------------------------------------
-	// JSONに保存したUI (「点」 UI)
+	// JSONに保存したUI (Back UI)
 	//-----------------------------------------------------
 	{
 		// UIアニメーションデータの読み込み
@@ -152,49 +179,77 @@ HRESULT CTutorial::Init(void)
 
 		if (uiManager)
 		{
-			uiManager->Load("data/UIAnimation/Point.json");
+			uiManager->Load("data/UIAnimation/TutorialBack.json");
 		}
 
 		// 登録済みのUIデータを取得
-		UIAnimationData* data = uiManager->GetData("Point");
+		UIAnimationData* data = uiManager->GetData("Back");
 
 		// UI生成
-		m_pPointUI = CUIFactory::Create(this, *data);
+		m_pBackUI = CUIFactory::Create(this, *data);
 
 		// 最初は非表示
-		auto sprite = m_pPointUI->GetComponent<CSpriteRenderComponent>();
+		auto sprite = m_pBackUI->GetComponent<CSpriteRenderComponent>();
 
 		if (sprite)
 		{
-			sprite->SetIsVisible(true);
+			sprite->SetIsVisible(false);
+		}
+
+		// UIアニメーションコンポーネントの取得
+		auto anim = m_pBackUI->GetComponent<CUIAnimationComponent>();
+
+		// アニメーション再生
+		if (anim)
+		{
+			anim->Stop();
+			//anim->PlayAnimation("FadeIn");
 		}
 	}
 
-	// チュートリアルUIオブジェクトの生成
-	m_pTutorialUI = CreateObject();
-
-	m_pTutorialUI->SetTag("TutorialUI");
-
-	// UIコンポーネント
-	auto uiReady = m_pTutorialUI->AddComponent<CUIComponent>();
-
-	auto& readyTransform = uiReady->GetTransform();
-	readyTransform.Position = { 0.5f, 0.18f };
-	readyTransform.Alpha = 1.0f;
-	readyTransform.Scale = { 0.0035f, 0.0025f };
-
-	// スプライトコンポーネントに追加
-	auto spriteReady = m_pTutorialUI->AddComponent<CSpriteRenderComponent>();
-
-	// 描画順の設定
-	spriteReady->SetLayer(RenderLayer::UI);
-
-	// テクスチャの設定
-	spriteReady->SetTexture("data/TEXTURE/Tutorial_Text.png");
-
-	if (uiReady)
+	//-----------------------------------------------------
+	// JSONに保存したUI (Tutorial UI)
+	//-----------------------------------------------------
 	{
-		uiReady->SetUVFrame(0, 3);
+		// UIアニメーションデータの読み込み
+		auto uiManager = CManager::Instance()->GetUIAnimationManager();
+
+		if (uiManager)
+		{
+			uiManager->Load("data/UIAnimation/TutorialUI.json");
+		}
+
+		// 登録済みのUIデータを取得
+		UIAnimationData* data = uiManager->GetData("TutorialUI");
+
+		// UI生成
+		m_pTutorialUI = CUIFactory::Create(this, *data);
+
+		// 最初は非表示
+		auto sprite = m_pTutorialUI->GetComponent<CSpriteRenderComponent>();
+
+		if (sprite)
+		{
+			sprite->SetIsVisible(false);
+		}
+
+		// UIコンポーネント
+		auto ui = m_pTutorialUI->GetComponent<CUIComponent>();
+
+		if (ui)
+		{
+			ui->SetUVFrame(0, 3);
+		}
+
+		// UIアニメーションコンポーネントの取得
+		auto anim = m_pTutorialUI->GetComponent<CUIAnimationComponent>();
+
+		// アニメーション再生
+		if (anim)
+		{
+			anim->Stop();
+			//anim->PlayAnimation("FadeIn");
+		}
 	}
 
 	// インスタンスのポインタを渡す

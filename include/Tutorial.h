@@ -29,26 +29,6 @@ public:
 	CTutorial();
 	~CTutorial();
 
-	D3DXVECTOR3 GetSpawnPosition(void)
-	{
-		return
-		{
-			-400.0f,
-			580.0f,
-			-1330.0f
-		};
-	}
-
-	D3DXVECTOR3 GetSpawnRotation(void)
-	{
-		return
-		{
-			0.0f,
-			180.0f,
-			0.0f
-		};
-	}
-
 	// プレイヤー生成
 	void SpawnPlayer(uint8_t playerId);
 
@@ -60,11 +40,17 @@ public:
 	void Update(void) override;
 	void Draw(void) override;
 
+	CGameObject* GetTutorialUI(void) { return m_pTutorialUI; }
+	CGameObject* GetBackUI(void) { return m_pBackUI; }
+
 private:
 	std::unique_ptr<CSky> m_pSky;
 
 	// 「点」 UI
 	CGameObject* m_pPointUI;
+
+	// 背景UI
+	CGameObject* m_pBackUI;
 
 	// チュートリアルUI
 	CGameObject* m_pTutorialUI;
