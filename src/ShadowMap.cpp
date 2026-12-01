@@ -18,9 +18,16 @@
 #include "TransformComponent.h"
 #include "GameTime.h"
 #include "EnvironmentUtility.h"
+#include <cmath>
 
 // 名前空間の使用
 using namespace EnvironmentUtil;
+
+namespace
+{
+    constexpr UINT SHADOW_MAP_RESOLUTION = 3072;
+    constexpr float SHADOW_ORTHO_SIZE = 3600.0f;
+}
 
 
 //=============================================================================
@@ -52,13 +59,22 @@ HRESULT CShadowMap::Init(void)
     m_RenderTarget = std::make_unique<CRenderTarget>();
 
     // レンダーターゲット生成
-    m_RenderTarget->Create(
-        2048,
-        2048,
+    HRESULT hr = m_RenderTarget->Create(
+        SHADOW_MAP_RESOLUTION,
+        SHADOW_MAP_RESOLUTION,
         D3DFMT_A8R8G8B8,
         D3DFMT_D24S8);
 
-    return S_OK;
+    if (FAILED(hr))
+    {
+        hr = m_RenderTarget->Create(
+            2048,
+            2048,
+            D3DFMT_A8R8G8B8,
+            D3DFMT_D24S8);
+    }
+
+    return hr;
 }
 
 //=============================================================================
@@ -73,13 +89,15 @@ void CShadowMap::Begin(void)
 
     vp.X = 0;
     vp.Y = 0;
-    vp.Width = 2048;
-    vp.Height = 2048;
+    vp.Width = m_RenderTarget->GetWidth();
+    vp.Height = m_RenderTarget->GetHeight();
     vp.MinZ = 0.0f;
     vp.MaxZ = 1.0f;
 
     // デバイスの取得
     auto device = CManager::Instance()->GetRenderer()->GetDevice();
+
+    device->GetViewport(&m_BackupViewport);
 
     device->SetViewport(&vp);
 
@@ -114,7 +132,7 @@ void CShadowMap::Begin(void)
     }
     else
     {
-        /*m_LightDir = D3DXVECTOR3(0, -1, 0);*/
+        m_LightDir = D3DXVECTOR3(0.0f, -1.0f, 0.0f);
     }
 
     //---------------------------------
@@ -166,20 +184,36 @@ void CShadowMap::Begin(void)
         }
     }
 
-    D3DXVECTOR3 lightPos = center - m_LightDir * distance;
+    D3DXVECTOR3 forward = m_LightDir;
+    D3DXVec3Normalize(&forward, &forward);
+
+    D3DXVECTOR3 up(0, 1, 0);
+    if (fabs(forward.y) > 0.95f)
+    {
+        up = D3DXVECTOR3(0.0f, 0.0f, 1.0f);
+    }
+
+    D3DXVECTOR3 lightRight;
+    D3DXVec3Cross(&lightRight, &up, &forward);
+    D3DXVec3Normalize(&lightRight, &lightRight);
+
+    D3DXVECTOR3 lightUp;
+    D3DXVec3Cross(&lightUp, &forward, &lightRight);
+    D3DXVec3Normalize(&lightUp, &lightUp);
+
+    const float worldUnitsPerTexel = SHADOW_ORTHO_SIZE / static_cast<float>(m_RenderTarget->GetWidth());
+    const float centerRight = D3DXVec3Dot(&center, &lightRight);
+    const float centerUp = D3DXVec3Dot(&center, &lightUp);
+    center += lightRight * (std::round(centerRight / worldUnitsPerTexel) * worldUnitsPerTexel - centerRight);
+    center += lightUp * (std::round(centerUp / worldUnitsPerTexel) * worldUnitsPerTexel - centerUp);
+
+    D3DXVECTOR3 lightPos = center - forward * distance;
 
     //---------------------------------
     // 注視点
     //---------------------------------
 
     D3DXVECTOR3 target = center;
-
-    D3DXVECTOR3 up(0, 1, 0);
-
-    if (fabs(m_LightDir.y) > 0.95f)
-    {
-        up = D3DXVECTOR3(0.0f, 0.0f, 1.0f);
-    }
 
     D3DXMatrixLookAtLH(
         &m_View,
@@ -193,8 +227,8 @@ void CShadowMap::Begin(void)
 
     D3DXMatrixOrthoLH(
         &m_Projection,
-        5000.0f,
-        5000.0f,
+        SHADOW_ORTHO_SIZE,
+        SHADOW_ORTHO_SIZE,
         10.0f,
         4500.0f);
 }
@@ -205,6 +239,7 @@ void CShadowMap::Begin(void)
 void CShadowMap::End(void)
 {
     m_RenderTarget->End();
+    CManager::Instance()->GetRenderer()->GetDevice()->SetViewport(&m_BackupViewport);
 }
 
 //=============================================================================
@@ -215,8 +250,18 @@ IDirect3DTexture9* CShadowMap::GetShadowTexture(void) const
     return m_RenderTarget->GetTexture();
 }
 
+UINT CShadowMap::GetWidth(void) const
+{
+    return m_RenderTarget ? m_RenderTarget->GetWidth() : 0;
+}
+
+UINT CShadowMap::GetHeight(void) const
+{
+    return m_RenderTarget ? m_RenderTarget->GetHeight() : 0;
+}
+
 //=============================================================================
-// デバイスロスト時
+// Device reset
 //=============================================================================
 void CShadowMap::OnLostDevice(void)
 {
