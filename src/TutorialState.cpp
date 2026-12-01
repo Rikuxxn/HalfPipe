@@ -321,7 +321,7 @@ void CAccumulationPracticeState::OnUpdate(CTutorial* /*pTutorial*/)
 	// プレイヤーの取得
 	auto player = scene->FindGameObject<CPlayer>();
 
-	if (player)
+	if (player && player->IsLocalPlayer())
 	{
 		auto autoMove = player->GetComponent<CAutoMoveComponent>();
 
@@ -411,7 +411,7 @@ void CJumpTimingState::OnStart(CTutorial* pTutorial)
 	// プレイヤーの取得
 	auto player = scene->FindGameObject<CPlayer>();
 
-	if (player)
+	if (player && player->IsLocalPlayer())
 	{
 		auto autoMove = player->GetComponent<CAutoMoveComponent>();
 
@@ -487,7 +487,7 @@ void CJumpPracticeState::OnStart(CTutorial* /*pTutorial*/)
 	// プレイヤーの取得
 	auto player = scene->FindGameObject<CPlayer>();
 
-	if (player)
+	if (player && player->IsLocalPlayer())
 	{
 		auto autoMove = player->GetComponent<CAutoMoveComponent>();
 
@@ -514,7 +514,7 @@ void CJumpPracticeState::OnUpdate(CTutorial* /*pTutorial*/)
 	// プレイヤーの取得
 	auto player = scene->FindGameObject<CPlayer>();
 
-	if (player)
+	if (player && player->IsLocalPlayer())
 	{
 		auto autoMove = player->GetComponent<CAutoMoveComponent>();
 
@@ -604,7 +604,7 @@ void CThrowState::OnStart(CTutorial* pTutorial)
 	// プレイヤーの取得
 	auto player = scene->FindGameObject<CPlayer>();
 
-	if (player)
+	if (player && player->IsLocalPlayer())
 	{
 		auto autoMove = player->GetComponent<CAutoMoveComponent>();
 
@@ -680,7 +680,7 @@ void CThrowPracticeState::OnStart(CTutorial* /*pTutorial*/)
 	// プレイヤーの取得
 	auto player = scene->FindGameObject<CPlayer>();
 
-	if (player)
+	if (player && player->IsLocalPlayer())
 	{
 		auto autoMove = player->GetComponent<CAutoMoveComponent>();
 
@@ -707,7 +707,7 @@ void CThrowPracticeState::OnUpdate(CTutorial* /*pTutorial*/)
 	// プレイヤーの取得
 	auto player = scene->FindGameObject<CPlayer>();
 
-	if (player)
+	if (player && player->IsLocalPlayer())
 	{
 		auto transform = player->GetComponent<CTransformComponent>();
 		auto autoMove = player->GetComponent<CAutoMoveComponent>();
