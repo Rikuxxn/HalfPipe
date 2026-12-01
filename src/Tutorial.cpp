@@ -48,11 +48,12 @@
 // コンストラクタ
 //=============================================================================
 CTutorial::CTutorial() :
-	m_pPointUI(nullptr),
-	m_pTutorialUI (nullptr),
-	m_nReadyCount(0),
-	m_fCount(3.0f),
-	m_IsGameStart(false)
+	m_pPointUI		(nullptr),
+	m_pTutorialUI	(nullptr),
+	m_nReadyCount	(0),
+	m_fCount		(3.0f),
+	m_IsGameStart	(false),
+	m_IsTutorialCmp (false)
 {
 	// 値のクリア
 }

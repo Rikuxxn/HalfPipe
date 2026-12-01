@@ -40,6 +40,9 @@ public:
 	void Update(void) override;
 	void Draw(void) override;
 
+	void SetTutorialCmp(bool flag) { m_IsTutorialCmp = flag; }
+	bool IsTutorialCmp(void)const { return m_IsTutorialCmp; }
+
 	CGameObject* GetTutorialUI(void) { return m_pTutorialUI; }
 	CGameObject* GetBackUI(void) { return m_pBackUI; }
 
@@ -58,6 +61,7 @@ private:
 	int m_nReadyCount;		// 準備カウント
 	float m_fCount;			// 画面遷移カウント
 	bool m_IsGameStart;		// ゲーム開始フラグ
+	bool m_IsTutorialCmp;	// チュートリアル完了フラグ
 
 	// ステートを管理するクラスのインスタンス
 	StateMachine<CTutorial> m_stateMachine;

@@ -183,6 +183,11 @@ void CLandingTimingState::OnStart(CTutorial* pTutorial)
 {
 	m_fTime = 2.0f;
 
+	if (pTutorial->IsTutorialCmp())
+	{
+		return;
+	}
+
 	// シーン取得
 	auto scene = CManager::Instance()->GetSceneManager()->GetScene();
 
@@ -868,7 +873,7 @@ void CThrowPracticeState::OnStart(CTutorial* /*pTutorial*/)
 //=============================================================================
 // 投擲練習状態の更新処理
 //=============================================================================
-void CThrowPracticeState::OnUpdate(CTutorial* /*pTutorial*/)
+void CThrowPracticeState::OnUpdate(CTutorial* pTutorial)
 {
 	// シーン取得
 	auto scene = CManager::Instance()->GetSceneManager()->GetScene();
@@ -915,6 +920,12 @@ void CThrowPracticeState::OnUpdate(CTutorial* /*pTutorial*/)
 
 	if (autoMove->IsFinish())
 	{
+		if (!pTutorial->IsTutorialCmp())
+		{
+			// チュートリアル完了
+			pTutorial->SetTutorialCmp(true);
+		}
+
 		transform->Position = { -133.0f, 598.0f, -1998.0f };
 		autoMove->ResetAutoMove();
 
