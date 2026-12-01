@@ -66,7 +66,7 @@ HRESULT CDepthOfField::Init(void)
     uiTransform.Scale    = { 0.01f,0.01f };
 
     // •`‰æ‡‚ÌÝ’è
-    SpriteRenderer->SetLayer(RenderLayer::UI);
+    SpriteRenderer->SetLayer(RenderLayer::PostEffect);
     SpriteRenderer->SetShader( CManager::Instance()->GetShaderManager()->Load<CDoFShader>(
         "data/Shader/DepthOfField.hlsl"));
 
