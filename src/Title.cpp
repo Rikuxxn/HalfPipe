@@ -36,7 +36,7 @@
 #include "EditCamera.h"
 #include "ThirdPersonCamera.h"
 #include "CollisionGroup.h"
-#include "SoundManager.h"
+#include "Sound.h"
 #include "StageEditor.h"
 #include "TriggerObjectEditor.h"
 #include "RaycastComponent.h"
@@ -192,10 +192,11 @@ HRESULT CTitle::Init(void)
 	pCamera->SetCamMode(CCamera::MODE_FIXED);
 #endif
 
-	//// サウンドマネージャーの取得
-	//auto sound = CManager::Instance()->GetSoundManager();
-
-	//sound->PlayBGM(CSoundManager::SOUND_LABEL_TITLEBGM);
+	// BGM再生
+	if (CManager::Instance()->GetSound()->GetPlayingCount(CSound::SOUND_LABEL::TITLE) == 0)
+	{
+		CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::TITLE);
+	}
 
 	return S_OK;
 }
@@ -207,10 +208,8 @@ void CTitle::Uninit(void)
 	// シーンの終了処理
 	CScene::Uninit();
 
-	// サウンドマネージャーの取得
-	auto sound = CManager::Instance()->GetSoundManager();
-
-	sound->StopBGM();
+	// サウンドを停止
+	CManager::Instance()->GetSound()->Stop();
 
 	// ステージマネージャの初期化
 	auto stage = CManager::Instance()->GetStageManager();
@@ -257,6 +256,9 @@ void CTitle::Update(void)
 	if (pFade->GetFade() == CFade::FADE_NONE && 
 		(pKeyboard->GetTrigger(DIK_RETURN) || pJoypad->GetTrigger(CInputJoypad::JOYKEY_A)))
 	{
+		// 決定SE
+		CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::ENTER);
+
 		// 接続画面に移行
 		pFade->StartFadeOut(Mode::Connect);
 	}

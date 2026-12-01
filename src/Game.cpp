@@ -25,7 +25,7 @@
 #include "TriggerObjectEditor.h"
 #include "Sky.h"
 #include "GameTime.h"
-#include "SoundManager.h"
+#include "Sound.h"
 #include "CharacterComponent.h"
 #include "RigidBodyComponent.h"
 #include "RaycastComponent.h"
@@ -202,6 +202,9 @@ void CGame::Uninit(void)
 	// シーンの終了処理
 	CScene::Uninit();
 
+	// サウンドを停止
+	CManager::Instance()->GetSound()->Stop();
+
 	// ステージマネージャの初期化
 	auto stage = CManager::Instance()->GetStageManager();
 	stage->Reset();
@@ -240,19 +243,16 @@ void CGame::Update(void)
 		bool pause = !m_PauseManager->IsEnable();
 
 		m_PauseManager->SetEnable(!m_PauseManager->IsEnable());
-	
-		// BGMの一時停止・再開 
-		auto soundManager = CManager::Instance()->GetSoundManager(); 
-		
+			
 		if (pause)
 		{ 
-			// ポーズ開始 
-			soundManager->PauseAll(); 
-		} 
+			// 一時停止する
+			CManager::Instance()->GetSound()->PauseAll();
+		}
 		else 
 		{ 
-			// ポーズ解除 
-			soundManager->ResumeAll();
+			// 再開する
+			CManager::Instance()->GetSound()->ResumeAll();
 		}
 	}
 

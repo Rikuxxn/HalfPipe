@@ -26,7 +26,7 @@
 #include "TriggerObjectManager.h"
 #include "TriggerObjectEditor.h"
 #include "Sky.h"
-#include "SoundManager.h"
+#include "Sound.h"
 #include "GameTime.h"
 #include <Player.h>
 #include <NetWorkManager.h>
@@ -155,10 +155,8 @@ void CResult::Uninit(void)
 	// 一回サーバーから切断する
 	CManager::Instance()->GetNetworkManager()->Disconnect();
 
-	// サウンドマネージャーの取得
-	auto sound = CManager::Instance()->GetSoundManager();
-
-	sound->StopBGM();
+	// サウンドを停止
+	CManager::Instance()->GetSound()->Stop();
 
 	// ステージマネージャの初期化
 	auto stage = CManager::Instance()->GetStageManager();

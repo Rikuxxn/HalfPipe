@@ -15,13 +15,13 @@
 
 // ‘O•ûéŒ¾
 class CRenderer;
+class CSound;
 class CInputManager;
 class CSceneManager;
 class CTextureManager;
 class CCamera;
 class CFade;
 class CDebugRenderer;
-class CSoundManager;
 class CParticleRenderer2D;
 class CParticleRenderer3D;
 class CShaderManager;
@@ -51,13 +51,13 @@ private:
 private:
 
 	std::unique_ptr<CRenderer>							 m_pRenderer;
+	std::unique_ptr<CSound>								 m_pSound;
 	std::unique_ptr<CInputManager>						 m_pInputManager;
 	std::unique_ptr<CSceneManager>						 m_pSceneManager;
 	std::unique_ptr<CTextureManager>					 m_pTextureManager;
 	std::unique_ptr<CCamera>							 m_pCamera;
 	std::unique_ptr<CFade>								 m_pFade;
 	std::unique_ptr<CDebugRenderer>						 m_pDebugRenderer;
-	std::unique_ptr<CSoundManager>						 m_pSoundManager;
 	std::unique_ptr<CParticleRenderer2D>				 m_pParticleRenderer2D;
 	std::unique_ptr<CParticleRenderer3D>				 m_pParticleRenderer3D;
 	std::unique_ptr<CShaderManager>						 m_pShaderManager;
@@ -108,13 +108,13 @@ public:
 public:
 
 	CRenderer*				  GetRenderer				(void);
+	CSound*					  GetSound					(void);
 	CInputManager*			  GetInput					(void);
 	CSceneManager*			  GetSceneManager			(void);
 	CTextureManager*		  GetTextureManager			(void);
 	CCamera*				  GetCamera					(void);
 	CFade*					  GetFade					(void);
 	CDebugRenderer*			  GetDebugRenderer			(void);
-	CSoundManager*			  GetSoundManager			(void);
 	CParticleRenderer2D*	  GetParticleRenderer2D		(void);
 	CParticleRenderer3D*	  GetParticleRenderer3D		(void);
 	CShaderManager*			  GetShaderManager			(void);

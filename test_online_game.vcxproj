@@ -271,6 +271,7 @@
     <ClInclude Include="include\ShadowMap.h" />
     <ClInclude Include="include\Sky.h" />
     <ClInclude Include="include\SkyShader.h" />
+    <ClInclude Include="include\Sound.h" />
     <ClInclude Include="include\SoundManager.h" />
     <ClInclude Include="include\SpecBase.h" />
     <ClInclude Include="include\SpriteRenderComponent.h" />
@@ -409,6 +410,7 @@
     <ClCompile Include="src\ShadowMap.cpp" />
     <ClCompile Include="src\Sky.cpp" />
     <ClCompile Include="src\SkyShader.cpp" />
+    <ClCompile Include="src\Sound.cpp" />
     <ClCompile Include="src\SoundManager.cpp" />
     <ClCompile Include="src\SpriteRenderComponent.cpp" />
     <ClCompile Include="src\StageEditor.cpp" />

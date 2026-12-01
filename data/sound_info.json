@@ -1,0 +1,34 @@
+[
+  {
+    "label": "TITLE",
+    "filePath": "data/BGM/title.ogg",
+    "loopCount": -1,
+    "category": "BGM",
+    "baseVolume": 1.0,
+    "comment": "タイトルBGM"
+  },
+  {
+    "label": "RESULT",
+    "filePath": "data/BGM/resultBGM.ogg",
+    "loopCount": -1,
+    "category": "BGM",
+    "baseVolume": 1.0,
+    "comment": "リザルトBGM (SEを鳴らし終わった後に鳴らすループ音)"
+  },
+  {
+    "label": "SELECT",
+    "filePath": "data/SE/select.wav",
+    "loopCount": 0,
+    "category": "SE",
+    "baseVolume": 1.0,
+    "comment": "選択SE"
+  },
+  {
+    "label": "ENTER",
+    "filePath": "data/SE/enter.wav",
+    "loopCount": 0,
+    "category": "SE",
+    "baseVolume": 1.0,
+    "comment": "決定SE"
+  }
+]
