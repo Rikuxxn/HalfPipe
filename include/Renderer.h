@@ -22,6 +22,7 @@ class CDebugProc3D;
 class CLightComponent;
 class CShaderResource;
 class CShadowMap;
+class CSceneTexture;
 
 
 //*****************************************************************************
@@ -79,6 +80,7 @@ public:
 	CRenderTarget GetHexBlur(void) { return m_VerticalRT; }
 
 	CShadowMap* GetShadowMap(void);
+	CSceneTexture* GetSceneTexture(void);
 
 private:
 	LPDIRECT3D9						m_pD3D;				// DirectX3Dオブジェクトへのポインタ
@@ -125,6 +127,7 @@ private:
 
 	// シャドウマップ
 	std::unique_ptr<CShadowMap> m_ShadowMap;
+	std::unique_ptr<CSceneTexture> m_SceneTexture;
 };
 
 #endif

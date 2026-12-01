@@ -44,6 +44,7 @@
 #include <ParticleGravityModule.h>
 #include <ParticleSizeModule.h>
 #include <ParticleColorModule.h>
+#include <DepthOfField.h>
 
 
 
@@ -105,6 +106,10 @@ HRESULT CConnect::Init(void)
 	// 空の生成
 	m_pSky = std::make_unique<CSky>();
 	m_pSky->Init();
+
+	auto DoF = std::make_unique<CDepthOfField>();
+	DoF->Init();
+
 
 	//==================================
 	// 参加 UIオブジェクトの生成
@@ -236,6 +241,12 @@ HRESULT CConnect::Init(void)
 	//auto sound = CManager::Instance()->GetSoundManager();
 
 	//sound->PlayBGM(CSoundManager::SOUND_LABEL_TITLEBGM);
+
+	// カメラの取得
+	// カメラの設定
+	pCamera->SetPosV({ 0.0f, 660.0f, -2050.0f });
+	pCamera->SetPosR({ 0.0f, 660.0f, -2350.0f });
+	pCamera->SetRot({ 0.0f, 0.0f, 0.0f });
 
 	return S_OK;
 }
@@ -509,14 +520,6 @@ void CConnect::Draw(void)
 {
 	// シーンの描画処理
 	CScene::Draw();
-
-	// カメラの取得
-	CCamera* pCamera = CManager::Instance()->GetCamera();
-
-	// カメラの設定
-	pCamera->SetPosV({ 0.0f, 660.0f, -2050.0f });
-	pCamera->SetPosR({ 0.0f, 660.0f, -2350.0f });
-	pCamera->SetRot({ 0.0f, 0.0f, 0.0f });
 }
 
 //=============================================================================

@@ -18,6 +18,7 @@
 #include "GameTime.h"
 #include "RenderTarget.h"
 #include "RenderTargetMulti.h"
+#include "SceneTexture.h"
 
 
 
@@ -28,13 +29,13 @@ void CDoFShader::Apply(CGameObject* owner)
 {
     auto effect = GetEffect();
 
-    m_mainTexture=CManager::Instance()->GetRenderer()->GetSceneRT().GetTexture();
+    m_mainTexture = CManager::Instance()->GetRenderer()->GetSceneTexture()->GetSceneTexture();
     m_gaussianTexture = CManager::Instance()->GetRenderer()->GetHexBlur().GetTexture();
     m_depthTexture = CManager::Instance()->GetRenderer()->GetZScene().GetTexture();
 
-    effect->SetFloat("g_fGaussStart", 70000.0f);
-    effect->SetFloat("g_fGaussEnd", 100000.0f);
+    effect->SetFloat("g_fGaussStart", 5.0f);
+    effect->SetFloat("g_fGaussEnd", 10.0f);
     effect->SetTexture("g_mainTexture", m_mainTexture);
-    effect->SetTexture("g_gaussianTexture", m_gaussianTexture);
+    effect->SetTexture("g_gaussianTexture", m_mainTexture);
     effect->SetTexture("g_depthTexture", m_depthTexture);
 }
