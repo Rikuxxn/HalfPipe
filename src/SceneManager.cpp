@@ -89,7 +89,10 @@ void CSceneManager::Draw3D(void)
 //=============================================================================
 void CSceneManager::Draw2D(void)
 {
-    m_CurrentScene->Draw2D();
+    if (m_CurrentScene)
+    {
+        m_CurrentScene->Draw2D();
+    }
 }
 
 

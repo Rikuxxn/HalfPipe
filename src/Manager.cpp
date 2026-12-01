@@ -565,9 +565,9 @@ void CManager::Draw(void)
 	m_pModelInstancingRenderer->SetViewProjection(view,	proj);
 
 	// シーンマネージャーの描画
-	m_pSceneManager->Draw3D();
+	m_pSceneManager->Draw();
 
-	m_pSceneManager->Draw2D();
+	//m_pSceneManager->Draw2D();
 
 	m_pModelInstancingRenderer->EndMain();
 
