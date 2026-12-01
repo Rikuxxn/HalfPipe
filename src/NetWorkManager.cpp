@@ -780,11 +780,11 @@ void CNetworkManager::OnDisconnect(ENetPeer* peer)
 	// 参加プレイヤー情報を初期化
 	m_ActivePlayerIds.clear();
 
-	// 受信キューを初期化
-	while (!m_PlayerReadyQueue.empty())
-	{
-		m_PlayerReadyQueue.pop();
-	}
+	//// 受信キューを初期化
+	//while (!m_PlayerReadyQueue.empty())
+	//{
+	//	m_PlayerReadyQueue.pop();
+	//}
 
 	OutputDebugStringA("[Network] サーバーから切断されました\n");
 }
