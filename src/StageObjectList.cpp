@@ -431,6 +431,133 @@ HRESULT CBasketBlock::Init(void)
 }
 
 //=============================================================================
+// サークル再生成処理処理
+//=============================================================================
+void CBasketBlock::RecreateCircle(void)
+{
+	// 一度全削除
+	RemoveAllPointCircle();
+
+	m_PointCircles.clear();
+	m_TexPolys.clear();
+
+	// トランスフォームコンポーネントの取得
+	auto transform = GetComponent<CTransformComponent>();
+
+	if (!transform)
+	{
+		return;
+	}
+
+	// かごの中心となるローカル座標
+	D3DXVECTOR3 localCenter(0.0f, CIRCLE_OFFSET_Y, 0.0f);
+
+	// ワールド座標に変換
+	m_CenterPosition = MatrixUtil::LocalToWorld(
+		localCenter,
+		transform->Position,
+		transform->Rotation,
+		transform->Scale
+	);
+
+	m_CenterRotation = transform->Rotation;
+
+	// 得点サークルの配置情報
+	m_PointCircles =
+	{
+		{ 0, nullptr, D3DXVECTOR3(4.0f,	m_HeightOffset,		10.0f),		1.8f, 50 },
+		{ 1, nullptr, D3DXVECTOR3(-10.0f,  m_HeightOffset,		-10.0f),	1.8f, 50 },
+		{ 2, nullptr, D3DXVECTOR3(5.0f,	m_HeightOffset,		-12.0f),	1.8f, 50 },
+		{ 3, nullptr, D3DXVECTOR3(12.0f,	m_HeightOffset,		0.0f),		1.8f, 30 },
+		{ 4, nullptr, D3DXVECTOR3(-12.0f,  0.0f,				12.0f),		1.8f, 30 },
+		{ 5, nullptr, D3DXVECTOR3(-3.0f,	0.0f,				0.0f),		1.8f, 30 },
+		{ 6, nullptr, D3DXVECTOR3(0.0f,	-m_HeightOffset,	1.0f),		9.0f, 10 }
+	};
+
+	// 得点サークル生成
+	for (auto& data : m_PointCircles)
+	{
+		D3DXVECTOR3 worldPosition = MatrixUtil::LocalToWorld(
+			localCenter + data.LocalOffset,
+			transform->Position,
+			transform->Rotation,
+			transform->Scale
+		);
+
+		data.Object = CreatePointCircle(data.Id, worldPosition, data.Scale, data.Point);
+
+		if (!data.Object)
+		{
+			return;
+		}
+	}
+
+	// 板ポリテクスチャ配置情報
+	m_TexPolys =
+	{
+		{ nullptr, D3DXVECTOR3(4.0f,  m_HeightOffset, 10.0f), 1.3f,
+		  "data/TEXTURE/Target_50.png", DX::RED },
+
+		{ nullptr, D3DXVECTOR3(-10.0f,  m_HeightOffset, -10.0f), 1.3f,
+		  "data/TEXTURE/Target_50.png", DX::RED },
+
+		{ nullptr, D3DXVECTOR3(5.0f,  m_HeightOffset, -12.0f), 1.3f,
+		  "data/TEXTURE/Target_50.png", DX::RED },
+
+		{ nullptr, D3DXVECTOR3(12.0f,  m_HeightOffset, 0.0f), 1.3f,
+		  "data/TEXTURE/Target_30_1.png", DX::GREEN },
+
+		{ nullptr, D3DXVECTOR3(-12.0f,  0.0f,           12.0f), 1.3f,
+		  "data/TEXTURE/Target_30_1.png", DX::GREEN },
+
+		{ nullptr, D3DXVECTOR3(-3.0f,  0.0f,           0.0f), 1.3f,
+		  "data/TEXTURE/Target_30_1.png", DX::GREEN },
+
+		{ nullptr, D3DXVECTOR3(0.0f, -m_HeightOffset, 1.0f), 7.4f,
+		  "data/TEXTURE/Target_10.png", DX::WHITE }
+	};
+
+	// テクスチャ用板ポリの生成
+	for (auto& data : m_TexPolys)
+	{
+		D3DXVECTOR3 worldPosition = MatrixUtil::LocalToWorld(
+			localCenter + data.LocalOffset,
+			transform->Position,
+			transform->Rotation,
+			transform->Scale
+		);
+
+		data.Object = CreateTexPoly(
+			worldPosition,
+			data.Scale,
+			data.TexturePath,
+			data.Color
+		);
+
+		if (!data.Object)
+		{
+			return;
+		}
+	}
+
+	//=============================================================================
+	// エイム対象の設定
+	//=============================================================================
+	auto aimTarget = AddComponent<CAimTargetComponent>();
+
+	if (!aimTarget)
+	{
+		return;
+	}
+
+	// 得点サークルの中心位置をローカル座標で指定
+	aimTarget->SetLocalCenter(localCenter);
+
+	// エイム可能な半径
+	aimTarget->SetAimRadius(m_AimRadius);
+}
+
+//=============================================================================
 // 更新処理
 //=============================================================================
 void CBasketBlock::Update(void)
@@ -881,6 +1008,37 @@ void CBasketBlock::RemovePointCircleById(uint32_t circleId)
 }
 
 //=============================================================================
+// 得点サークルと対応するテクスチャを全削除
+//=============================================================================
+void CBasketBlock::RemoveAllPointCircle(void)
+{
+	if (m_PointCircles.size() != m_TexPolys.size())
+	{
+		return;
+	}
+
+	for (size_t i = 0; i < m_PointCircles.size(); ++i)
+	{
+		CPointCircleBlock* pointCircle = m_PointCircles[i].Object;
+		CGameObject* texPoly = m_TexPolys[i].Object;
+
+		if (pointCircle)
+		{
+			pointCircle->Destroy();
+			m_PointCircles[i].Object = nullptr;
+		}
+
+		if (texPoly)
+		{
+			texPoly->Destroy();
+			m_TexPolys[i].Object = nullptr;
+		}
+
+		return;
+	}
+}
+
+//=============================================================================
 // ID設定の描画
 //=============================================================================
 void CBasketBlock::DrawCustomUI(void)
@@ -1277,11 +1435,11 @@ void CPointCircleBlock::OnTriggerEnter(CGameObject* other)
 			{
 				network->SendPointCircleScored(m_Basket->GetBasketId(), m_CircleId);
 			}
+		}
 
-			if (m_Basket)
-			{
-				m_Basket->RemovePointCircleById(m_CircleId);
-			}
+		if (m_Basket)
+		{
+			m_Basket->RemovePointCircleById(m_CircleId);
 		}
 	}
 }

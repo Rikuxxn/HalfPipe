@@ -158,11 +158,17 @@ public:
         const std::string texPath,
         const D3DXCOLOR col);
 
+    // サークル再生成処理(チュートリアル二週目以降)
+    void RecreateCircle(void);
+
     // 得点サークルと対応するテクスチャを削除
     void RemovePointCircle(CPointCircleBlock* pointCircle);
 
     // IDで得点サークルと対応するテクスチャを削除
     void RemovePointCircleById(uint32_t circleId);
+
+    // 得点サークルと対応するテクスチャを全削除
+    void RemoveAllPointCircle(void);
 
     // 中心位置取得
     const D3DXVECTOR3& GetCenterPosition(void) const { return m_CenterPosition; }

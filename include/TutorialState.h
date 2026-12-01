@@ -58,7 +58,7 @@ class CLandingTimingState :public StateBase<CTutorial>
 public:
 
 	void OnStart(CTutorial* pTutorial) override;
-	void OnUpdate(CTutorial* /*pTutorial*/) override;
+	void OnUpdate(CTutorial* pTutorial) override;
 	void OnExit(CTutorial* pTutorial) override;
 
 private:
@@ -72,7 +72,7 @@ class CAccumulationPracticeState :public StateBase<CTutorial>
 {
 public:
 
-	void OnStart(CTutorial* /*pTutorial*/) override;
+	void OnStart(CTutorial* pTutorial) override;
 	void OnUpdate(CTutorial* /*pTutorial*/) override;
 	void OnExit(CTutorial* /*pTutorial*/) override {}
 
@@ -87,7 +87,7 @@ class CJumpTimingState :public StateBase<CTutorial>
 public:
 
 	void OnStart(CTutorial* pTutorial) override;
-	void OnUpdate(CTutorial* /*pTutorial*/) override;
+	void OnUpdate(CTutorial* pTutorial) override;
 	void OnExit(CTutorial* pTutorial) override;
 
 private:
@@ -101,7 +101,7 @@ class CJumpPracticeState :public StateBase<CTutorial>
 {
 public:
 
-	void OnStart(CTutorial* /*pTutorial*/) override;
+	void OnStart(CTutorial* pTutorial) override;
 	void OnUpdate(CTutorial* /*pTutorial*/) override;
 	void OnExit(CTutorial* /*pTutorial*/) override {}
 
@@ -116,7 +116,7 @@ class CThrowState :public StateBase<CTutorial>
 public:
 
 	void OnStart(CTutorial* pTutorial) override;
-	void OnUpdate(CTutorial* /*pTutorial*/) override;
+	void OnUpdate(CTutorial* pTutorial) override;
 	void OnExit(CTutorial* pTutorial) override;
 
 private:
@@ -131,9 +131,9 @@ class CThrowPracticeState :public StateBase<CTutorial>
 {
 public:
 
-	void OnStart(CTutorial* /*pTutorial*/) override;
-	void OnUpdate(CTutorial* /*pTutorial*/) override;
-	void OnExit(CTutorial* /*pTutorial*/) override {}
+	void OnStart(CTutorial* pTutorial) override;
+	void OnUpdate(CTutorial* pTutorial) override;
+	void OnExit(CTutorial* pTutorial) override;
 
 private:
 	float m_fTime = 0.0f;

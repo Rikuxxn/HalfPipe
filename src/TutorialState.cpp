@@ -26,6 +26,7 @@
 #include "AutoMoveComponent.h"
 #include "Tutorial.h"
 #include "TransformComponent.h"
+#include <StageObjectList.h>
 
 //=============================================================================
 // 待機状態の開始処理
@@ -183,11 +184,6 @@ void CLandingTimingState::OnStart(CTutorial* pTutorial)
 {
 	m_fTime = 2.0f;
 
-	if (pTutorial->IsTutorialCmp())
-	{
-		return;
-	}
-
 	// シーン取得
 	auto scene = CManager::Instance()->GetSceneManager()->GetScene();
 
@@ -199,6 +195,7 @@ void CLandingTimingState::OnStart(CTutorial* pTutorial)
 	//-----------------------------------------------------
 	// JSONに保存したUI (Back UI)
 	//-----------------------------------------------------
+	if (!pTutorial->IsTutorialCmp())
 	{
 		auto back = pTutorial->GetBackUI();
 
@@ -254,6 +251,11 @@ void CLandingTimingState::OnStart(CTutorial* pTutorial)
 		}
 	}
 
+	if (pTutorial->IsTutorialCmp())
+	{
+		return;
+	}
+
 	// プレイヤーの取得
 	CPlayer* pPlayer = nullptr;
 
@@ -287,8 +289,16 @@ void CLandingTimingState::OnStart(CTutorial* pTutorial)
 //=============================================================================
 // 着地タイミング説明状態の更新処理
 //=============================================================================
-void CLandingTimingState::OnUpdate(CTutorial* /*pTutorial*/)
+void CLandingTimingState::OnUpdate(CTutorial* pTutorial)
 {
+	if (pTutorial->IsTutorialCmp())
+	{
+		// 溜め練習状態へ移行
+		m_pMachine->ChangeState<CAccumulationPracticeState>();
+
+		return;
+	}
+
 	m_fTime -= CManager::Instance()->GetTimeSystem()->GetDeltaTime();
 
 	CInputKeyboard* pKeyboard = CManager::Instance()->GetInput()->GetKeyboard();
@@ -312,6 +322,11 @@ void CLandingTimingState::OnUpdate(CTutorial* /*pTutorial*/)
 //=============================================================================
 void CLandingTimingState::OnExit(CTutorial* pTutorial)
 {
+	if (pTutorial->IsTutorialCmp())
+	{
+		return;
+	}
+
 	auto back = pTutorial->GetBackUI();
 
 	// 最初は非表示
@@ -335,8 +350,13 @@ void CLandingTimingState::OnExit(CTutorial* pTutorial)
 //=============================================================================
 // 溜め練習状態の開始処理
 //=============================================================================
-void CAccumulationPracticeState::OnStart(CTutorial* /*pTutorial*/)
+void CAccumulationPracticeState::OnStart(CTutorial* pTutorial)
 {
+	if (pTutorial->IsTutorialCmp())
+	{
+		return;
+	}
+
 	// シーン取得
 	auto scene = CManager::Instance()->GetSceneManager()->GetScene();
 
@@ -444,6 +464,7 @@ void CJumpTimingState::OnStart(CTutorial* pTutorial)
 	//-----------------------------------------------------
 	// JSONに保存したUI (Back UI)
 	//-----------------------------------------------------
+	if (!pTutorial->IsTutorialCmp())
 	{
 		auto back = pTutorial->GetBackUI();
 
@@ -499,6 +520,11 @@ void CJumpTimingState::OnStart(CTutorial* pTutorial)
 		}
 	}
 
+	if (pTutorial->IsTutorialCmp())
+	{
+		return;
+	}
+
 	// プレイヤーの取得
 	CPlayer* pPlayer = nullptr;
 
@@ -533,8 +559,16 @@ void CJumpTimingState::OnStart(CTutorial* pTutorial)
 //=============================================================================
 // ジャンプタイミング説明状態の更新処理
 //=============================================================================
-void CJumpTimingState::OnUpdate(CTutorial* /*pTutorial*/)
+void CJumpTimingState::OnUpdate(CTutorial* pTutorial)
 {
+	if (pTutorial->IsTutorialCmp())
+	{
+		// ジャンプ練習状態へ移行
+		m_pMachine->ChangeState<CJumpPracticeState>();
+
+		return;
+	}
+
 	m_fTime -= CManager::Instance()->GetTimeSystem()->GetDeltaTime();
 
 	CInputKeyboard* pKeyboard = CManager::Instance()->GetInput()->GetKeyboard();
@@ -558,6 +592,11 @@ void CJumpTimingState::OnUpdate(CTutorial* /*pTutorial*/)
 //=============================================================================
 void CJumpTimingState::OnExit(CTutorial* pTutorial)
 {
+	if (pTutorial->IsTutorialCmp())
+	{
+		return;
+	}
+
 	auto back = pTutorial->GetBackUI();
 
 	// 最初は非表示
@@ -582,8 +621,13 @@ void CJumpTimingState::OnExit(CTutorial* pTutorial)
 //=============================================================================
 // ジャンプ練習状態の開始処理
 //=============================================================================
-void CJumpPracticeState::OnStart(CTutorial* /*pTutorial*/)
+void CJumpPracticeState::OnStart(CTutorial* pTutorial)
 {
+	if (pTutorial->IsTutorialCmp())
+	{
+		return;
+	}
+
 	// シーン取得
 	auto scene = CManager::Instance()->GetSceneManager()->GetScene();
 
@@ -691,6 +735,7 @@ void CThrowState::OnStart(CTutorial* pTutorial)
 	//-----------------------------------------------------
 	// JSONに保存したUI (Back UI)
 	//-----------------------------------------------------
+	if (!pTutorial->IsTutorialCmp())
 	{
 		auto back = pTutorial->GetBackUI();
 
@@ -746,6 +791,11 @@ void CThrowState::OnStart(CTutorial* pTutorial)
 		}
 	}
 
+	if (pTutorial->IsTutorialCmp())
+	{
+		return;
+	}
+
 	// プレイヤーの取得
 	CPlayer* pPlayer = nullptr;
 
@@ -780,8 +830,16 @@ void CThrowState::OnStart(CTutorial* pTutorial)
 //=============================================================================
 // 投擲説明状態の更新処理
 //=============================================================================
-void CThrowState::OnUpdate(CTutorial* /*pTutorial*/)
+void CThrowState::OnUpdate(CTutorial* pTutorial)
 {
+	if (pTutorial->IsTutorialCmp())
+	{
+		// 投擲練習状態へ移行
+		m_pMachine->ChangeState<CThrowPracticeState>();
+
+		return;
+	}
+
 	m_fTime -= CManager::Instance()->GetTimeSystem()->GetDeltaTime();
 
 	CInputKeyboard* pKeyboard = CManager::Instance()->GetInput()->GetKeyboard();
@@ -805,6 +863,11 @@ void CThrowState::OnUpdate(CTutorial* /*pTutorial*/)
 //=============================================================================
 void CThrowState::OnExit(CTutorial* pTutorial)
 {
+	if (pTutorial->IsTutorialCmp())
+	{
+		return;
+	}
+
 	auto back = pTutorial->GetBackUI();
 
 	// 最初は非表示
@@ -829,8 +892,13 @@ void CThrowState::OnExit(CTutorial* pTutorial)
 //=============================================================================
 // 投擲練習状態の開始処理
 //=============================================================================
-void CThrowPracticeState::OnStart(CTutorial* /*pTutorial*/)
+void CThrowPracticeState::OnStart(CTutorial* pTutorial)
 {
+	if (pTutorial->IsTutorialCmp())
+	{
+		return;
+	}
+
 	// シーン取得
 	auto scene = CManager::Instance()->GetSceneManager()->GetScene();
 
@@ -926,10 +994,48 @@ void CThrowPracticeState::OnUpdate(CTutorial* pTutorial)
 			pTutorial->SetTutorialCmp(true);
 		}
 
+		// シーン内のすべてのBasketを取得
+		auto baskets = scene->FindGameObjects<CBasketBlock>();
+
+		// かごからサークルを全削除して生成
+		for (auto basket : baskets)
+		{
+			if (basket)
+			{
+				basket->RecreateCircle();
+			}
+		}
+
 		transform->Position = { -133.0f, 598.0f, -1998.0f };
 		autoMove->ResetAutoMove();
 
 		// スタート状態へ移行
 		m_pMachine->ChangeState<CTutorialStartState>();
+	}
+}
+
+//=============================================================================
+// 投擲練習状態の終了処理
+//=============================================================================
+void CThrowPracticeState::OnExit(CTutorial* pTutorial)
+{
+	auto text = pTutorial->GetTutorialUI();
+
+	// 最初は非表示
+	auto sprite = text->GetComponent<CSpriteRenderComponent>();
+
+	if (sprite)
+	{
+		sprite->SetIsVisible(true);
+	}
+
+	// UIアニメーションコンポーネントの取得
+	auto anim = text->GetComponent<CUIAnimationComponent>();
+
+	// アニメーション再生
+	if (anim)
+	{
+		anim->Stop();
+		anim->PlayAnimation("FadeOut");
 	}
 }
