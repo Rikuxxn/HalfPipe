@@ -292,17 +292,34 @@ void CAccumulationPracticeState::OnStart(CTutorial* /*pTutorial*/)
 	}
 
 	// プレイヤーの取得
-	auto player = scene->FindGameObject<CPlayer>();
+	CPlayer* pPlayer = nullptr;
 
-	if (player)
+	// ローカルプレイヤーを検索
+	for (auto& object : scene->GetObjects())
 	{
-		auto autoMove = player->GetComponent<CAutoMoveComponent>();
+		auto player = dynamic_cast<CPlayer*>(object.get());
 
-		if (autoMove)
+		if (player && player->IsLocalPlayer())
 		{
-			autoMove->StartAutoMove(3);
+			pPlayer = player;
+			break;
 		}
 	}
+
+	if (!pPlayer)
+	{
+		return;
+	}
+
+	// AutoMoveコンポーネントを取得
+	auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
+
+	if (!autoMove)
+	{
+		return;
+	}
+
+	autoMove->StartAutoMove(3);
 }
 
 //=============================================================================
