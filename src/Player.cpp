@@ -908,7 +908,8 @@ void CPlayer::Update(void)
 		}
 	}
 
-	if (!autoMove->IsJump() && autoMove->IsPress())
+	// —­‚ßó‘Ô‚¾‚Á‚½‚ç
+	if (m_stateMachine.IsCurrentState<CPlayerChargeState>())
 	{
 		// Ä¶
 		if (fire)
