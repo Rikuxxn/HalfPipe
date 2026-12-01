@@ -73,9 +73,9 @@ HRESULT CCamera::Init(void)
 	m_BaseTransform.rotation	= DEFAULT_ROT;
 	m_BaseTransform.distance	= GAMECAM_DISTANCE;
 	m_FinalTransform			= m_BaseTransform;
-
 	m_Mode = MODE_EDIT;
-
+	m_MovieReturnMode = MODE_THIRD_PERSON;
+	m_MovieReturnPending = false;
 	m_shakeOffset = INIT_VEC3;
 
 	m_eventShakeTime		= 0.0f;
@@ -106,10 +106,21 @@ void CCamera::Uninit(void)
 //=============================================================================
 void CCamera::Update(void)
 {
-	// Controllerで基本カメラを更新
+	// Controller updates the base camera transform.
 	if (m_pController)
 	{
 		m_pController->Update(m_BaseTransform);
+	}
+
+	if (m_MovieReturnPending)
+	{
+		auto movie = dynamic_cast<CMovieCamera*>(m_pController.get());
+		if (!movie || !movie->IsPlaying())
+		{
+			const MODE returnMode = m_MovieReturnMode;
+			m_MovieReturnPending = false;
+			SetCamMode(returnMode);
+		}
 	}
 
 	// 基本状態をコピー
@@ -207,6 +218,7 @@ void CCamera::SetController(std::unique_ptr<ICameraController> controller)
 //=============================================================================
 void CCamera::SetCamMode(MODE mode)
 {
+	 m_MovieReturnPending = false;
 	switch (mode)
 	{
 	case MODE_EDIT:
@@ -240,8 +252,41 @@ void CCamera::SetCamMode(MODE mode)
 	m_Mode = mode;
 }
 
+bool CCamera::PlayMovie(const char* filename)
+{
+    const MODE returnMode = m_Mode;
+    SetCamMode(MODE_MOVIE);
+
+    auto movie = dynamic_cast<CMovieCamera*>(m_pController.get());
+    if (!movie || !movie->Load(filename))
+    {
+        SetCamMode(returnMode);
+        return false;
+    }
+
+    m_MovieReturnMode = returnMode;
+    movie->Start();
+    m_MovieReturnPending = movie->IsPlaying();
+    return m_MovieReturnPending;
+}
+
+void CCamera::StopMovie(void)
+{
+    if (!m_MovieReturnPending)
+    {
+        return;
+    }
+
+    auto movie = dynamic_cast<CMovieCamera*>(m_pController.get());
+    if (movie) movie->Stop();
+
+    const MODE returnMode = m_MovieReturnMode;
+    m_MovieReturnPending = false;
+    SetCamMode(returnMode);
+}
+
 //=============================================================================
-// カメラの前方ベクトル取得
+// Camera forward vector
 //=============================================================================
 D3DXVECTOR3 CCamera::GetForward(void) const
 {
@@ -357,6 +402,12 @@ void CCamera::DrawDebugGUI(void)
 	// カメラ情報
 	if (ImGui::TreeNode("Camera Info"))
 	{
+		const char* cameraModes[] = { "Edit", "Fixed", "First Person", "Third Person", "Direction", "Movie" };
+		int cameraMode = static_cast<int>(m_Mode);
+		if (ImGui::Combo("Camera Mode", &cameraMode, cameraModes, IM_ARRAYSIZE(cameraModes)))
+		{
+			SetCamMode(static_cast<MODE>(cameraMode));
+		}
 		ImGui::Dummy(ImVec2(0.0f, 10.0f)); // 空白を空ける
 
 		//*********************************************************************
@@ -426,6 +477,13 @@ void CCamera::DrawDebugGUI(void)
 		ImGui::Image((ImTextureID)pTexture, ImVec2(256, 256));
 
 		ImGui::TreePop(); // 閉じる
+	}
+
+	ImGui::Dummy(ImVec2(0.0f, 10.0f)); // 空白を空ける
+
+	if (auto movie = dynamic_cast<CMovieCamera*>(m_pController.get()))
+	{
+		movie->DrawEditor(m_BaseTransform);
 	}
 }
 #endif

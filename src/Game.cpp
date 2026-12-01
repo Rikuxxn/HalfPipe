@@ -385,6 +385,12 @@ void CGame::Update(void)
 					m_fCount = 3.0f;
 					m_IsGameStart = true;
 
+					CCamera* camera = CManager::Instance()->GetCamera();
+					if (camera)
+					{
+						 camera->PlayMovie("data/CameraAnimation/GameStart.json");
+					}
+
 					// ローカルプレイヤーの自動移動を開始
 					auto players = FindGameObjects<CPlayer>();
 

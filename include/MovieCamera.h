@@ -16,11 +16,14 @@
 //*****************************************************************************
 // ムービーカメラクラス
 //*****************************************************************************
+class CScene;
+
 class CMovieCamera : public ICameraController
 {
 public:
     CMovieCamera();
     ~CMovieCamera() = default;
+    void Uninit(void) override;
 
     struct KeyFrame
     {
@@ -39,18 +42,25 @@ public:
 
     void Start(void);
     void Stop(void);
+    bool IsPlaying(void) const { return m_IsPlaying; }
+
+#ifdef _DEBUG
+    void DrawEditor(CameraTransform& transform);
+#endif
 
     void Update(CameraTransform& transform) override;
 
     // 保存・読み込み
-    void Save(const char* filename);
-    void Load(const char* filename);
+    bool Save(const char* filename);
+    bool Load(const char* filename);
 
 private:
 
     std::string GetEasingName(const std::function<float(float)>& easing);
 
     std::function<float(float)> GetEasingFunction(const std::string& name);
+    void UpdatePointObjects(void);
+    void ClearPointObjects(void);
 
 private:
     std::vector<KeyFrame> m_Keys;
@@ -58,6 +68,10 @@ private:
     int     m_CurrentKey;
     float   m_CurrentTime;
     bool    m_IsPlaying;
+    size_t  m_SelectedKey = 0;
+    CScene* m_pMarkerScene = nullptr;
+    bool    m_MarkersInitialized = false;
+    std::string m_EditorMessage;
 };
 
 #endif

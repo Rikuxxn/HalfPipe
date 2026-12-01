@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "keyFrames": [
+    {
+      "posV": { "x": -700.0, "y": 920.0, "z": -1900.0 },
+      "posR": { "x": -400.0, "y": 580.0, "z": -1330.0 },
+      "rotation": { "x": 0.0, "y": 0.0, "z": 0.0 },
+      "distance": 280.0,
+      "duration": 1.2,
+      "delay": 0.0,
+      "easing": "EaseOutSine"
+    },
+    {
+      "posV": { "x": -480.0, "y": 700.0, "z": -1750.0 },
+      "posR": { "x": -400.0, "y": 580.0, "z": -1330.0 },
+      "rotation": { "x": 0.0, "y": 0.0, "z": 0.0 },
+      "distance": 280.0,
+      "duration": 1.2,
+      "delay": 0.0,
+      "easing": "EaseInOutSine"
+    }
+  ]
+}

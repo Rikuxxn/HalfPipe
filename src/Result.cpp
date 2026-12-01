@@ -136,6 +136,7 @@ HRESULT CResult::Init(void)
 	pCamera->SetPosV({ 0.0f, -1175.0f, 4308.0f });
 	pCamera->SetPosR({ 0.0f, -1175.0f, 4100.0f });
 	pCamera->SetRot({ 0.0f, 0.0f, 0.0f });
+	 pCamera->PlayMovie("data/CameraAnimation/Result.json");
 
 	//// サウンドマネージャーの取得
 	//auto sound = CManager::Instance()->GetSoundManager();

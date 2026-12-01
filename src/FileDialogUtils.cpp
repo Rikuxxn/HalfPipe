@@ -23,7 +23,7 @@ std::string OpenWindowsSaveFileDialog(void)
     ofn.lpstrFilter   = "JSON Files\0*.json\0All Files\0*.*\0"; // ファイルの種類の名前
     ofn.lpstrFile     = szFile;
     ofn.nMaxFile      = MAX_PATH;
-    ofn.Flags         = OFN_FILEMUSTEXIST | OFN_NOCHANGEDIR | OFN_EXPLORER;
+    ofn.Flags         = OFN_PATHMUSTEXIST | OFN_OVERWRITEPROMPT | OFN_NOCHANGEDIR | OFN_EXPLORER;
     ofn.lpstrDefExt   = "json";
 
     if (GetSaveFileNameA(&ofn))
