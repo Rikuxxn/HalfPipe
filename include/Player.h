@@ -30,6 +30,7 @@ public:
     HRESULT ResultInit      (void);
     void    Update          (void) override;
     void    SetIsAutoMove   (bool flag);
+    void    PlayJumpEffect(void);
 
 #ifdef _DEBUG
     // Imguiのデバッグ描画

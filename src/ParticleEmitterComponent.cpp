@@ -116,6 +116,20 @@ void CParticleEmitterComponent::Draw(void)
 }
 
 //=============================================================================
+// バースト
+//=============================================================================
+void CParticleEmitterComponent::EmitBurst(int count)
+{
+    if (count <= 0)
+    {
+        return;
+    }
+
+    m_BurstPlaying = true;
+    Emit(count);
+}
+
+//=============================================================================
 // エミッター
 //=============================================================================
 void CParticleEmitterComponent::Emit(int count)
@@ -184,7 +198,7 @@ void CParticleEmitterComponent::UpdateParticles(void)
         }
 
         // 停止の場合はスキップ
-        if (!m_IsPlay)
+        if (!m_IsPlay && !m_BurstPlaying)
         {
             continue;
         }
@@ -195,10 +209,23 @@ void CParticleEmitterComponent::UpdateParticles(void)
             module->Update(p);
         }
     }
+
+    if (m_BurstPlaying)
+    {
+        m_BurstPlaying = false;
+        for (const auto& p : m_Particles)
+        {
+            if (p.Active)
+            {
+                m_BurstPlaying = true;
+                break;
+            }
+        }
+    }
 }
 
 //=============================================================================
-// 生成位置
+// Particle spawn position
 //=============================================================================
 D3DXVECTOR3 CParticleEmitterComponent::SpawnPosition(void)
 {

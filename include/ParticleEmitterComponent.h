@@ -91,6 +91,7 @@ public:
     void SetTexture(const std::string& path);
 
     void SetPlay(bool flag) { m_IsPlay = flag; }
+    void EmitBurst(int count);
 
     // テクスチャ取得
     LPDIRECT3DTEXTURE9 GetTexture(void) const;
@@ -160,6 +161,7 @@ private:
 
     // パーティクルを再生するかどうか
     bool m_IsPlay;
+    bool m_BurstPlaying = false;
 
     // モジュール一覧
     std::vector<std::unique_ptr<IParticleModule>> m_Modules;

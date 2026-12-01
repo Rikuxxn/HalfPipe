@@ -712,6 +712,23 @@ HRESULT CPlayer::ResultInit(void)
 }
 
 //=============================================================================
+// ジャンプ時のエフェクト処理処理
+//=============================================================================
+void CPlayer::PlayJumpEffect(void)
+{
+    auto emitter = m_ParticleObject ? m_ParticleObject->GetComponent<CParticleEmitterComponent>() : nullptr;
+    if (!emitter)
+    {
+        return;
+    }
+
+    emitter->SpawnShape = ParticleSpawnShape::Circle;
+    emitter->Radius = 18.0f;
+    emitter->EmitBurst(18);
+    emitter->SpawnShape = ParticleSpawnShape::Point;
+}
+
+//=============================================================================
 // 更新処理
 //=============================================================================
 void CPlayer::Update(void)

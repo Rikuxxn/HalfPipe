@@ -24,6 +24,7 @@
 #include "JumpTimingRating.h"
 #include "Input.h"
 #include "InputManager.h"
+#include "Player.h"
 
 
 // 名前空間の使用
@@ -265,7 +266,15 @@ void CAutoMoveComponent::UpdateAutoMove(float deltaTime)
 	JumpTiming();
 
 	// ジャンプフラグ
-	m_Jump = currentPoint.Type == MovePointType::Normal || currentPoint.Type == MovePointType::JumpStart ? false : true;
+	const bool wasJumping = m_Jump;
+	m_Jump = currentPoint.Type != MovePointType::Normal && currentPoint.Type != MovePointType::JumpStart;
+	if (m_Jump && !wasJumping)
+	{
+		if (auto player = dynamic_cast<CPlayer*>(m_pOwner))
+		{
+			player->PlayJumpEffect();
+		}
+	}
 
 	//=========================================================
 	// ジャンプ分岐地点の判定
