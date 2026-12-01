@@ -28,8 +28,7 @@
 //=============================================================================
 // コンストラクタ
 //=============================================================================
-CVD::CVD() :
-    m_GameObject(nullptr)
+CVD::CVD()
 {
 
 }
@@ -47,37 +46,29 @@ CVD::~CVD()
 //=============================================================================
 HRESULT CVD::Init(void)
 {
-    //---------------------------------
-    // 球メッシュ生成
-    //---------------------------------
+    ////---------------------------------
+    //// 球メッシュ生成
+    ////---------------------------------
 
-    // シーンの取得
-    auto scene = CManager::Instance()->GetSceneManager()->GetScene();
+    //// シーンの取得
+    //auto scene = CManager::Instance()->GetSceneManager()->GetScene();
 
-    // メッシュスフィアオブジェクトの生成
-    m_GameObject = scene->CreateObject();
+    //// メッシュスフィアオブジェクトの生成
+    ////m_GameObject = scene->CreateObject();
 
-    m_GameObject->SetTag("VD");
+    ////m_GameObject->SetTag("VD");
 
-    auto SpriteRenderer = m_GameObject->AddComponent<CRenderTargetChangeComponent>();
-    auto UI = m_GameObject->AddComponent<CUIComponent>();
+    //auto SpriteRenderer = m_GameObject->AddComponent<CRenderTargetChangeComponent>();
+    //auto UI = m_GameObject->AddComponent<CUIComponent>();
 
-    auto& uiTransform = UI->GetTransform();
-    uiTransform.Position = { 0.5f,0.5f };
-    uiTransform.Scale = { 0.01f,0.01f };
+    //auto& uiTransform = UI->GetTransform();
+    //uiTransform.Position = { 0.5f,0.5f };
+    //uiTransform.Scale = { 0.01f,0.01f };
 
-    // 描画順の設定
-    SpriteRenderer->SetLayer(RenderLayer::UI);
-    SpriteRenderer->SetShader(CManager::Instance()->GetShaderManager()->Load<CVDShader>(
-        "data/Shader/Hex/VDShader.hlsl"));
+    //// 描画順の設定
+    //SpriteRenderer->SetLayer(RenderLayer::UI);
+    //SpriteRenderer->SetShader(CManager::Instance()->GetShaderManager()->Load<CVDShader>(
+    //    "data/Shader/Hex/VDShader.hlsl"));
 
     return S_OK;
-}
-
-//=============================================================================
-// 描画処理
-//=============================================================================
-void CVD::Draw(void)
-{
-
 }

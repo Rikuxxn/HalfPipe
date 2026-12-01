@@ -10,10 +10,12 @@
 //*****************************************************************************
 // インクルードファイル
 //*****************************************************************************
-#include "GameObject.h"
+
 
 // 前方宣言
-class CShaderResource;
+class CRenderTarget;
+class CRenderTargetMulti;
+
 
 //*****************************************************************************
 // VDブラークラス
@@ -25,10 +27,23 @@ public:
     ~CVD();
 
     HRESULT Init(void);
-    void Draw(void);
+
+    void Begin(void);
+    void End(void);
+
+    IDirect3DTexture9* GetShadowTexture(void) const;
+
+    // デバイスリセット時
+    void OnLostDevice(void);
+    void OnResetDevice(void);
 
 private:
-    CGameObject* m_GameObject;
+
+    //----------------------------------
+    // ライト行列
+    //----------------------------------
+
+    std::unique_ptr<CRenderTarget> m_RenderTarget;
 };
 
 #endif

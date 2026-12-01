@@ -31,6 +31,8 @@ public:
     void    Uninit(void);
     void    Update (void);
     void    Draw   (void);
+    void    Draw3D (void);
+    void    Draw2D (void);
     void    DrawShadow(void);
 
     void            SetMode (CScene::Mode mode);

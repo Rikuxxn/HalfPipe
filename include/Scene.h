@@ -142,6 +142,8 @@ public:
     virtual void    Uninit (void);
     virtual void    Update (void);
     virtual void    Draw   (void);
+    void Draw3D(void);
+    void Draw2D(void);
     void DrawShadow(void);
 
     static std::unique_ptr<CScene>Create(Mode mode);

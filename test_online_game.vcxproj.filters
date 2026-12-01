@@ -723,6 +723,9 @@
     <ClInclude Include="include\HexBlurShader.h">
       <Filter>ヘッダー ファイル\Shader\DoF</Filter>
     </ClInclude>
+    <ClInclude Include="include\SceneTexture.h">
+      <Filter>ヘッダー ファイル\Shader</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="imgui\imgui.cpp">
@@ -1114,6 +1117,9 @@
     </ClCompile>
     <ClCompile Include="src\VDShader.cpp">
       <Filter>ソース ファイル\Shader\DoF</Filter>
+    </ClCompile>
+    <ClCompile Include="src\SceneTexture.cpp">
+      <Filter>ソース ファイル\Shader</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

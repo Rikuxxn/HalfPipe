@@ -26,10 +26,10 @@ using namespace EnvironmentUtil;
 //=============================================================================
 // コンストラクタ
 //=============================================================================
-CShadowMap::CShadowMap() : 
-    m_View          {},         // ライトビュー
-    m_Projection    {},         // ライトプロジェクション
-    m_LightDir      (INIT_VEC3) // ライト方向
+CShadowMap::CShadowMap() :
+    m_View{},         // ライトビュー
+    m_Projection{},         // ライトプロジェクション
+    m_LightDir(INIT_VEC3) // ライト方向
 
 {
 
@@ -58,7 +58,7 @@ HRESULT CShadowMap::Init(void)
         D3DFMT_A8R8G8B8,
         D3DFMT_D24S8);
 
-	return S_OK;
+    return S_OK;
 }
 
 //=============================================================================

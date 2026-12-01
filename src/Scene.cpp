@@ -200,6 +200,102 @@ void CScene::Draw(void)
 }
 
 //=============================================================================
+// 描画処理(3D)
+//=============================================================================
+void CScene::Draw3D(void)
+{
+    auto modelRenderer = CManager::Instance()->GetModelInstancingRenderer();
+
+    //---------------------------------
+    // Layer順描画
+    //---------------------------------
+
+    for (int layer = 0; layer < (int)RenderLayer::Particle3D + 1; layer++)
+    {
+        for (auto& object : m_Objects)
+        {
+            if (!object)
+            {
+                continue;
+            }
+
+            // レンダーコンポーネントの取得
+            auto render = object->GetComponent<CRenderComponent>();
+
+            if (!render)
+            {
+                continue;
+            }
+
+            if ((int)render->GetLayer() != layer)
+            {
+                continue;
+            }
+
+            // オブジェクトの描画
+            object->Draw();
+        }
+
+        //---------------------------------
+        // Modelレイヤー終了
+        //---------------------------------
+
+        if (layer == (int)RenderLayer::Model)
+        {
+            modelRenderer->FlushMain();
+        }
+    }
+}
+
+//=============================================================================
+// 描画処理(2D)
+//=============================================================================
+void CScene::Draw2D(void)
+{
+    auto modelRenderer = CManager::Instance()->GetModelInstancingRenderer();
+
+    //---------------------------------
+    // Layer順描画
+    //---------------------------------
+
+    for (int layer = (int)RenderLayer::Particle2D; layer < (int)RenderLayer::Fade + 1; layer++)
+    {
+        for (auto& object : m_Objects)
+        {
+            if (!object)
+            {
+                continue;
+            }
+
+            // レンダーコンポーネントの取得
+            auto render = object->GetComponent<CRenderComponent>();
+
+            if (!render)
+            {
+                continue;
+            }
+
+            if ((int)render->GetLayer() != layer)
+            {
+                continue;
+            }
+
+            // オブジェクトの描画
+            object->Draw();
+        }
+
+        //---------------------------------
+        // Modelレイヤー終了
+        //---------------------------------
+
+        if (layer == (int)RenderLayer::Model)
+        {
+            modelRenderer->FlushMain();
+        }
+    }
+}
+
+//=============================================================================
 // 描画処理(影用)
 //=============================================================================
 void CScene::DrawShadow(void)
