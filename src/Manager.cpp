@@ -44,6 +44,7 @@
 #include "GhostObjectComponent.h"
 #include "NetWorkManager.h"
 #include <Player.h>
+#include "SceneTexture.h"
 
 
 //*****************************************************************************
@@ -564,10 +565,14 @@ void CManager::Draw(void)
 	// ビュー・プロジェクションの設定
 	m_pModelInstancingRenderer->SetViewProjection(view,	proj);
 
-	// シーンマネージャーの描画
-	m_pSceneManager->Draw();
+	auto sceneTextrue = CManager::Instance()->GetRenderer()->GetSceneTexture();
 
-	//m_pSceneManager->Draw2D();
+	sceneTextrue->Begin();
+	// シーンマネージャーの描画
+	m_pSceneManager->Draw3D();
+	sceneTextrue->End();
+
+	m_pSceneManager->Draw2D();
 
 	m_pModelInstancingRenderer->EndMain();
 

@@ -129,6 +129,11 @@ HRESULT CResult::Init(void)
 	// カメラの初期位置を設定しておく
 	pCamera->SetCamMode(CCamera::MODE_FIXED);
 
+	// カメラの設定
+	pCamera->SetPosV({ 0.0f, -1175.0f, 4308.0f });
+	pCamera->SetPosR({ 0.0f, -1175.0f, 4100.0f });
+	pCamera->SetRot({ 0.0f, 0.0f, 0.0f });
+
 	//// サウンドマネージャーの取得
 	//auto sound = CManager::Instance()->GetSoundManager();
 
@@ -194,14 +199,6 @@ void CResult::Draw(void)
 {
 	// シーンの描画処理
 	CScene::Draw();
-
-	// カメラの取得
-	CCamera* pCamera = CManager::Instance()->GetCamera();
-
-	// カメラの設定
-	pCamera->SetPosV({ 0.0f, -1175.0f, 4308.0f });
-	pCamera->SetPosR({ 0.0f, -1175.0f, 4100.0f });
-	pCamera->SetRot({ 0.0f, 0.0f, 0.0f });
 }
 
 //=============================================================================

@@ -21,6 +21,7 @@
 #include "ShadowMap.h"
 #include "ColorConstants.h"
 #include "DeviceResourceManager.h"
+#include "SceneTexture.h"
 
 
 //*****************************************************************************
@@ -180,6 +181,15 @@ HRESULT CRenderer::Init(HWND hWnd, BOOL bWindow)
 		return E_FAIL;
 	}
 
+	// シーンテクスチャ生成
+	m_SceneTexture = std::make_unique<CSceneTexture>();
+
+	if (FAILED(m_SceneTexture->Init()))
+	{
+		return E_FAIL;
+	}
+
+
 	return S_OK;
 }
 //=============================================================================
@@ -277,10 +287,10 @@ void CRenderer::End(void)
 	m_pD3DDevice->EndScene();
 
 
-	HexBlur();
+	//HexBlur();
 
 	// ブルーム描画
-	//RenderBloom();
+	RenderBloom();
 
 	m_pD3DDevice->BeginScene();
 
@@ -351,6 +361,7 @@ void CRenderer::ResetDevice(void)
 
 	// シャドウマップ
 	m_ShadowMap->OnLostDevice();
+	m_SceneTexture->OnLostDevice();
 
 	// ステージエディタのサムネイルのリリース通知
 	CManager::Instance()->GetStageManager()->ReleaseThumbnail();
@@ -382,6 +393,7 @@ void CRenderer::ResetDevice(void)
 
 	// シャドウマップ
 	m_ShadowMap->OnResetDevice();
+	m_SceneTexture->OnResetDevice();
 
 	// ステージエディタのサムネイルのリセット通知
 	CManager::Instance()->GetStageManager()->ResetThumbnail();
@@ -663,6 +675,15 @@ CShadowMap* CRenderer::GetShadowMap(void)
 { 
 	return m_ShadowMap.get(); 
 }
+
+//=============================================================================
+// シャドウマップの取得
+//=============================================================================
+CSceneTexture* CRenderer::GetSceneTexture(void)
+{
+	return m_SceneTexture.get();
+}
+
 
 //=============================================================================
 // サイズの再設定
