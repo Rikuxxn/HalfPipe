@@ -34,14 +34,6 @@ void CTutorialWaitState::OnStart(CTutorial* /*pTutorial*/)
 {
 	m_fTime = 3.0f;
 
-	// シーン取得
-	auto scene = CManager::Instance()->GetSceneManager()->GetScene();
-
-	if (!scene)
-	{
-		return;
-	}
-
 	//m_Text = scene->CreateObject();
 
 	//auto uiText = m_Text->AddComponent<CUIComponent>();
@@ -102,16 +94,36 @@ void CTutorialStartState::OnStart(CTutorial* /*pTutorial*/)
 	}
 
 	// プレイヤーの取得
-	auto player = scene->FindGameObject<CPlayer>();
+	CPlayer* pPlayer = nullptr;
 
-	if (player)
+	// ローカルプレイヤーを検索
+	for (auto& object : scene->GetObjects())
 	{
-		auto autoMove = player->GetComponent<CAutoMoveComponent>();
+		auto player = dynamic_cast<CPlayer*>(object.get());
 
-		if (autoMove && !autoMove->IsAutoMove())
+		if (player && player->IsLocalPlayer())
 		{
-			autoMove->StartAutoMove();
+			pPlayer = player;
+			break;
 		}
+	}
+
+	if (!pPlayer)
+	{
+		return;
+	}
+
+	// AutoMoveコンポーネントを取得
+	auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
+
+	if (!autoMove)
+	{
+		return;
+	}
+
+	if (!autoMove->IsAutoMove())
+	{
+		autoMove->StartAutoMove();
 	}
 }
 //=============================================================================
@@ -128,19 +140,39 @@ void CTutorialStartState::OnUpdate(CTutorial* /*pTutorial*/)
 	}
 
 	// プレイヤーの取得
-	auto player = scene->FindGameObject<CPlayer>();
+	CPlayer* pPlayer = nullptr;
 
-	if (player)
+	// ローカルプレイヤーを検索
+	for (auto& object : scene->GetObjects())
 	{
-		auto autoMove = player->GetComponent<CAutoMoveComponent>();
+		auto player = dynamic_cast<CPlayer*>(object.get());
 
-		int point = autoMove->GetCurrentMovePoint();
-
-		if (point == 3)
+		if (player && player->IsLocalPlayer())
 		{
-			// 着地タイミング説明状態へ移行
-			m_pMachine->ChangeState<CLandingTimingState>();
+			pPlayer = player;
+			break;
 		}
+	}
+
+	if (!pPlayer)
+	{
+		return;
+	}
+
+	// AutoMoveコンポーネントを取得
+	auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
+
+	if (!autoMove)
+	{
+		return;
+	}
+
+	int point = autoMove->GetCurrentMovePoint();
+
+	if (point == 3)
+	{
+		// 着地タイミング説明状態へ移行
+		m_pMachine->ChangeState<CLandingTimingState>();
 	}
 }
 
@@ -218,17 +250,34 @@ void CLandingTimingState::OnStart(CTutorial* pTutorial)
 	}
 
 	// プレイヤーの取得
-	auto player = scene->FindGameObject<CPlayer>();
+	CPlayer* pPlayer = nullptr;
 
-	if (player)
+	// ローカルプレイヤーを検索
+	for (auto& object : scene->GetObjects())
 	{
-		auto autoMove = player->GetComponent<CAutoMoveComponent>();
+		auto player = dynamic_cast<CPlayer*>(object.get());
 
-		if (autoMove)
+		if (player && player->IsLocalPlayer())
 		{
-			autoMove->StopAutoMove();
+			pPlayer = player;
+			break;
 		}
 	}
+
+	if (!pPlayer)
+	{
+		return;
+	}
+
+	// AutoMoveコンポーネントを取得
+	auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
+
+	if (!autoMove)
+	{
+		return;
+	}
+
+	autoMove->StopAutoMove();
 }
 //=============================================================================
 // 着地タイミング説明状態の更新処理
