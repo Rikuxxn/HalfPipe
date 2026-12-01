@@ -149,6 +149,9 @@ void CResult::Uninit(void)
 	// シーンの終了処理
 	CScene::Uninit();
 
+	// 一回サーバーから切断する
+	CManager::Instance()->GetNetworkManager()->Disconnect();
+
 	// サウンドマネージャーの取得
 	auto sound = CManager::Instance()->GetSoundManager();
 
