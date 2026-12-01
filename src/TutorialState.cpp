@@ -319,11 +319,28 @@ void CAccumulationPracticeState::OnUpdate(CTutorial* /*pTutorial*/)
 	}
 
 	// プレイヤーの取得
-	auto player = scene->FindGameObject<CPlayer>();
+	CPlayer* pPlayer = nullptr;
 
-	if (player && player->IsLocalPlayer())
+	// ローカルプレイヤーを検索
+	for (auto& object : scene->GetObjects())
 	{
-		auto autoMove = player->GetComponent<CAutoMoveComponent>();
+		auto player = dynamic_cast<CPlayer*>(object.get());
+
+		if (player && player->IsLocalPlayer())
+		{
+			pPlayer = player;
+			break;
+		}
+	}
+
+	if (!pPlayer)
+	{
+		return;
+	}
+
+	if (pPlayer != nullptr && pPlayer->IsLocalPlayer())
+	{
+		auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
 
 		int point = autoMove->GetCurrentMovePoint();
 
@@ -409,11 +426,28 @@ void CJumpTimingState::OnStart(CTutorial* pTutorial)
 	}
 
 	// プレイヤーの取得
-	auto player = scene->FindGameObject<CPlayer>();
+	CPlayer* pPlayer = nullptr;
 
-	if (player && player->IsLocalPlayer())
+	// ローカルプレイヤーを検索
+	for (auto& object : scene->GetObjects())
 	{
-		auto autoMove = player->GetComponent<CAutoMoveComponent>();
+		auto player = dynamic_cast<CPlayer*>(object.get());
+
+		if (player && player->IsLocalPlayer())
+		{
+			pPlayer = player;
+			break;
+		}
+	}
+
+	if (!pPlayer)
+	{
+		return;
+	}
+
+	if (pPlayer != nullptr && pPlayer->IsLocalPlayer())
+	{
+		auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
 
 		if (autoMove)
 		{
@@ -485,11 +519,28 @@ void CJumpPracticeState::OnStart(CTutorial* /*pTutorial*/)
 	}
 
 	// プレイヤーの取得
-	auto player = scene->FindGameObject<CPlayer>();
+	CPlayer* pPlayer = nullptr;
 
-	if (player && player->IsLocalPlayer())
+	// ローカルプレイヤーを検索
+	for (auto& object : scene->GetObjects())
 	{
-		auto autoMove = player->GetComponent<CAutoMoveComponent>();
+		auto player = dynamic_cast<CPlayer*>(object.get());
+
+		if (player && player->IsLocalPlayer())
+		{
+			pPlayer = player;
+			break;
+		}
+	}
+
+	if (!pPlayer)
+	{
+		return;
+	}
+
+	if (pPlayer != nullptr && pPlayer->IsLocalPlayer())
+	{
+		auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
 
 		if (autoMove)
 		{
@@ -512,11 +563,28 @@ void CJumpPracticeState::OnUpdate(CTutorial* /*pTutorial*/)
 	}
 
 	// プレイヤーの取得
-	auto player = scene->FindGameObject<CPlayer>();
+	CPlayer* pPlayer = nullptr;
 
-	if (player && player->IsLocalPlayer())
+	// ローカルプレイヤーを検索
+	for (auto& object : scene->GetObjects())
 	{
-		auto autoMove = player->GetComponent<CAutoMoveComponent>();
+		auto player = dynamic_cast<CPlayer*>(object.get());
+
+		if (player && player->IsLocalPlayer())
+		{
+			pPlayer = player;
+			break;
+		}
+	}
+
+	if (!pPlayer)
+	{
+		return;
+	}
+
+	if (pPlayer != nullptr && pPlayer->IsLocalPlayer())
+	{
+		auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
 
 		int point = autoMove->GetCurrentMovePoint();
 
@@ -602,11 +670,28 @@ void CThrowState::OnStart(CTutorial* pTutorial)
 	}
 
 	// プレイヤーの取得
-	auto player = scene->FindGameObject<CPlayer>();
+	CPlayer* pPlayer = nullptr;
 
-	if (player && player->IsLocalPlayer())
+	// ローカルプレイヤーを検索
+	for (auto& object : scene->GetObjects())
 	{
-		auto autoMove = player->GetComponent<CAutoMoveComponent>();
+		auto player = dynamic_cast<CPlayer*>(object.get());
+
+		if (player && player->IsLocalPlayer())
+		{
+			pPlayer = player;
+			break;
+		}
+	}
+
+	if (!pPlayer)
+	{
+		return;
+	}
+
+	if (pPlayer != nullptr && pPlayer->IsLocalPlayer())
+	{
+		auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
 
 		if (autoMove)
 		{
@@ -678,11 +763,28 @@ void CThrowPracticeState::OnStart(CTutorial* /*pTutorial*/)
 	}
 
 	// プレイヤーの取得
-	auto player = scene->FindGameObject<CPlayer>();
+	CPlayer* pPlayer = nullptr;
 
-	if (player && player->IsLocalPlayer())
+	// ローカルプレイヤーを検索
+	for (auto& object : scene->GetObjects())
 	{
-		auto autoMove = player->GetComponent<CAutoMoveComponent>();
+		auto player = dynamic_cast<CPlayer*>(object.get());
+
+		if (player && player->IsLocalPlayer())
+		{
+			pPlayer = player;
+			break;
+		}
+	}
+
+	if (!pPlayer)
+	{
+		return;
+	}
+
+	if (pPlayer != nullptr && pPlayer->IsLocalPlayer())
+	{
+		auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
 
 		if (autoMove)
 		{
@@ -705,12 +807,29 @@ void CThrowPracticeState::OnUpdate(CTutorial* /*pTutorial*/)
 	}
 
 	// プレイヤーの取得
-	auto player = scene->FindGameObject<CPlayer>();
+	CPlayer* pPlayer = nullptr;
 
-	if (player && player->IsLocalPlayer())
+	// ローカルプレイヤーを検索
+	for (auto& object : scene->GetObjects())
 	{
-		auto transform = player->GetComponent<CTransformComponent>();
-		auto autoMove = player->GetComponent<CAutoMoveComponent>();
+		auto player = dynamic_cast<CPlayer*>(object.get());
+
+		if (player && player->IsLocalPlayer())
+		{
+			pPlayer = player;
+			break;
+		}
+	}
+
+	if (!pPlayer)
+	{
+		return;
+	}
+
+	if (pPlayer != nullptr && pPlayer->IsLocalPlayer())
+	{
+		auto transform = pPlayer->GetComponent<CTransformComponent>();
+		auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
 
 		if (autoMove->IsFinish())
 		{
