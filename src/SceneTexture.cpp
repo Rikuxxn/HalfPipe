@@ -51,7 +51,7 @@ HRESULT CSceneTexture::Init(void)
     m_RenderTarget->Create(
         2048,
         2048,
-        D3DFMT_A32B32G32R32F,
+        D3DFMT_A8B8G8R8,
         D3DFMT_D24S8);
 
     return S_OK;

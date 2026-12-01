@@ -42,6 +42,7 @@
 #include "TimeSystem.h"
 #include <StageObjectList.h>
 #include "TutorialState.h"
+#include <DepthOfField.h>
 
 
 //=============================================================================
@@ -97,6 +98,9 @@ HRESULT CTutorial::Init(void)
 	// 空の生成
 	m_pSky = std::make_unique<CSky>();
 	m_pSky->Init();
+
+	auto DoF = std::make_unique<CDepthOfField>();
+	DoF->Init();
 
 	// ジャンプタイミングUIの生成
 	auto jump = CreateObject<CJumpTiming>();
