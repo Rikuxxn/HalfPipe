@@ -338,17 +338,20 @@ void CAccumulationPracticeState::OnUpdate(CTutorial* /*pTutorial*/)
 		return;
 	}
 
-	if (pPlayer != nullptr && pPlayer->IsLocalPlayer())
+	// AutoMoveコンポーネントを取得
+	auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
+
+	if (!autoMove)
 	{
-		auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
+		return;
+	}
 
-		int point = autoMove->GetCurrentMovePoint();
+	int point = autoMove->GetCurrentMovePoint();
 
-		if (point == 23)
-		{
-			// ジャンプタイミング説明状態へ移行
-			m_pMachine->ChangeState<CJumpTimingState>();
-		}
+	if (point == 23)
+	{
+		// ジャンプタイミング説明状態へ移行
+		m_pMachine->ChangeState<CJumpTimingState>();
 	}
 }
 
@@ -445,15 +448,15 @@ void CJumpTimingState::OnStart(CTutorial* pTutorial)
 		return;
 	}
 
-	if (pPlayer != nullptr && pPlayer->IsLocalPlayer())
-	{
-		auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
+	// AutoMoveコンポーネントを取得
+	auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
 
-		if (autoMove)
-		{
-			autoMove->StopAutoMove();
-		}
+	if (!autoMove)
+	{
+		return;
 	}
+
+	autoMove->StopAutoMove();
 }
 
 //=============================================================================
@@ -538,15 +541,15 @@ void CJumpPracticeState::OnStart(CTutorial* /*pTutorial*/)
 		return;
 	}
 
-	if (pPlayer != nullptr && pPlayer->IsLocalPlayer())
-	{
-		auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
+	// AutoMoveコンポーネントを取得
+	auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
 
-		if (autoMove)
-		{
-			autoMove->StartAutoMove(23);
-		}
+	if (!autoMove)
+	{
+		return;
 	}
+
+	autoMove->StartAutoMove(23);
 }
 
 //=============================================================================
@@ -582,17 +585,20 @@ void CJumpPracticeState::OnUpdate(CTutorial* /*pTutorial*/)
 		return;
 	}
 
-	if (pPlayer != nullptr && pPlayer->IsLocalPlayer())
+	// AutoMoveコンポーネントを取得
+	auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
+
+	if (!autoMove)
 	{
-		auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
+		return;
+	}
 
-		int point = autoMove->GetCurrentMovePoint();
+	int point = autoMove->GetCurrentMovePoint();
 
-		if (point == 40)
-		{
-			// 投擲説明状態へ移行
-			m_pMachine->ChangeState<CThrowState>();
-		}
+	if (point == 40)
+	{
+		// 投擲説明状態へ移行
+		m_pMachine->ChangeState<CThrowState>();
 	}
 }
 
@@ -689,15 +695,15 @@ void CThrowState::OnStart(CTutorial* pTutorial)
 		return;
 	}
 
-	if (pPlayer != nullptr && pPlayer->IsLocalPlayer())
-	{
-		auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
+	// AutoMoveコンポーネントを取得
+	auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
 
-		if (autoMove)
-		{
-			autoMove->StopAutoMove();
-		}
+	if (!autoMove)
+	{
+		return;
 	}
+
+	autoMove->StopAutoMove();
 }
 
 //=============================================================================
@@ -782,15 +788,15 @@ void CThrowPracticeState::OnStart(CTutorial* /*pTutorial*/)
 		return;
 	}
 
-	if (pPlayer != nullptr && pPlayer->IsLocalPlayer())
-	{
-		auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
+	// AutoMoveコンポーネントを取得
+	auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
 
-		if (autoMove)
-		{
-			autoMove->StartAutoMove(40);
-		}
+	if (!autoMove)
+	{
+		return;
 	}
+
+	autoMove->StartAutoMove(40);
 }
 
 //=============================================================================
@@ -826,18 +832,27 @@ void CThrowPracticeState::OnUpdate(CTutorial* /*pTutorial*/)
 		return;
 	}
 
-	if (pPlayer != nullptr && pPlayer->IsLocalPlayer())
+	// AutoMoveコンポーネントを取得
+	auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
+
+	if (!autoMove)
 	{
-		auto transform = pPlayer->GetComponent<CTransformComponent>();
-		auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
+		return;
+	}
 
-		if (autoMove->IsFinish())
-		{
-			transform->Position = { -133.0f, 598.0f, -1998.0f };
-			autoMove->ResetAutoMove();
+	auto transform = pPlayer->GetComponent<CTransformComponent>();
 
-			// スタート状態へ移行
-			m_pMachine->ChangeState<CTutorialStartState>();
-		}
+	if (!transform)
+	{
+		return;
+	}
+
+	if (autoMove->IsFinish())
+	{
+		transform->Position = { -133.0f, 598.0f, -1998.0f };
+		autoMove->ResetAutoMove();
+
+		// スタート状態へ移行
+		m_pMachine->ChangeState<CTutorialStartState>();
 	}
 }
