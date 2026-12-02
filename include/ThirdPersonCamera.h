@@ -52,6 +52,8 @@ private:
 
     // 移行開始フラグ
     bool m_IsLandingBlend;
+    float m_JumpCameraTime;
+    D3DXVECTOR3 m_LastMoveDirection;
 };
 
 #endif

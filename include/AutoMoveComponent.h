@@ -126,6 +126,18 @@ public:
     // 進行方向の取得
     D3DXVECTOR3 GetMoveDirection(void) const { return m_MoveDirection; }
 
+    // 現在のジャンプで選ばれた着地点を取得する。
+    bool GetJumpLandingPosition(D3DXVECTOR3& position) const
+    {
+        if (m_JumpTargetPoint <= m_JumpStartPoint || m_JumpTargetPoint >= m_MovePoints.size())
+        {
+            return false;
+        }
+
+        position = m_MovePoints[m_JumpTargetPoint].Position;
+        return true;
+    }
+
     // タイミング結果から移動先の種類を取得
     MovePointType GetJumpTargetType(CJumpTiming::TIMING timing);
 

@@ -22,6 +22,8 @@
 #include "AutoMoveComponent.h"
 #include "AimComponent.h"
 #include "TimeSystem.h"
+#include <algorithm>
+#include <cmath>
 
 
 // 名前空間の使用
@@ -38,7 +40,9 @@ CThirdPersonCamera::CThirdPersonCamera() :
 	m_LandingBlend		(0.0f),
 	m_LandingStartPos	(INIT_VEC3),
 	m_LandingStartTarget(INIT_VEC3),
-	m_IsLandingBlend	(false)
+	m_IsLandingBlend	(false),
+    m_JumpCameraTime (0.0f),
+    m_LastMoveDirection (0.0f, 0.0f, 1.0f)
 {
 
 }
@@ -48,146 +52,113 @@ CThirdPersonCamera::CThirdPersonCamera() :
 //=============================================================================
 void CThirdPersonCamera::Update(CameraTransform& transform)
 {
-	// マウスの取得
-	CInputMouse* pInputMouse = CManager::Instance()->GetInput()->GetMouse();
-
-	// スティックの取得
-	XINPUT_STATE* pStick = CManager::Instance()->GetInput()->GetJoypad()->GetStickAngle();
-
 	auto scene = CManager::Instance()->GetSceneManager()->GetScene();
-
-	// プレイヤーの取得
-	CPlayer* pPlayer = nullptr;
-
-	// ローカルプレイヤーを検索
-	for (auto& object : scene->GetObjects())
-	{
-		auto player = dynamic_cast<CPlayer*>(object.get());
-
-		if (player && player->IsLocalPlayer())
-		{
-			pPlayer = player;
-			break;
-		}
-	}
-
-	if (!pPlayer)
+	if (!scene)
 	{
 		return;
 	}
 
-	if (pPlayer != nullptr && pPlayer->IsLocalPlayer())
+	CPlayer* player = nullptr;
+	for (auto& object : scene->GetObjects())
 	{
-		// プレイヤーのトランスフォームを取得
-		auto playerTransform = pPlayer->GetComponent<CTransformComponent>();
-		
-		// プレイヤーの自動移動を取得
-		auto playerAutoMove = pPlayer->GetComponent<CAutoMoveComponent>();
-
-		// プレイヤーの位置の取得
-		D3DXVECTOR3 playerPos = playerTransform->Position;
-		D3DXVECTOR3 playerRot = playerTransform->Rotation;
-
-		D3DXVECTOR3 dir = playerAutoMove->GetMoveDirection();
-
-		float fCurrentTime = playerAutoMove->GetSplineDelta();
-		static float nTimeCount = 0.0f;
-		static bool bJumpUp = false;
-		nTimeCount += fCurrentTime;
-
-		float dirX = playerPos.x - transform.posV.x;
-		float dirZ = playerPos.z - transform.posV.z;
-
-		if (!playerAutoMove->IsJump())
+		auto candidate = dynamic_cast<CPlayer*>(object.get());
+		if (candidate && candidate->IsLocalPlayer())
 		{
-			nTimeCount = 0.0f;
-			bJumpUp = false;
-			m_LandingBlend = 0.0f;
-			m_IsLandingBlend = false;
-
-			transform.posV.x += dirX * 0.05f;
-			transform.posV.y += ((playerPos.y + 60.0f) - transform.posV.y) * 0.05f;
-			transform.posV.z += dirZ * 0.05f;
-
-			transform.posR = playerPos;
-			transform.posR.y += 60.0f;
+			player = candidate;
+			break;
 		}
-		else if (nTimeCount <= 1.5f)
+	}
+
+	if (!player)
+	{
+		return;
+	}
+
+	auto playerTransform = player->GetComponent<CTransformComponent>();
+	auto autoMove = player->GetComponent<CAutoMoveComponent>();
+	if (!playerTransform || !autoMove)
+	{
+		return;
+	}
+
+	const float deltaTime = CManager::Instance()->GetTimeSystem()->GetDeltaTime();
+	const D3DXVECTOR3 playerPos = playerTransform->Position;
+
+	// 移動方向を基準に、カメラがプレイヤーの後ろを保つ。
+	D3DXVECTOR3 moveDirection = autoMove->GetMoveDirection();
+	moveDirection.y = 0.0f;
+	if (D3DXVec3LengthSq(&moveDirection) > 0.0001f)
+	{
+		D3DXVec3Normalize(&moveDirection, &moveDirection);
+		m_LastMoveDirection = moveDirection;
+	}
+	else
+	{
+		moveDirection = m_LastMoveDirection;
+	}
+
+	const float followBlend = 1.0f - expf(-deltaTime * 5.0f);
+	D3DXVECTOR3 followPosition = playerPos - moveDirection * m_fDistance;
+	followPosition.y = playerPos.y + 120.0f;
+
+	if (!autoMove->IsJump())
+	{
+		m_JumpCameraTime = 0.0f;
+		m_LandingBlend = 0.0f;
+		m_IsLandingBlend = false;
+
+		// 停止中も同じオフセットを保つため、プレイヤーに近づき続けない。
+		transform.posV += (followPosition - transform.posV) * followBlend;
+		transform.posR = playerPos;
+		transform.posR.y += 60.0f;
+	}
+	else
+	{
+		m_JumpCameraTime += autoMove->GetSplineDelta();
+
+		if (m_JumpCameraTime <= 1.5f)
 		{
-			// ジャンプ中の注視位置
-			auto aim = pPlayer->GetComponent<CAimComponent>();
+			// 滑空中はかごを注視し、カメラ位置はプレイヤーの後方に保つ。
+			transform.posV += (followPosition - transform.posV) * followBlend;
 
-			D3DXVECTOR3 targetCenter = aim->GetTargetCenter();
-
-			transform.posV.x = playerPos.x + (playerPos.x - targetCenter.x) * 0.1f;
-			transform.posV.y = playerPos.y + (playerPos.y - targetCenter.y) * 0.08f;
-			transform.posV.z += dirZ * 0.1f;
-
-			transform.posR = targetCenter;
-			transform.posR.y += 20.0f;
+			auto aim = player->GetComponent<CAimComponent>();
+			if (aim)
+			{
+				transform.posR = aim->GetTargetCenter();
+				transform.posR.y += 20.0f;
+			}
+			else
+			{
+				transform.posR = playerPos;
+				transform.posR.y += 60.0f;
+			}
 		}
 		else
 		{
-			//=====================================================
-			// 着地カメラへの切り替え開始
-			//=====================================================
+			// 着地が近づいたら、着地地点を見下ろすカメラへ滑らかに切り替える。
 			if (!m_IsLandingBlend)
 			{
 				m_IsLandingBlend = true;
 				m_LandingBlend = 0.0f;
-
-				// 現在のカメラ位置と注視点を保存
 				m_LandingStartPos = transform.posV;
 				m_LandingStartTarget = transform.posR;
 			}
 
-			//=====================================================
-			// 補間時間
-			//=====================================================
-			float deltaTime = CManager::Instance()->GetTimeSystem()->GetDeltaTime();
+			m_LandingBlend = std::min(1.0f, m_LandingBlend + deltaTime / 0.8f);
+			const float t = m_LandingBlend * m_LandingBlend * (3.0f - 2.0f * m_LandingBlend);
 
-			m_LandingBlend += deltaTime / 0.8f;
+			D3DXVECTOR3 landingPoint = playerPos + moveDirection * 150.0f;
+			autoMove->GetJumpLandingPosition(landingPoint);
+			D3DXVECTOR3 landingCameraPosition = landingPoint - moveDirection * 150.0f;
+			landingCameraPosition.y = landingPoint.y + 120.0f;
 
-			if (m_LandingBlend > 1.0f)
-			{
-				m_LandingBlend = 1.0f;
-			}
-
-			// イージング
-			float t = m_LandingBlend * m_LandingBlend * (3.0f - 2.0f * m_LandingBlend);
-
-			//=====================================================
-			// 着地カメラの目標位置
-			//=====================================================
-			D3DXVECTOR3 targetPos = playerPos;
-
-			// プレイヤーより後方・上方に配置
-			targetPos.x -= dir.x * 150.0f;
-			targetPos.y += 120.0f;
-			targetPos.z -= dir.z * 150.0f;
-
-			// 注視点は着地地点
-			D3DXVECTOR3 targetLook = playerPos;
-			targetLook.y += 10.0f;
-
-			//=====================================================
-			// カメラ位置と注視点を補間
-			//=====================================================
-			transform.posV = m_LandingStartPos +
-				(targetPos - m_LandingStartPos) * t;
-
-			transform.posR = m_LandingStartTarget +
-				(targetLook - m_LandingStartTarget) * t;
+			transform.posV = m_LandingStartPos + (landingCameraPosition - m_LandingStartPos) * t;
+			transform.posR = m_LandingStartTarget + (landingPoint - m_LandingStartTarget) * t;
 		}
-
-		// 向きの更新
-		UpdateCameraRotation(transform);
-
-		// カメラの位置補正処理
-		//AdjustCameraPosition(transform, playerPos);
 	}
-}
 
+	UpdateCameraRotation(transform);
+}
 //=============================================================================
 // 向き更新
 //=============================================================================
