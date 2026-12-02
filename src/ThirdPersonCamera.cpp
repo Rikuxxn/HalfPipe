@@ -42,7 +42,10 @@ CThirdPersonCamera::CThirdPersonCamera() :
 	m_LandingStartTarget(INIT_VEC3),
 	m_IsLandingBlend	(false),
     m_JumpCameraTime (0.0f),
-    m_LastMoveDirection (0.0f, 0.0f, 1.0f)
+    m_LastMoveDirection (0.0f, 0.0f, 1.0f),
+    m_JumpCameraDirection (0.0f, 0.0f, 1.0f),
+    m_LandingEndPos (INIT_VEC3),
+    m_LandingEndTarget (INIT_VEC3)
 {
 
 }
@@ -83,8 +86,6 @@ void CThirdPersonCamera::Update(CameraTransform& transform)
 
 	const float deltaTime = CManager::Instance()->GetTimeSystem()->GetDeltaTime();
 	const D3DXVECTOR3 playerPos = playerTransform->Position;
-
-	// 移動方向を基準に、カメラがプレイヤーの後ろを保つ。
 	D3DXVECTOR3 moveDirection = autoMove->GetMoveDirection();
 	moveDirection.y = 0.0f;
 	if (D3DXVec3LengthSq(&moveDirection) > 0.0001f)
@@ -98,28 +99,38 @@ void CThirdPersonCamera::Update(CameraTransform& transform)
 	}
 
 	const float followBlend = 1.0f - expf(-deltaTime * 5.0f);
-	D3DXVECTOR3 followPosition = playerPos - moveDirection * m_fDistance;
-	followPosition.y = playerPos.y + 60.0f;
-
 	if (!autoMove->IsJump())
 	{
 		m_JumpCameraTime = 0.0f;
+		m_JumpCameraDirection = moveDirection;
 		m_LandingBlend = 0.0f;
 		m_IsLandingBlend = false;
 
-		// 停止中も同じオフセットを保つため、プレイヤーに近づき続けない。
+		// 停止中も同じ距離を保ち、プレイヤーへ寄り続けない。
+		D3DXVECTOR3 followPosition = playerPos - moveDirection * m_fDistance;
+		followPosition.y = playerPos.y + 60.0f;
 		transform.posV += (followPosition - transform.posV) * followBlend;
 		transform.posR = playerPos;
 		transform.posR.y += 60.0f;
 	}
 	else
 	{
+		if (m_JumpCameraTime <= 0.0f)
+		{
+			m_JumpCameraDirection = moveDirection;
+		}
+		moveDirection = m_JumpCameraDirection;
 		m_JumpCameraTime += autoMove->GetSplineDelta();
+
+		D3DXVECTOR3 sideDirection(-moveDirection.z, 0.0f, moveDirection.x);
+		D3DXVec3Normalize(&sideDirection, &sideDirection);
 
 		if (m_JumpCameraTime <= 1.5f)
 		{
-			// 滑空中はかごを注視し、カメラ位置はプレイヤーの後方に保つ。
-			transform.posV += (followPosition - transform.posV) * followBlend;
+			// 飛行中はプレイヤーの後方からかごを注視する。
+			D3DXVECTOR3 airCameraPosition = playerPos - moveDirection * 180.0f + sideDirection * 35.0f;
+			airCameraPosition.y = playerPos.y + 65.0f;
+			transform.posV += (airCameraPosition - transform.posV) * followBlend;
 
 			auto aim = player->GetComponent<CAimComponent>();
 			if (aim)
@@ -130,30 +141,31 @@ void CThirdPersonCamera::Update(CameraTransform& transform)
 			else
 			{
 				transform.posR = playerPos;
-				transform.posR.y += 60.0f;
+				transform.posR.y += 40.0f;
 			}
 		}
 		else
 		{
-			// 着地が近づいたら、着地地点を見下ろすカメラへ滑らかに切り替える。
+			// 着地カメラの終点を固定し、移動方向が変わっても視点が回らないようにする。
 			if (!m_IsLandingBlend)
 			{
 				m_IsLandingBlend = true;
 				m_LandingBlend = 0.0f;
 				m_LandingStartPos = transform.posV;
 				m_LandingStartTarget = transform.posR;
+
+				m_LandingEndTarget = playerPos + moveDirection * 150.0f;
+				autoMove->GetJumpLandingPosition(m_LandingEndTarget);
+				m_LandingEndPos = m_LandingEndTarget - moveDirection * 170.0f;
+				m_LandingEndPos.y = m_LandingEndTarget.y + 180.0f;
+				m_LandingEndPos += sideDirection * 35.0f;
+				m_LandingEndTarget.y += 5.0f;
 			}
 
-			m_LandingBlend = std::min(1.0f, m_LandingBlend + deltaTime / 0.8f);
+			m_LandingBlend = std::min(1.0f, m_LandingBlend + deltaTime / 1.2f);
 			const float t = m_LandingBlend * m_LandingBlend * (3.0f - 2.0f * m_LandingBlend);
-
-			D3DXVECTOR3 landingPoint = playerPos + moveDirection * 150.0f;
-			autoMove->GetJumpLandingPosition(landingPoint);
-			D3DXVECTOR3 landingCameraPosition = landingPoint - moveDirection * 150.0f;
-			landingCameraPosition.y = landingPoint.y + 60.0f;
-
-			transform.posV = m_LandingStartPos + (landingCameraPosition - m_LandingStartPos) * t;
-			transform.posR = m_LandingStartTarget + (landingPoint - m_LandingStartTarget) * t;
+			transform.posV = m_LandingStartPos + (m_LandingEndPos - m_LandingStartPos) * t;
+			transform.posR = m_LandingStartTarget + (m_LandingEndTarget - m_LandingStartTarget) * t;
 		}
 	}
 
