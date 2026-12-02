@@ -119,7 +119,7 @@ void CCamera::Update(void)
 		{
 			const MODE returnMode = m_MovieReturnMode;
 			m_MovieReturnPending = false;
-			SetCamMode(returnMode);
+			//SetCamMode(returnMode);
 		}
 	}
 

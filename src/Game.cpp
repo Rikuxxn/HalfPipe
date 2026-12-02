@@ -382,7 +382,11 @@ void CGame::Update(void)
 			int playerCount = static_cast<int>(network->GetActivePlayerIds().size());
 
 			// 参加人数と生成済み人数が一致したら
-			if (playerCount > 0 && m_nReadyCount == playerCount)
+			// 参加人数がそろい、ムービー終了後に開始カウントを進める
+			CCamera* movieCamera = CManager::Instance()->GetCamera();
+			const bool participantsArePresent = playerCount > 0 && m_nReadyCount == playerCount;
+			const bool movieHasFinished = movieCamera && movieCamera->PlayMovieEnd();
+			if (participantsArePresent && movieHasFinished)
 			{
 				m_fCount -= dt;
 
@@ -403,6 +407,11 @@ void CGame::Update(void)
 
 						player->SetIsAutoMove(true);
 					}
+
+					// カメラの取得
+					CCamera* pCamera = CManager::Instance()->GetCamera();
+
+					pCamera->SetCamMode(CCamera::MODE_THIRD_PERSON);
 				}
 			}
 			else
