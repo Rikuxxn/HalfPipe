@@ -15,7 +15,6 @@
 
 // 前方宣言
 class CScene;
-class CGameObject;
 
 //*****************************************************************************
 // ムービーカメラクラス
@@ -74,8 +73,6 @@ private:
     bool    m_IsEnd;
     size_t  m_SelectedKey = 0;
     CScene* m_pMarkerScene = nullptr;
-    std::vector<CGameObject*> m_CameraPointObj;
-    std::vector<CGameObject*> m_TargetPointObj;
     bool    m_MarkersInitialized = false;
     std::string m_EditorMessage;
 };
