@@ -44,7 +44,6 @@ CThirdPersonCamera::CThirdPersonCamera() :
     m_JumpCameraTime (0.0f),
     m_LastMoveDirection (0.0f, 0.0f, 1.0f),
     m_JumpCameraDirection (0.0f, 0.0f, 1.0f),
-    m_LandingEndPos (INIT_VEC3),
     m_LandingEndTarget (INIT_VEC3)
 {
 
@@ -122,13 +121,13 @@ void CThirdPersonCamera::Update(CameraTransform& transform)
 		moveDirection = m_JumpCameraDirection;
 		m_JumpCameraTime += autoMove->GetSplineDelta();
 
-		D3DXVECTOR3 sideDirection(-moveDirection.z, 0.0f, moveDirection.x);
-		D3DXVec3Normalize(&sideDirection, &sideDirection);
+		D3DXVECTOR3 rightDirection(moveDirection.z, 0.0f, -moveDirection.x);
+		D3DXVec3Normalize(&rightDirection, &rightDirection);
 
 		if (m_JumpCameraTime <= 1.5f)
 		{
 			// 飛行中はプレイヤーの後方からかごを注視する。
-			D3DXVECTOR3 airCameraPosition = playerPos - moveDirection * 180.0f + sideDirection * 35.0f;
+			D3DXVECTOR3 airCameraPosition = playerPos - moveDirection * 200.0f + rightDirection * 80.0f;
 			airCameraPosition.y = playerPos.y + 65.0f;
 			transform.posV += (airCameraPosition - transform.posV) * followBlend;
 
@@ -146,7 +145,7 @@ void CThirdPersonCamera::Update(CameraTransform& transform)
 		}
 		else
 		{
-			// 着地カメラの終点を固定し、移動方向が変わっても視点が回らないようにする。
+			// 着地点は固定し、カメラ位置はプレイヤーに追従させる。
 			if (!m_IsLandingBlend)
 			{
 				m_IsLandingBlend = true;
@@ -156,15 +155,14 @@ void CThirdPersonCamera::Update(CameraTransform& transform)
 
 				m_LandingEndTarget = playerPos + moveDirection * 150.0f;
 				autoMove->GetJumpLandingPosition(m_LandingEndTarget);
-				m_LandingEndPos = m_LandingEndTarget - moveDirection * 170.0f;
-				m_LandingEndPos.y = m_LandingEndTarget.y + 180.0f;
-				m_LandingEndPos += sideDirection * 35.0f;
 				m_LandingEndTarget.y += 5.0f;
 			}
 
 			m_LandingBlend = std::min(1.0f, m_LandingBlend + deltaTime / 1.2f);
 			const float t = m_LandingBlend * m_LandingBlend * (3.0f - 2.0f * m_LandingBlend);
-			transform.posV = m_LandingStartPos + (m_LandingEndPos - m_LandingStartPos) * t;
+			D3DXVECTOR3 landingCameraPosition = playerPos - moveDirection * 170.0f + rightDirection * 55.0f;
+			landingCameraPosition.y = playerPos.y + 180.0f;
+			transform.posV = m_LandingStartPos + (landingCameraPosition - m_LandingStartPos) * t;
 			transform.posR = m_LandingStartTarget + (m_LandingEndTarget - m_LandingStartTarget) * t;
 		}
 	}

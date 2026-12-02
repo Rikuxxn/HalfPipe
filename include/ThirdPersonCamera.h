@@ -55,7 +55,6 @@ private:
     float m_JumpCameraTime;
     D3DXVECTOR3 m_LastMoveDirection;
     D3DXVECTOR3 m_JumpCameraDirection;
-    D3DXVECTOR3 m_LandingEndPos;
     D3DXVECTOR3 m_LandingEndTarget;
 };
 
