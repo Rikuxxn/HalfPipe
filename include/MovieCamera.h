@@ -76,6 +76,7 @@ private:
     CScene* m_pMarkerScene = nullptr;
     bool    m_MarkersInitialized = false;
     std::string m_EditorMessage;
+    std::unique_ptr<ICameraController> m_pEditorController;
 };
 
 #endif

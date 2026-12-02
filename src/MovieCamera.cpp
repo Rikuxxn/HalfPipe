@@ -1,6 +1,6 @@
 //=============================================================================
 //
-// ムービーカメラ処理 [MovieCamera.cpp]
+// ムービ�Eカメラ処琁E[MovieCamera.cpp]
 // Author : RIKU TANEKAWA
 //
 //=============================================================================
@@ -9,6 +9,7 @@
 // インクルードファイル
 //*****************************************************************************
 #include "MovieCamera.h"
+#include "EditCamera.h"
 #include "Manager.h"
 #include "TimeSystem.h"
 #include "MathUtility.h"
@@ -24,7 +25,7 @@
 #include "SceneManager.h"
 #include <cmath>
 
-// 名前空間の使用
+// 名前空間�E使用
 using namespace MathUtil;
 
 //*****************************************************************************
@@ -41,21 +42,27 @@ CMovieCamera::CMovieCamera() :
 	m_IsPlaying		(false),
     m_IsEnd         (false)
 {
+    m_pEditorController = std::make_unique<CEditCamera>();
 
 }
 
 //=============================================================================
-// 更新処理
+// 更新処琁E
 //=============================================================================
 void CMovieCamera::Update(CameraTransform& transform)
 {
     // 再生じゃなかったら
     if (!m_IsPlaying)
     {
+        // �Đ����Ă��Ȃ��Ԃ̓G�f�B�^�[�J�����Ƃ��Ď��R�ɑ���ł���悤�ɂ���B
+        if (m_pEditorController)
+        {
+            m_pEditorController->Update(transform);
+        }
         return;
     }
 
-    // 空の場合はスキップ
+    // 空の場合�EスキチE�E
     if (m_Keys.empty())
     {
         m_IsPlaying = false;
@@ -63,7 +70,7 @@ void CMovieCamera::Update(CameraTransform& transform)
         return;
     }
 
-    // 最後のキーフレーム
+    // 最後�Eキーフレーム
     if (m_CurrentKey >= static_cast<int>(m_Keys.size()) - 1)
     {
         const KeyFrame& key = m_Keys.back();
@@ -81,12 +88,12 @@ void CMovieCamera::Update(CameraTransform& transform)
     const KeyFrame& current = m_Keys[m_CurrentKey];
     const KeyFrame& next    = m_Keys[m_CurrentKey + 1];
 
-    // デルタタイム
+    // チE��タタイム
     float deltaTime = CManager::Instance()->GetTimeSystem()->GetDeltaTime();
 
     m_CurrentTime += deltaTime;
 
-    // 待機時間
+    // 征E��時閁E
     if (m_CurrentTime < current.delay)
     {
         transform.posV      = current.posV;
@@ -150,7 +157,7 @@ void CMovieCamera::Update(CameraTransform& transform)
 }
 
 //=============================================================================
-// キーフレーム設定
+// キーフレーム設宁E
 //=============================================================================
 void CMovieCamera::SetKeyFrames(const std::vector<KeyFrame>& keys)
 {
@@ -165,7 +172,7 @@ void CMovieCamera::SetKeyFrames(const std::vector<KeyFrame>& keys)
 }
 
 //=============================================================================
-// 開始
+// 開姁E
 //=============================================================================
 void CMovieCamera::Uninit(void)
 {
@@ -197,7 +204,7 @@ void CMovieCamera::Stop(void)
 }
 
 //=============================================================================
-// 保存処理
+// 保存�E琁E
 //=============================================================================
 bool CMovieCamera::Save(const char* filename)
 {
@@ -236,7 +243,7 @@ bool CMovieCamera::Save(const char* filename)
 }
 
 //=============================================================================
-// 読み込み処理
+// 読み込み処琁E
 //=============================================================================
 bool CMovieCamera::Load(const char* filename)
 {
@@ -308,7 +315,7 @@ bool CMovieCamera::Load(const char* filename)
 }
 
 //=============================================================================
-// ポイントモデルデバッグ描画用
+// ポイントモチE��チE��チE��描画用
 //=============================================================================
 void CMovieCamera::ClearPointObjects(void)
 {
@@ -401,7 +408,7 @@ void CMovieCamera::UpdatePointObjects(void)
 }
 
 //=============================================================================
-// エディター描画
+// エチE��ター描画
 //=============================================================================
 #ifdef _DEBUG
 void CMovieCamera::DrawEditor(CameraTransform& transform)
@@ -606,6 +613,6 @@ std::function<float(float)> CMovieCamera::GetEasingFunction(const std::string& n
     if (name == "EaseInOutCubic")
         return CEasing::EaseInOutCubic;
 
-    // 不明な場合
+    // 不�Eな場吁E
     return CEasing::Linear;
 }
