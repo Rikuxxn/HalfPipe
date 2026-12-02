@@ -127,7 +127,7 @@ void CThirdPersonCamera::Update(CameraTransform& transform)
 		if (m_JumpCameraTime <= 1.5f)
 		{
 			// 飛行中はプレイヤーの後方からかごを注視する。
-			D3DXVECTOR3 airCameraPosition = playerPos - moveDirection * 200.0f + rightDirection * 80.0f;
+			D3DXVECTOR3 airCameraPosition = playerPos - moveDirection * 20.0f + rightDirection * 5.0f;
 			airCameraPosition.y = playerPos.y + 65.0f;
 			transform.posV += (airCameraPosition - transform.posV) * followBlend;
 
