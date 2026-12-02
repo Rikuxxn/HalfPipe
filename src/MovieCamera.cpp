@@ -1,12 +1,12 @@
 //=============================================================================
 //
-// 繝繝ｼ繝薙・繧ｫ繝｡繝ｩ蜃ｦ逅・[MovieCamera.cpp]
+// ムービーカメラ処理[MovieCamera.cpp]
 // Author : RIKU TANEKAWA
 //
 //=============================================================================
 
 //*****************************************************************************
-// 繧､繝ｳ繧ｯ繝ｫ繝ｼ繝峨ヵ繧｡繧､繝ｫ
+// インクルードファイル
 //*****************************************************************************
 #include "MovieCamera.h"
 #include "EditCamera.h"
@@ -25,16 +25,16 @@
 #include "SceneManager.h"
 #include <cmath>
 
-// 蜷榊燕遨ｺ髢薙・菴ｿ逕ｨ
+// 名前空間の使用
 using namespace MathUtil;
 
 //*****************************************************************************
-// 蝙句ｮ夂ｾｩ
+// 型定義
 //*****************************************************************************
 using json = nlohmann::json;
 
 //=============================================================================
-// 繧ｳ繝ｳ繧ｹ繝医Λ繧ｯ繧ｿ
+// コンストラクタ
 //=============================================================================
 CMovieCamera::CMovieCamera() :
 	m_CurrentKey	(0),
@@ -47,14 +47,14 @@ CMovieCamera::CMovieCamera() :
 }
 
 //=============================================================================
-// 譖ｴ譁ｰ蜃ｦ逅・
+// 更新処理
 //=============================================================================
 void CMovieCamera::Update(CameraTransform& transform)
 {
-    // 蜀咲函縺倥ｃ縺ｪ縺九▲縺溘ｉ
+    // 再生していない時は飛ばす
     if (!m_IsPlaying)
     {
-        // 再生していない間はエディターカメラとして自由に操作できるようにする。
+        // 再生していない間はエディターカメラとして自由に操作できるようにする
         if (m_pEditorController)
         {
             m_pEditorController->Update(transform);
@@ -62,7 +62,7 @@ void CMovieCamera::Update(CameraTransform& transform)
         return;
     }
 
-    // 遨ｺ縺ｮ蝣ｴ蜷医・繧ｹ繧ｭ繝・・
+    // 空の場合は飛ばす
     if (m_Keys.empty())
     {
         m_IsPlaying = false;
@@ -94,19 +94,18 @@ void CMovieCamera::Update(CameraTransform& transform)
     m_CurrentTime += deltaTime;
 
     // 蠕・ｩ滓凾髢・
-    if (m_CurrentTime < current.delay)
+    const float pauseDuration = current.continuous ? 0.0f : (0.5f + current.delay);
+    if (m_CurrentTime < pauseDuration)
     {
         transform.posV      = current.posV;
         transform.posR      = current.posR;
         transform.rotation  = current.rotation;
         transform.distance = current.distance;
-
         return;
     }
 
-    // 陬憺俣逕ｨ譎る俣
-    float time = m_CurrentTime - current.delay;
-
+    // 停止時間を除いた移動時間
+    float time = m_CurrentTime - pauseDuration;
     float t = 1.0f;
 
     if (current.duration > 0.0f)
@@ -157,7 +156,7 @@ void CMovieCamera::Update(CameraTransform& transform)
 }
 
 //=============================================================================
-// 繧ｭ繝ｼ繝輔Ξ繝ｼ繝險ｭ螳・
+// キーフレームの設定
 //=============================================================================
 void CMovieCamera::SetKeyFrames(const std::vector<KeyFrame>& keys)
 {
@@ -172,7 +171,7 @@ void CMovieCamera::SetKeyFrames(const std::vector<KeyFrame>& keys)
 }
 
 //=============================================================================
-// 髢句ｧ・
+// 終了処理
 //=============================================================================
 void CMovieCamera::Uninit(void)
 {
@@ -195,7 +194,7 @@ void CMovieCamera::Start(void)
 }
 
 //=============================================================================
-// 蛛懈ｭ｢
+// 停止
 //=============================================================================
 void CMovieCamera::Stop(void)
 {
@@ -204,7 +203,7 @@ void CMovieCamera::Stop(void)
 }
 
 //=============================================================================
-// 菫晏ｭ伜・逅・
+// 保存処理
 //=============================================================================
 bool CMovieCamera::Save(const char* filename)
 {
@@ -243,7 +242,7 @@ bool CMovieCamera::Save(const char* filename)
 }
 
 //=============================================================================
-// 隱ｭ縺ｿ霎ｼ縺ｿ蜃ｦ逅・
+// 読み込み処理
 //=============================================================================
 bool CMovieCamera::Load(const char* filename)
 {
@@ -315,7 +314,7 @@ bool CMovieCamera::Load(const char* filename)
 }
 
 //=============================================================================
-// 繝昴う繝ｳ繝医Δ繝・Ν繝・ヰ繝・げ謠冗判逕ｨ
+// ポイントオブジェクトのクリア
 //=============================================================================
 void CMovieCamera::ClearPointObjects(void)
 {
@@ -338,7 +337,7 @@ void CMovieCamera::ClearPointObjects(void)
 }
 
 //=============================================================================
-// 繝昴う繝ｳ繝域峩譁ｰ
+// ポイントオブジェクトの更新
 //=============================================================================
 void CMovieCamera::UpdatePointObjects(void)
 {
@@ -408,7 +407,7 @@ void CMovieCamera::UpdatePointObjects(void)
 }
 
 //=============================================================================
-// 繧ｨ繝・ぅ繧ｿ繝ｼ謠冗判
+// エディターの描画
 //=============================================================================
 #ifdef _DEBUG
 void CMovieCamera::DrawEditor(CameraTransform& transform)
@@ -486,7 +485,7 @@ void CMovieCamera::DrawEditor(CameraTransform& transform)
         changed |= ImGui::DragFloat3("Rotation", &key.rotation.x, 0.01f);
         changed |= ImGui::DragFloat("Distance", &key.distance, 1.0f);
         changed |= ImGui::DragFloat("Duration", &key.duration, 0.05f, 0.0f, 60.0f);
-        changed |= ImGui::DragFloat("Delay", &key.delay, 0.05f, 0.0f, 60.0f);
+        changed |= ImGui::DragFloat("Extra pause", &key.delay, 0.05f, 0.0f, 60.0f);
         changed |= ImGui::Checkbox("Continue to next key without pause", &key.continuous);
 
         const char* easingNames[] = {
@@ -579,7 +578,7 @@ std::string CMovieCamera::GetEasingName(const std::function<float(float)>& easin
 }
 
 //=============================================================================
-// 繧､繝ｼ繧ｸ繝ｳ繧ｰ縺ｮ繝輔ぃ繝ｳ繧ｯ繧ｷ繝ｧ繝ｳ
+// イージングファンクション
 //=============================================================================
 std::function<float(float)> CMovieCamera::GetEasingFunction(const std::string& name)
 {
@@ -613,6 +612,6 @@ std::function<float(float)> CMovieCamera::GetEasingFunction(const std::string& n
     if (name == "EaseInOutCubic")
         return CEasing::EaseInOutCubic;
 
-    // 荳肴・縺ｪ蝣ｴ蜷・
+    // 不明の場合
     return CEasing::Linear;
 }
