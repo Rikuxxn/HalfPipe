@@ -89,6 +89,7 @@ public:
     //-------------------------------------------------------------------------
 	void SetCamMode(MODE mode);
 	bool PlayMovie(const char* filename);
+    bool PlayMovieEnd(void);
 	void StopMovie(void);
     MODE GetMode    (void) const    { return m_Mode; }
 

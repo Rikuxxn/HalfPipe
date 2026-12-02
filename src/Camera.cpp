@@ -270,6 +270,20 @@ bool CCamera::PlayMovie(const char* filename)
     return m_MovieReturnPending;
 }
 
+bool CCamera::PlayMovieEnd(void)
+{
+	const MODE returnMode = m_Mode;
+
+	auto movie = dynamic_cast<CMovieCamera*>(m_pController.get());
+	if (!movie)
+	{
+		SetCamMode(returnMode);
+		return false;
+	}
+
+	return movie->IsEnd();
+}
+
 void CCamera::StopMovie(void)
 {
     if (!m_MovieReturnPending)
