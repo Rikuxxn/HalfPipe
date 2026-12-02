@@ -304,6 +304,9 @@ bool CMovieCamera::Load(const char* filename)
 void CMovieCamera::ClearPointObjects(void)
 {
 #ifdef _DEBUG
+    m_CameraPointObj.clear();
+    m_TargetPointObj.clear();
+
     auto scene = CManager::Instance()->GetSceneManager()->GetScene();
     if (scene)
     {
@@ -341,6 +344,9 @@ void CMovieCamera::UpdatePointObjects(void)
 
     if (needsRebuild)
     {
+        m_CameraPointObj.clear();
+        m_TargetPointObj.clear();
+
         if (!sceneChanged)
         {
             for (auto object : cameraPoints) if (object) object->Destroy();
@@ -355,7 +361,7 @@ void CMovieCamera::UpdatePointObjects(void)
             cameraTransform->Position = m_Keys[i].posV;
             auto cameraModel = cameraPoint->AddComponent<CXModelRenderComponent>();
             cameraModel->SetLayer(RenderLayer::Model);
-            cameraModel->Load("data/MODELS/MovePoint.x");
+            cameraModel->Load("data/MODELS/camera.x");
 
             auto targetPoint = scene->CreateObject();
             targetPoint->SetTag("MovieCameraTarget");
@@ -364,6 +370,9 @@ void CMovieCamera::UpdatePointObjects(void)
             auto targetModel = targetPoint->AddComponent<CXModelRenderComponent>();
             targetModel->SetLayer(RenderLayer::Model);
             targetModel->Load("data/MODELS/JumpStartPoint.x");
+
+            m_CameraPointObj.push_back(cameraPoint);
+            m_TargetPointObj.push_back(targetPoint);
         }
 
         m_pMarkerScene = scene;
@@ -377,7 +386,36 @@ void CMovieCamera::UpdatePointObjects(void)
         auto targetTransform = targetPoints[i]->GetComponent<CTransformComponent>();
         if (cameraTransform) cameraTransform->Position = m_Keys[i].posV;
         if (targetTransform) targetTransform->Position = m_Keys[i].posR;
+
+        // カメラポイントの向き更新
+        for (auto& camera : m_CameraPointObj)
+        {
+            for (auto& target : m_TargetPointObj)
+            {
+                auto cameraPointTransform = camera->GetComponent<CTransformComponent>();
+                auto targetPointTransform = target->GetComponent<CTransformComponent>();
+
+                if (!cameraPointTransform || !targetPointTransform)
+                {
+                    continue;
+                }
+
+                // カメラのポイント向きを更新
+                D3DXVECTOR3 dir = targetPointTransform->Position - cameraPointTransform->Position;
+
+                // 正規化
+                D3DXVec3Normalize(&dir, &dir);
+
+                // 目標の角度を算出
+                float targetX = atan2f(dir.y, dir.z);
+                float targetY = atan2f(-dir.x, -dir.z);
+                float targetZ = atan2f(dir.x, dir.y);
+
+                cameraPointTransform->SetRotation({ targetX, targetY ,targetZ });
+            }
+        }
     }
+
 #endif
 }
 
