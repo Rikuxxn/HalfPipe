@@ -99,7 +99,7 @@ void CThirdPersonCamera::Update(CameraTransform& transform)
 
 	const float followBlend = 1.0f - expf(-deltaTime * 5.0f);
 	D3DXVECTOR3 followPosition = playerPos - moveDirection * m_fDistance;
-	followPosition.y = playerPos.y + 120.0f;
+	followPosition.y = playerPos.y + 60.0f;
 
 	if (!autoMove->IsJump())
 	{
@@ -150,7 +150,7 @@ void CThirdPersonCamera::Update(CameraTransform& transform)
 			D3DXVECTOR3 landingPoint = playerPos + moveDirection * 150.0f;
 			autoMove->GetJumpLandingPosition(landingPoint);
 			D3DXVECTOR3 landingCameraPosition = landingPoint - moveDirection * 150.0f;
-			landingCameraPosition.y = landingPoint.y + 120.0f;
+			landingCameraPosition.y = landingPoint.y + 60.0f;
 
 			transform.posV = m_LandingStartPos + (landingCameraPosition - m_LandingStartPos) * t;
 			transform.posR = m_LandingStartTarget + (landingPoint - m_LandingStartTarget) * t;
