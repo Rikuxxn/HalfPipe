@@ -42,7 +42,8 @@ public:
 
     void Start(void);
     void Stop(void);
-    bool IsPlaying(void) const { return m_IsPlaying; }
+    bool IsPlaying  (void) const { return m_IsPlaying; }
+    bool IsEnd      (void) const { return m_IsEnd; }
 
 #ifdef _DEBUG
     void DrawEditor(CameraTransform& transform);
@@ -68,6 +69,7 @@ private:
     int     m_CurrentKey;
     float   m_CurrentTime;
     bool    m_IsPlaying;
+    bool    m_IsEnd;
     size_t  m_SelectedKey = 0;
     CScene* m_pMarkerScene = nullptr;
     bool    m_MarkersInitialized = false;

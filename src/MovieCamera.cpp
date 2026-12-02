@@ -37,7 +37,8 @@ using json = nlohmann::json;
 CMovieCamera::CMovieCamera() :
 	m_CurrentKey	(0),
 	m_CurrentTime	(0.0f),
-	m_IsPlaying		(false)
+	m_IsPlaying		(false),
+    m_IsEnd         (false)
 {
 
 }
@@ -71,6 +72,7 @@ void CMovieCamera::Update(CameraTransform& transform)
         transform.distance = key.distance;
 
         m_IsPlaying = false;
+        m_IsEnd = true;
         return;
     }
 
@@ -177,6 +179,7 @@ void CMovieCamera::Start(void)
     m_CurrentKey    = 0;
     m_CurrentTime   = 0.0f;
     m_IsPlaying     = true;
+    m_IsEnd         = false;
 }
 
 //=============================================================================
