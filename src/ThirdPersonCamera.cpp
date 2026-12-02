@@ -112,6 +112,12 @@ void CThirdPersonCamera::Update(CameraTransform& transform)
 		{
 			m_JumpCameraDirection = moveDirection;
 		}
+		else if (m_JumpCameraTime < 1.5f)
+		{
+			const float directionBlend = 1.0f - expf(-deltaTime * 8.0f);
+			m_JumpCameraDirection += (moveDirection - m_JumpCameraDirection) * directionBlend;
+			D3DXVec3Normalize(&m_JumpCameraDirection, &m_JumpCameraDirection);
+		}
 		moveDirection = m_JumpCameraDirection;
 		m_JumpCameraTime += autoMove->GetSplineDelta();
 
@@ -121,9 +127,11 @@ void CThirdPersonCamera::Update(CameraTransform& transform)
 		if (m_JumpCameraTime <= 1.5f)
 		{
 			// 飛行中は滑走時と同じ後方から追従し、かごを注視する。
-			D3DXVECTOR3 flightPosition = playerPos - moveDirection * (m_fDistance + 100.0f) + rightDirection * 55.0f;
-			flightPosition.y = playerPos.y + 80.0f;
-			transform.posV += (flightPosition - transform.posV) * followBlend;
+			// プレイヤーを画面に入れやすい距離まで下がり、追従を速める。
+			D3DXVECTOR3 flightPosition = playerPos - moveDirection * m_fDistance;
+			flightPosition.y = playerPos.y + 60.0f;
+			const float flightFollowBlend = 1.0f - expf(-deltaTime * 50.0f);
+			transform.posV += (flightPosition - transform.posV) * flightFollowBlend;
 
 			auto aim = player->GetComponent<CAimComponent>();
 			if (aim)
