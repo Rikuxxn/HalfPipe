@@ -126,6 +126,9 @@ public:
     // 進行方向の取得
     D3DXVECTOR3 GetMoveDirection(void) const { return m_MoveDirection; }
 
+    // 次の画面表示で使う、最後に確定した評価。
+    CJumpTiming::TIMING GetLastTimingResult(void) const { return m_TimingResult; }
+
     // 現在のジャンプで選ばれた着地点を取得する。
     bool GetJumpLandingPosition(D3DXVECTOR3& position) const
     {
@@ -226,6 +229,9 @@ private:
 
     // タイミング結果が確定しているか
     bool m_HasTimingResult;
+
+    // ジャンプ区間ですでに評価UIを表示したか
+    bool m_HasDisplayedTimingRating;
 
     // 長押し中か
     bool m_Press;

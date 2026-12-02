@@ -1,29 +1,52 @@
 {
-    "animationName": "Timing",
-    "animations": [],
-    "objectTag": "Timing",
-    "size": {
-        "height": 0.5,
-        "width": 0.5
+  "animationName": "Timing",
+  "animations": [
+    {
+      "to": 0.35,
+      "property": "ScaleX",
+      "delay": 0.0,
+      "playbackMode": "Once",
+      "easing": "EaseOutExpo",
+      "loopCount": 1,
+      "from": 0.0,
+      "duration": 0.45,
+      "name": "ScaleX"
     },
-    "texture": "data/TEXTURE/Timing.png",
-    "transform": {
-        "alpha": 1.0,
-        "position": [
-            0.5,
-            0.3
-        ],
-        "scale": [
-            0.6899999976158142,
-            0.5199999809265137
-        ],
-        "uvPosition": [
-            0.25999999046325684,
-            1.0
-        ],
-        "uvSize": [
-            0.4699999988079071,
-            0.25
-        ]
+    {
+      "to": 0.22,
+      "property": "ScaleY",
+      "delay": 0.0,
+      "playbackMode": "Once",
+      "easing": "EaseOutExpo",
+      "loopCount": 1,
+      "from": 0.0,
+      "duration": 0.45,
+      "name": "ScaleY"
     }
+  ],
+  "objectTag": "Timing",
+  "size": {
+    "height": 0.5,
+    "width": 0.5
+  },
+  "texture": "data/TEXTURE/Timing.png",
+  "transform": {
+    "alpha": 1.0,
+    "position": [
+      0.14,
+      0.5
+    ],
+    "scale": [
+      0.35,
+      0.22
+    ],
+    "uvPosition": [
+      0.25999999046325684,
+      1.0
+    ],
+    "uvSize": [
+      0.4699999988079071,
+      0.25
+    ]
+  }
 }

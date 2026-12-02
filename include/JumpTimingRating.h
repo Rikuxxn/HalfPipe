@@ -11,6 +11,7 @@
 // インクルードファイル
 //*****************************************************************************
 #include "GameObject.h"
+#include "JumpTiming.h"
 
 //*****************************************************************************
 // ジャンプタイミングの評価クラス
@@ -34,7 +35,7 @@ public:
     void    Update(void) override;
 
     // 表示開始
-    void StartRatingVisible(void);
+    void StartRatingVisible(CJumpTiming::TIMING timing);
 
     // 表示終了
     void EndRatingVisible(void);
