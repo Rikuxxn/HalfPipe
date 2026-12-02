@@ -70,7 +70,7 @@ void CMovieCamera::Update(CameraTransform& transform)
         return;
     }
 
-    // 譛蠕後・繧ｭ繝ｼ繝輔Ξ繝ｼ繝
+    // 最後のキーフレーム
     if (m_CurrentKey >= static_cast<int>(m_Keys.size()) - 1)
     {
         const KeyFrame& key = m_Keys.back();
@@ -88,12 +88,12 @@ void CMovieCamera::Update(CameraTransform& transform)
     const KeyFrame& current = m_Keys[m_CurrentKey];
     const KeyFrame& next    = m_Keys[m_CurrentKey + 1];
 
-    // 繝・Ν繧ｿ繧ｿ繧､繝
+    // 経過時間を取得
     float deltaTime = CManager::Instance()->GetTimeSystem()->GetDeltaTime();
 
     m_CurrentTime += deltaTime;
 
-    // 蠕・ｩ滓凾髢・
+    // キーフレームの停止時間
     const float pauseDuration = current.continuous ? 0.0f : (0.5f + current.delay);
     if (m_CurrentTime < pauseDuration)
     {
@@ -115,7 +115,7 @@ void CMovieCamera::Update(CameraTransform& transform)
 
     t = Clamp(t, 0.0f, 1.0f);
 
-    // 繧ｭ繝ｼ繝輔Ξ繝ｼ繝縺ｫ險ｭ螳堙ｰ縺輔ｌ縺溘う繝ｼ繧ｸ繝ｳ繧ｰ繧帝←逕ｨ
+    // キーフレームに設定されたイージングを適用
     float easedT = t;
 
     if (current.easing)
@@ -124,19 +124,19 @@ void CMovieCamera::Update(CameraTransform& transform)
     }
 
     //=========================================================
-    // 繧ｫ繝｡繝ｩ菴咲ｽｮ
+    // カメラ位置を補間
     //=========================================================
 
     D3DXVec3Lerp(&transform.posV, &current.posV, &next.posV, easedT);
 
     //=========================================================
-    // 豕ｨ隕也せ
+    // 注視点を補間
     //=========================================================
 
     D3DXVec3Lerp(&transform.posR, &current.posR, &next.posR, easedT);
 
     //=========================================================
-    // 繧ｫ繝｡繝ｩ蝗櫁ｻ｢
+    // カメラ回転を補間
     //=========================================================
 
     transform.rotation.x = LerpAngle(current.rotation.x, next.rotation.x, easedT);
@@ -145,7 +145,7 @@ void CMovieCamera::Update(CameraTransform& transform)
     transform.distance = current.distance + (next.distance - current.distance) * easedT;
 
     //=========================================================
-    // 谺｡縺ｮ繧ｭ繝ｼ繝輔Ξ繝ｼ繝
+    // 次のキーフレームへ進む
     //=========================================================
 
     if (time >= current.duration)
