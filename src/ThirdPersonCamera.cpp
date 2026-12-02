@@ -126,24 +126,32 @@ void CThirdPersonCamera::Update(CameraTransform& transform)
 
 		if (m_JumpCameraTime <= 1.5f)
 		{
-			// 飛行中は滑走時と同じ後方から追従し、かごを注視する。
-			// プレイヤーを画面に入れやすい距離まで下がり、追従を速める。
-			D3DXVECTOR3 flightPosition = playerPos - moveDirection * m_fDistance;
-			flightPosition.y = playerPos.y + 60.0f;
-			const float flightFollowBlend = 1.0f - expf(-deltaTime * 50.0f);
-			transform.posV += (flightPosition - transform.posV) * flightFollowBlend;
-
+			// かごの方向の反対側へカメラを置き、プレイヤーを間に入れる。
 			auto aim = player->GetComponent<CAimComponent>();
+			D3DXVECTOR3 flightLookTarget = playerPos;
+			D3DXVECTOR3 cameraBackDirection = moveDirection;
 			if (aim)
 			{
-				transform.posR = aim->GetTargetCenter();
-				transform.posR.y += 20.0f;
+				flightLookTarget = aim->GetTargetCenter();
+				cameraBackDirection = flightLookTarget - playerPos;
+				cameraBackDirection.y = 0.0f;
+				if (D3DXVec3LengthSq(&cameraBackDirection) > 0.0001f)
+				{
+					D3DXVec3Normalize(&cameraBackDirection, &cameraBackDirection);
+				}
+				else
+				{
+					cameraBackDirection = moveDirection;
+				}
 			}
-			else
-			{
-				transform.posR = playerPos;
-				transform.posR.y += 40.0f;
-			}
+
+			D3DXVECTOR3 flightPosition = playerPos - cameraBackDirection * (m_fDistance + 50.0f);
+			flightPosition.y = playerPos.y + 130.0f;
+			const float flightFollowBlend = 1.0f - expf(-deltaTime * 80.0f);
+			transform.posV += (flightPosition - transform.posV) * flightFollowBlend;
+
+			transform.posR = flightLookTarget;
+			transform.posR.y += 50.0f;
 		}
 		else
 		{
