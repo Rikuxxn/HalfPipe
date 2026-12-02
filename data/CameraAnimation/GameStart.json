@@ -1,7 +1,7 @@
 {
     "keyFrames": [
         {
-            "delay": 0.0,
+            "delay": 2.0,
             "distance": 280.0,
             "duration": 3.0,
             "easing": "EaseInOutSine",
