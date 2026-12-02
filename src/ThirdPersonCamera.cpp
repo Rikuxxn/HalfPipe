@@ -145,9 +145,11 @@ void CThirdPersonCamera::Update(CameraTransform& transform)
 				}
 			}
 
-			D3DXVECTOR3 flightPosition = playerPos - cameraBackDirection * (m_fDistance + 50.0f);
+			D3DXVECTOR3 cameraRightDirection(cameraBackDirection.z, 0.0f, -cameraBackDirection.x);
+			D3DXVec3Normalize(&cameraRightDirection, &cameraRightDirection);
+			D3DXVECTOR3 flightPosition = playerPos - cameraBackDirection * (m_fDistance + 50.0f) + cameraRightDirection * 20.0f;
 			flightPosition.y = playerPos.y + 130.0f;
-			const float flightFollowBlend = 1.0f - expf(-deltaTime * 80.0f);
+			const float flightFollowBlend = 1.0f - expf(-deltaTime * 120.0f);
 			transform.posV += (flightPosition - transform.posV) * flightFollowBlend;
 
 			transform.posR = flightLookTarget;
