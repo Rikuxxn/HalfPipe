@@ -1,12 +1,12 @@
 //=============================================================================
 //
-// ƒ€[ƒr[ƒJƒƒ‰ˆ— [MovieCamera.cpp]
+// ãƒ ãƒ¼ãƒ“ãƒ¼ã‚«ãƒ¡ãƒ©å‡¦ç† [MovieCamera.cpp]
 // Author : RIKU TANEKAWA
 //
 //=============================================================================
 
 //*****************************************************************************
-// ƒCƒ“ƒNƒ‹[ƒhƒtƒ@ƒCƒ‹
+// ã‚¤ãƒ³ã‚¯ãƒ«ãƒ¼ãƒ‰ãƒ•ã‚¡ã‚¤ãƒ«
 //*****************************************************************************
 #include "MovieCamera.h"
 #include "Manager.h"
@@ -22,17 +22,18 @@
 #include "RenderComponent.h"
 #include "imguimaneger.h"
 #include "SceneManager.h"
+#include <cmath>
 
-// –¼‘O‹óŠÔ‚Ìg—p
+// åå‰ç©ºé–“ã®ä½¿ç”¨
 using namespace MathUtil;
 
 //*****************************************************************************
-// Œ^’è‹`
+// å‹å®šç¾©
 //*****************************************************************************
 using json = nlohmann::json;
 
 //=============================================================================
-// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //=============================================================================
 CMovieCamera::CMovieCamera() :
 	m_CurrentKey	(0),
@@ -44,24 +45,25 @@ CMovieCamera::CMovieCamera() :
 }
 
 //=============================================================================
-// XVˆ—
+// æ›´æ–°å‡¦ç†
 //=============================================================================
 void CMovieCamera::Update(CameraTransform& transform)
 {
-    // Ä¶‚¶‚á‚È‚©‚Á‚½‚ç
+    // å†ç”Ÿã˜ã‚ƒãªã‹ã£ãŸã‚‰
     if (!m_IsPlaying)
     {
         return;
     }
 
-    // ‹ó‚Ìê‡‚ÍƒXƒLƒbƒv
+    // ç©ºã®å ´åˆã¯ã‚¹ã‚­ãƒƒãƒ—
     if (m_Keys.empty())
     {
         m_IsPlaying = false;
+        m_IsEnd = true;
         return;
     }
 
-    // ÅŒã‚ÌƒL[ƒtƒŒ[ƒ€
+    // æœ€å¾Œã®ã‚­ãƒ¼ãƒ•ãƒ¬ãƒ¼ãƒ 
     if (m_CurrentKey >= static_cast<int>(m_Keys.size()) - 1)
     {
         const KeyFrame& key = m_Keys.back();
@@ -79,12 +81,12 @@ void CMovieCamera::Update(CameraTransform& transform)
     const KeyFrame& current = m_Keys[m_CurrentKey];
     const KeyFrame& next    = m_Keys[m_CurrentKey + 1];
 
-    // ƒfƒ‹ƒ^ƒ^ƒCƒ€
+    // ãƒ‡ãƒ«ã‚¿ã‚¿ã‚¤ãƒ 
     float deltaTime = CManager::Instance()->GetTimeSystem()->GetDeltaTime();
 
     m_CurrentTime += deltaTime;
 
-    // ‘Ò‹@ŠÔ
+    // å¾…æ©Ÿæ™‚é–“
     if (m_CurrentTime < current.delay)
     {
         transform.posV      = current.posV;
@@ -95,7 +97,7 @@ void CMovieCamera::Update(CameraTransform& transform)
         return;
     }
 
-    // •âŠÔ—pŠÔ
+    // è£œé–“ç”¨æ™‚é–“
     float time = m_CurrentTime - current.delay;
 
     float t = 1.0f;
@@ -107,7 +109,7 @@ void CMovieCamera::Update(CameraTransform& transform)
 
     t = Clamp(t, 0.0f, 1.0f);
 
-    // ƒL[ƒtƒŒ[ƒ€‚Éİ’è‚³‚ê‚½ƒC[ƒWƒ“ƒO‚ğ“K—p
+    // ã‚­ãƒ¼ãƒ•ãƒ¬ãƒ¼ãƒ ã«è¨­å®šÃ°ã•ã‚ŒãŸã‚¤ãƒ¼ã‚¸ãƒ³ã‚°ã‚’é©ç”¨
     float easedT = t;
 
     if (current.easing)
@@ -116,19 +118,19 @@ void CMovieCamera::Update(CameraTransform& transform)
     }
 
     //=========================================================
-    // ƒJƒƒ‰ˆÊ’u
+    // ã‚«ãƒ¡ãƒ©ä½ç½®
     //=========================================================
 
     D3DXVec3Lerp(&transform.posV, &current.posV, &next.posV, easedT);
 
     //=========================================================
-    // ’‹“_
+    // æ³¨è¦–ç‚¹
     //=========================================================
 
     D3DXVec3Lerp(&transform.posR, &current.posR, &next.posR, easedT);
 
     //=========================================================
-    // ƒJƒƒ‰‰ñ“]
+    // ã‚«ãƒ¡ãƒ©å›è»¢
     //=========================================================
 
     transform.rotation.x = LerpAngle(current.rotation.x, next.rotation.x, easedT);
@@ -137,18 +139,18 @@ void CMovieCamera::Update(CameraTransform& transform)
     transform.distance = current.distance + (next.distance - current.distance) * easedT;
 
     //=========================================================
-    // Ÿ‚ÌƒL[ƒtƒŒ[ƒ€‚Ö
+    // æ¬¡ã®ã‚­ãƒ¼ãƒ•ãƒ¬ãƒ¼ãƒ 
     //=========================================================
 
     if (time >= current.duration)
     {
         m_CurrentKey++;
-        m_CurrentTime = 0.0f;
+        m_CurrentTime = current.continuous ? std::max(0.0f, time - current.duration) : 0.0f;
     }
 }
 
 //=============================================================================
-// ƒL[ƒtƒŒ[ƒ€‚Ìİ’è
+// ã‚­ãƒ¼ãƒ•ãƒ¬ãƒ¼ãƒ è¨­å®š
 //=============================================================================
 void CMovieCamera::SetKeyFrames(const std::vector<KeyFrame>& keys)
 {
@@ -157,12 +159,13 @@ void CMovieCamera::SetKeyFrames(const std::vector<KeyFrame>& keys)
     m_CurrentKey    = 0;
     m_CurrentTime   = 0.0f;
     m_IsPlaying     = false;
+    m_IsEnd         = false;
     m_SelectedKey = 0;
     UpdatePointObjects();
 }
 
 //=============================================================================
-// ŠJn
+// é–‹å§‹
 //=============================================================================
 void CMovieCamera::Uninit(void)
 {
@@ -173,6 +176,8 @@ void CMovieCamera::Start(void)
 {
     if (m_Keys.empty())
     {
+        m_IsPlaying = false;
+        m_IsEnd = true;
         return;
     }
 
@@ -183,15 +188,16 @@ void CMovieCamera::Start(void)
 }
 
 //=============================================================================
-// ’â~
+// åœæ­¢
 //=============================================================================
 void CMovieCamera::Stop(void)
 {
     m_IsPlaying = false;
+    m_IsEnd = true;
 }
 
 //=============================================================================
-// •Û‘¶ˆ—
+// ä¿å­˜å‡¦ç†
 //=============================================================================
 bool CMovieCamera::Save(const char* filename)
 {
@@ -213,7 +219,8 @@ bool CMovieCamera::Save(const char* filename)
             { "distance", key.distance },
             { "duration", key.duration },
             { "delay", key.delay },
-            { "easing", GetEasingName(key.easing) }
+            { "easing", GetEasingName(key.easing) },
+            { "continuous", key.continuous }
         });
     }
 
@@ -229,7 +236,7 @@ bool CMovieCamera::Save(const char* filename)
 }
 
 //=============================================================================
-// “Ç‚İ‚İˆ—
+// èª­ã¿è¾¼ã¿å‡¦ç†
 //=============================================================================
 bool CMovieCamera::Load(const char* filename)
 {
@@ -274,6 +281,7 @@ bool CMovieCamera::Load(const char* filename)
             key.duration = frame.value("duration", 1.0f);
             key.delay = frame.value("delay", 0.0f);
             key.easing = GetEasingFunction(frame.value("easing", std::string("Linear")));
+            key.continuous = frame.value("continuous", false);
             key.duration = std::max(0.0f, key.duration);
             key.delay = std::max(0.0f, key.delay);
             loadedKeys.push_back(key);
@@ -289,6 +297,7 @@ bool CMovieCamera::Load(const char* filename)
         m_CurrentTime = 0.0f;
         m_SelectedKey = 0;
         m_IsPlaying = false;
+        m_IsEnd = false;
         UpdatePointObjects();
         return true;
     }
@@ -299,7 +308,7 @@ bool CMovieCamera::Load(const char* filename)
 }
 
 //=============================================================================
-// ƒ|ƒCƒ“ƒgƒfƒoƒbƒO•`‰æ—p
+// ãƒã‚¤ãƒ³ãƒˆãƒ¢ãƒ‡ãƒ«ãƒ‡ãƒãƒƒã‚°æç”»ç”¨
 //=============================================================================
 void CMovieCamera::ClearPointObjects(void)
 {
@@ -322,7 +331,7 @@ void CMovieCamera::ClearPointObjects(void)
 }
 
 //=============================================================================
-// ƒ|ƒCƒ“ƒgXV
+// ãƒã‚¤ãƒ³ãƒˆæ›´æ–°
 //=============================================================================
 void CMovieCamera::UpdatePointObjects(void)
 {
@@ -353,6 +362,9 @@ void CMovieCamera::UpdatePointObjects(void)
             cameraPoint->SetTag("MovieCameraPoint");
             auto cameraTransform = cameraPoint->AddComponent<CTransformComponent>();
             cameraTransform->Position = m_Keys[i].posV;
+            D3DXVECTOR3 look = m_Keys[i].posR - m_Keys[i].posV;
+            const float horizontal = sqrtf(look.x * look.x + look.z * look.z);
+            cameraTransform->Rotation = D3DXVECTOR3(-atan2f(look.y, horizontal), atan2f(-look.x, -look.z), 0.0f);
             auto cameraModel = cameraPoint->AddComponent<CXModelRenderComponent>();
             cameraModel->SetLayer(RenderLayer::Model);
             cameraModel->Load("data/MODELS/camera.x");
@@ -375,7 +387,13 @@ void CMovieCamera::UpdatePointObjects(void)
     {
         auto cameraTransform = cameraPoints[i]->GetComponent<CTransformComponent>();
         auto targetTransform = targetPoints[i]->GetComponent<CTransformComponent>();
-        if (cameraTransform) cameraTransform->Position = m_Keys[i].posV;
+        if (cameraTransform)
+        {
+            cameraTransform->Position = m_Keys[i].posV;
+            D3DXVECTOR3 look = m_Keys[i].posR - m_Keys[i].posV;
+            const float horizontal = sqrtf(look.x * look.x + look.z * look.z);
+            cameraTransform->Rotation = D3DXVECTOR3(atan2f(look.y, horizontal), atan2f(-look.x, -look.z), 0.0f);
+        }
         if (targetTransform) targetTransform->Position = m_Keys[i].posR;
     }
 
@@ -383,7 +401,7 @@ void CMovieCamera::UpdatePointObjects(void)
 }
 
 //=============================================================================
-// ƒGƒfƒBƒ^[•`‰æ
+// ã‚¨ãƒ‡ã‚£ã‚¿ãƒ¼æç”»
 //=============================================================================
 #ifdef _DEBUG
 void CMovieCamera::DrawEditor(CameraTransform& transform)
@@ -462,6 +480,7 @@ void CMovieCamera::DrawEditor(CameraTransform& transform)
         changed |= ImGui::DragFloat("Distance", &key.distance, 1.0f);
         changed |= ImGui::DragFloat("Duration", &key.duration, 0.05f, 0.0f, 60.0f);
         changed |= ImGui::DragFloat("Delay", &key.delay, 0.05f, 0.0f, 60.0f);
+        changed |= ImGui::Checkbox("Continue to next key without pause", &key.continuous);
 
         const char* easingNames[] = {
             "Linear", "EaseInSine", "EaseOutSine", "EaseInOutSine",
@@ -553,7 +572,7 @@ std::string CMovieCamera::GetEasingName(const std::function<float(float)>& easin
 }
 
 //=============================================================================
-// ƒC[ƒWƒ“ƒO‚Ìƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+// ã‚¤ãƒ¼ã‚¸ãƒ³ã‚°ã®ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 //=============================================================================
 std::function<float(float)> CMovieCamera::GetEasingFunction(const std::string& name)
 {
@@ -587,6 +606,6 @@ std::function<float(float)> CMovieCamera::GetEasingFunction(const std::string& n
     if (name == "EaseInOutCubic")
         return CEasing::EaseInOutCubic;
 
-    // •s–¾‚Èê‡
+    // ä¸æ˜ãªå ´åˆ
     return CEasing::Linear;
 }
