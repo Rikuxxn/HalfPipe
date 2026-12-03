@@ -37,6 +37,9 @@ public:
     // 表示開始
     void StartRatingVisible(CJumpTiming::TIMING timing);
 
+    // 技名を表示する（フレームはテクスチャ上から0～5）
+    void StartTrickVisible(int frameIndex);
+
     // 表示終了
     void EndRatingVisible(void);
 
@@ -47,6 +50,9 @@ private:
     VisibleState m_VisibleState;    // 表示状態
 
     float m_InvisibleTimer;         // 非表示までの時間
+
+    CGameObject* m_TrickName;       // 技名UIオブジェクト
+    float m_TrickNameTimer;         // 技名UIを隠すまでの時間
 };
 
 #endif

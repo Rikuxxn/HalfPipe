@@ -60,6 +60,7 @@ struct MovePoint
 class CAutoMoveComponent : public CComponent
 {
 public:
+    enum class JumpTrickType { CrailGrab, TailGrab, Mute, Melancholy, Indy, Tweak };
     CAutoMoveComponent();
     ~CAutoMoveComponent();
 
@@ -146,6 +147,7 @@ public:
 
     // 長押ししている時間を取得
     float GetPressCount(void) { return m_fPressCount; }
+    JumpTrickType GetSelectedJumpTrick(void) const { return m_SelectedTrick; }
 
     float GetSplineDelta(void) { return DELTA_JUMP; }
 
@@ -203,6 +205,7 @@ private:
 
     // 長押し時間
     float m_fPressCount;
+    float m_fPressDuration;
 
     // ジャンプの最終的な高さ
     float m_fJumpHeight;
@@ -247,6 +250,7 @@ private:
 
     // 確定したタイミング結果
     CJumpTiming::TIMING m_TimingResult;
+    JumpTrickType m_SelectedTrick;
 
     // 最後まで到達したか
     bool m_IsFinish;

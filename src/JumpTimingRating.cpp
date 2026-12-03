@@ -20,14 +20,15 @@
 #include "JumpTiming.h"
 #include "TimeSystem.h"
 
-
 //=============================================================================
 // コンストラクタ
 //=============================================================================
 CJumpTimingRating::CJumpTimingRating() :
 	m_Rating			(nullptr),				// タイミング評価UIオブジェクト
 	m_VisibleState		(VisibleState::None),	// 表示状態
-	m_InvisibleTimer	(2.0f)					// 非表示までの時間
+	m_InvisibleTimer	(2.0f),
+	m_TrickName		(nullptr),
+	m_TrickNameTimer	(0.0f)					// 非表示までの時間
 {
 
 }
@@ -60,7 +61,19 @@ HRESULT CJumpTimingRating::Init(void)
 	sprite->SetIsVisible(false);
 	m_VisibleState = VisibleState::None;
 	m_InvisibleTimer = 2.0f;
-	return S_OK;
+
+	if (!uiManager->Load("data/UIAnimation/TrickName.json")) return E_FAIL;
+	UIAnimationData* trickData = uiManager->GetData("TrickName");
+	if (!trickData) return E_FAIL;
+	m_TrickName = CUIFactory::Create(scene, *trickData);
+	if (!m_TrickName) return E_FAIL;
+	auto trickUI = m_TrickName->GetComponent<CUIComponent>();
+	auto trickSprite = m_TrickName->GetComponent<CSpriteRenderComponent>();
+	if (!trickUI || !trickSprite) return E_FAIL;
+	trickUI->SetUVFrame(0, 6);
+	trickSprite->SetIsVisible(false);
+
+    return S_OK;
 }
 
 //=============================================================================
@@ -68,9 +81,22 @@ HRESULT CJumpTimingRating::Init(void)
 //=============================================================================
 void CJumpTimingRating::Update(void)
 {
-	if (m_VisibleState != VisibleState::Count) return;
-	m_InvisibleTimer -= CManager::Instance()->GetTimeSystem()->GetDeltaTime();
-	if (m_InvisibleTimer <= 0.0f) EndRatingVisible();
+    const float deltaTime = CManager::Instance()->GetTimeSystem()->GetDeltaTime();
+    if (m_VisibleState == VisibleState::Count)
+    {
+        m_InvisibleTimer -= deltaTime;
+        if (m_InvisibleTimer <= 0.0f) EndRatingVisible();
+    }
+
+    if (m_TrickNameTimer > 0.0f)
+    {
+        m_TrickNameTimer -= deltaTime;
+        if (m_TrickNameTimer <= 0.0f && m_TrickName)
+        {
+            if (auto sprite = m_TrickName->GetComponent<CSpriteRenderComponent>()) sprite->SetIsVisible(false);
+            m_TrickNameTimer = 0.0f;
+        }
+    }
 }
 //=============================================================================
 // 表示開始処理
@@ -99,6 +125,25 @@ void CJumpTimingRating::StartRatingVisible(CJumpTiming::TIMING timing)
 	}
 	m_InvisibleTimer = 2.0f;
 	m_VisibleState = VisibleState::Count;
+}
+//=============================================================================
+// 技名UIの表示開始
+//=============================================================================
+void CJumpTimingRating::StartTrickVisible(int frameIndex)
+{
+    if (!m_TrickName || frameIndex < 0 || frameIndex >= 6) return;
+    auto ui = m_TrickName->GetComponent<CUIComponent>();
+    auto sprite = m_TrickName->GetComponent<CSpriteRenderComponent>();
+    if (!ui || !sprite) return;
+    ui->SetUVFrame(frameIndex, 6);
+    sprite->SetIsVisible(true);
+    if (auto animation = m_TrickName->GetComponent<CUIAnimationComponent>())
+    {
+        animation->PlayAnimation("SlideIn");
+        animation->PlayAnimation("FadeIn");
+        animation->PlayAnimation("FadeOut");
+    }
+    m_TrickNameTimer = 2.4f;
 }
 //=============================================================================
 // 表示終了処理

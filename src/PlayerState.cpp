@@ -113,14 +113,23 @@ void CPlayerMoveState::OnUpdate(CPlayer* pPlayer)
 		return;
 	}
 
-	// ジャンプ中ならクレイルグラブ
+		// ジャンプ中は長押し時間とタイミングで選ばれた技へ移行する。
 	if (autoMove->IsJump())
 	{
-		m_pMachine->ChangeState<CCrailGrabState>();
+		switch (autoMove->GetSelectedJumpTrick())
+		{
+		case CAutoMoveComponent::JumpTrickType::CrailGrab: m_pMachine->ChangeState<CCrailGrabState>(); break;
+		case CAutoMoveComponent::JumpTrickType::TailGrab: m_pMachine->ChangeState<CTailGrabState>(); break;
+		case CAutoMoveComponent::JumpTrickType::Mute: m_pMachine->ChangeState<CMuteState>(); break;
+		case CAutoMoveComponent::JumpTrickType::Melancholy: m_pMachine->ChangeState<CMelancholyState>(); break;
+		case CAutoMoveComponent::JumpTrickType::Indy: m_pMachine->ChangeState<CIndyState>(); break;
+		case CAutoMoveComponent::JumpTrickType::Tweak: m_pMachine->ChangeState<CTweakState>(); break;
+		default: m_pMachine->ChangeState<CCrailGrabState>(); break;
+		}
 		return;
 	}
 
-	// Press中なら溜め状態
+// Press中なら溜め状態
 	if (autoMove->IsPress())
 	{
 		m_pMachine->ChangeState<CPlayerChargeState>();
@@ -275,6 +284,23 @@ void CCrailGrabState::OnUpdate(CPlayer* pPlayer)
 		// 移動状態へ移行
 		m_pMachine->ChangeState<CPlayerMoveState>();
 	}
+}
+
+//=============================================================================
+// ミュート状態の開始処理
+//=============================================================================
+void CMuteState::OnStart(CPlayer* pPlayer)
+{
+    if (auto character = pPlayer->GetComponent<CCharacterComponent>()) character->PlayMotion(8, 15);
+}
+
+//=============================================================================
+// ミュート状態の更新処理
+//=============================================================================
+void CMuteState::OnUpdate(CPlayer* pPlayer)
+{
+    auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
+    if (autoMove && !autoMove->IsJump()) m_pMachine->ChangeState<CPlayerMoveState>();
 }
 
 //=============================================================================

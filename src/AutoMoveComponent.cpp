@@ -55,11 +55,13 @@ CAutoMoveComponent::CAutoMoveComponent() :
     m_CurrentTime			(0.0f),						// 現在の移動時間(0.0f～1.0f)
     m_AutoMoveSpeed			(250.0f),					// 移動スピード
 	m_fPressCount			(0.0f),						// 長押しカウント
+	 m_fPressDuration (0.0f),		// チャージ時間（秒）
 	m_fJumpHeight			(0.0f),						// ジャンプの最終的な高さ
 	m_fDeltaSpeed			(0.005f),					// スプラインの早さ
 	m_fBasicSpeed			(0.02f),					// 基礎スピード
     m_TimingResult			(CJumpTiming::TIMING_MAX),  // 確定したタイミング結果
 	m_Timing				(CJumpTiming::TIMING_MAX),	// タイミングの種類
+	 m_SelectedTrick (JumpTrickType::CrailGrab),
 	m_IsFinish				(false)						// 最後まで到達したか
 {
 
@@ -95,6 +97,7 @@ void CAutoMoveComponent::ResetAutoMove(void)
 
 	m_fJumpHeight = 0.0f;
 	m_fPressCount = 0.0f;
+	m_fPressDuration = 0.0f;
 
 	m_fDeltaSpeed = 0.005f;
 	m_fBasicSpeed = 0.02f;
@@ -111,7 +114,8 @@ void CAutoMoveComponent::ResetAutoMove(void)
 	m_IsTimingActive = false;
 	m_IsWaitingForJumpPoint = false;
 	m_HasTimingResult = false;
-		 m_HasDisplayedTimingRating = false;
+	m_SelectedTrick = JumpTrickType::CrailGrab;
+		m_HasDisplayedTimingRating = false;
 
 	m_TimingResult = CJumpTiming::TIMING_MAX;
 	m_Timing = CJumpTiming::TIMING_MAX;
@@ -246,7 +250,8 @@ void CAutoMoveComponent::UpdateAutoMove(float deltaTime)
 
 			// 判定結果をリセット
 			m_HasTimingResult = false;
-		 m_HasDisplayedTimingRating = false;
+			m_SelectedTrick = JumpTrickType::CrailGrab;
+		m_HasDisplayedTimingRating = false;
 			m_TimingResult = CJumpTiming::TIMING_MAX;
 
 			// タイミング判定を開始
@@ -293,16 +298,21 @@ void CAutoMoveComponent::UpdateAutoMove(float deltaTime)
 		}
 		auto jumpTiming = scene->FindGameObject<CJumpTiming>("jumpTiming");
 
-		// 判定UIが終わるまでは分岐地点で待ち、未入力のときだけBADにする。
+		// 分岐地点までに入力がなければBADで確定する。
 		if (!m_HasTimingResult)
 		{
-			if (jumpTiming && jumpTiming->GetTimingState() == CJumpTiming::TimingState::Waiting)
-			{
-				return;
-			}
 			m_TimingResult = CJumpTiming::TIMING_BAD;
 			m_HasTimingResult = true;
 			m_IsTimingActive = false;
+			m_Timing = CJumpTiming::TIMING_BAD;
+			m_SelectedTrick = JumpTrickType::CrailGrab;
+			auto rating = scene->FindGameObject<CJumpTimingRating>("JumpTimingRating");
+			if (rating && !m_HasDisplayedTimingRating)
+			{
+				rating->StartRatingVisible(CJumpTiming::TIMING_BAD);
+				rating->StartTrickVisible(static_cast<int>(m_SelectedTrick));
+				m_HasDisplayedTimingRating = true;
+			}
 		}
 
 		if (jumpTiming)
@@ -344,17 +354,19 @@ void CAutoMoveComponent::UpdateAutoMove(float deltaTime)
 			{
 				m_CurrentMovePointPlusPlus = targetPoint + 1;
 			}
-			m_CurrentTime = 0.0f;
+			m_CurrentTime = m_fDeltaSpeed;
 			m_fPressCount = 0.0f;
+	m_fPressDuration = 0.0f;
 			m_HasTimingResult = false;
 			m_IsWaitingForJumpPoint = false;
 			m_fJumpHeight = 0.0f;
-			return;
-		}// 対応するジャンプポイントが見つからなかった場合
-		StopAutoMove();
-		return;
-	}
-
+			}
+			else
+			{
+				StopAutoMove();
+				return;
+			}
+		}
 
 	//=========================================================
 	// 通常の自動移動
@@ -662,49 +674,51 @@ void CAutoMoveComponent::JumpTiming(void)
     if (!m_Jump && (pKeyboard->GetTrigger(DIK_SPACE) || pJoypad->GetTrigger(CInputJoypad::JOYKEY_A)))
     {
         m_Press = true;
+        m_fPressCount = 0.0f;
+        m_fPressDuration = 0.0f;
     }
 
     if (m_Press)
     {
         m_fPressCount += m_fBasicSpeed * 0.05f;
+        m_fPressDuration += CManager::Instance()->GetTimeSystem()->GetDeltaTime();
         float fPoint = 0.0f;
         const float pressCount = m_fPressCount;
 
         if (pKeyboard->GetRelease(DIK_SPACE) || pJoypad->GetRelease(CInputJoypad::JOYKEY_A))
         {
             m_Press = false;
+            const float heldDuration = m_fPressDuration;
             m_Timing = CJumpTiming::TIMING_BAD;
+            fPoint = 0.0f;
 
-            // 判定範囲内、または滑走中に始めたチャージを持ち越したジャンプ中のリリースを評価する。
             if (m_ReleaseZone || m_Jump)
             {
-                // 早すぎる入力はBAD。遅い側ほど評価を上げ、遅すぎる場合はBADに戻す。
-                if (m_CurrentTime >= 0.15f && m_CurrentTime < 0.40f)
-                {
-                    m_Timing = CJumpTiming::TIMING_GOOD;
-                    fPoint = m_CurrentTime;
-                }
-                else if (m_CurrentTime >= 0.40f && m_CurrentTime < 0.70f)
-                {
-                    m_Timing = CJumpTiming::TIMING_GREAT;
-                    fPoint = m_CurrentTime;
-                }
-                else if (m_CurrentTime >= 0.70f && m_CurrentTime < 0.90f)
-                {
-                    m_Timing = CJumpTiming::TIMING_PERFECT;
-                    fPoint = m_CurrentTime;
-                }
+                // 早い入力から遅い入力へBAD、GOOD、GREAT、PERFECTの順で評価する。
+                if (m_CurrentTime >= 0.15f && m_CurrentTime < 0.40f) m_Timing = CJumpTiming::TIMING_GOOD;
+                else if (m_CurrentTime >= 0.40f && m_CurrentTime < 0.70f) m_Timing = CJumpTiming::TIMING_GREAT;
+                else if (m_CurrentTime >= 0.70f && m_CurrentTime < 0.90f) m_Timing = CJumpTiming::TIMING_PERFECT;
+
+                if (m_Timing != CJumpTiming::TIMING_BAD) fPoint = m_CurrentTime;
+
+                // 長押し時間と判定を組み合わせて6種類の技を選ぶ。
+                if (m_Timing == CJumpTiming::TIMING_BAD) m_SelectedTrick = JumpTrickType::CrailGrab;
+                else if (m_Timing == CJumpTiming::TIMING_GOOD) m_SelectedTrick = heldDuration < 0.8f ? JumpTrickType::TailGrab : JumpTrickType::Mute;
+                else if (m_Timing == CJumpTiming::TIMING_GREAT) m_SelectedTrick = heldDuration < 0.8f ? JumpTrickType::Mute : JumpTrickType::Melancholy;
+                else m_SelectedTrick = heldDuration < 0.8f ? JumpTrickType::Indy : JumpTrickType::Tweak;
 
                 auto scene = CManager::Instance()->GetSceneManager()->GetScene();
                 auto rating = scene ? scene->FindGameObject<CJumpTimingRating>("JumpTimingRating") : nullptr;
                 if (rating && !m_HasDisplayedTimingRating)
                 {
                     rating->StartRatingVisible(m_Timing);
+                    rating->StartTrickVisible(static_cast<int>(m_SelectedTrick));
                     m_HasDisplayedTimingRating = true;
                 }
             }
 
             m_fPressCount = 0.0f;
+            m_fPressDuration = 0.0f;
         }
 
         if (pressCount <= 0.0f)
@@ -718,7 +732,7 @@ void CAutoMoveComponent::JumpTiming(void)
         m_fBasicSpeed = m_fBasicSpeed * (m_fJumpHeight * 0.2f + 1.0f);
     }
 
-    if (!m_IsTimingActive)
+	if (!m_IsTimingActive)
     {
         return;
     }
@@ -740,6 +754,18 @@ void CAutoMoveComponent::JumpTiming(void)
         m_TimingResult = result;
         m_HasTimingResult = true;
         m_IsTimingActive = false;
+        if (result == CJumpTiming::TIMING_BAD && !m_Press && !m_HasDisplayedTimingRating)
+        {
+            m_Timing = CJumpTiming::TIMING_BAD;
+            m_SelectedTrick = JumpTrickType::CrailGrab;
+            auto rating = scene->FindGameObject<CJumpTimingRating>("JumpTimingRating");
+            if (rating)
+            {
+                rating->StartRatingVisible(CJumpTiming::TIMING_BAD);
+                rating->StartTrickVisible(static_cast<int>(m_SelectedTrick));
+                m_HasDisplayedTimingRating = true;
+            }
+        }
     }
 }
 
@@ -824,7 +850,7 @@ void CAutoMoveComponent::DrawMovePointEditor(void)
 					IM_ARRAYSIZE(pointTypeNames)))
 				{
 					point.Type = static_cast<MovePointType>(type);
-					
+
 					// 対応するモデルも変更
 					UpdateMovePointModel(i);
 				}
