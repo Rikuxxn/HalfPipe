@@ -408,10 +408,10 @@ void CGame::Update(void)
 						player->SetIsAutoMove(true);
 					}
 
-					//// ƒJƒƒ‰‚ÌŽæ“¾
-					//CCamera* pCamera = CManager::Instance()->GetCamera();
+					// ƒJƒƒ‰‚ÌŽæ“¾
+					CCamera* pCamera = CManager::Instance()->GetCamera();
 
-					//pCamera->SetCamMode(CCamera::MODE_THIRD_PERSON);
+					pCamera->SetCamMode(CCamera::MODE_THIRD_PERSON);
 				}
 			}
 			else

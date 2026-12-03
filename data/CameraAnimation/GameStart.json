@@ -46,7 +46,7 @@
         },
         {
             "continuous": true,
-            "delay": 0.0,
+            "delay": 1.0,
             "distance": 280.0,
             "duration": 3.0,
             "easing": "EaseOutSine",
@@ -155,11 +155,11 @@
             }
         },
         {
-            "continuous": false,
+            "continuous": true,
             "delay": 0.0,
             "distance": 280.0,
             "duration": 3.0,
-            "easing": "EaseInOutSine",
+            "easing": "EaseInSine",
             "posR": {
                 "x": -487.5389404296875,
                 "y": 559.172119140625,
