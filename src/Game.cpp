@@ -144,7 +144,7 @@ HRESULT CGame::Init(void)
 		// スコア描画コンポーネント
 		auto score = scoreObject->AddComponent<CScoreRenderComponent>();
 
-		ui->SetPosition({ 0.54f, 0.13f });
+		ui->SetPosition({ 0.22f, 0.11f });
 		ui->SetScale({ 2.0f, 2.0f });
 
 		score->SetLayer(RenderLayer::UI);
