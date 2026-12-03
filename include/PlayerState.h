@@ -107,4 +107,49 @@ private:
 
 };
 
+//*****************************************************************************
+// プレイヤーの技(メランコリー)状態
+//*****************************************************************************
+class CMelancholyState : public StateBase<CPlayer>
+{
+public:
+
+	void OnStart(CPlayer* pPlayer) override;
+	void OnUpdate(CPlayer* pPlayer) override;
+	void OnExit(CPlayer* /*pPlayer*/) override {}
+
+private:
+
+};
+
+//*****************************************************************************
+// プレイヤーの技(インディー)状態
+//*****************************************************************************
+class CIndyState : public StateBase<CPlayer>
+{
+public:
+
+	void OnStart(CPlayer* pPlayer) override;
+	void OnUpdate(CPlayer* pPlayer) override;
+	void OnExit(CPlayer* /*pPlayer*/) override {}
+
+private:
+
+};
+
+//*****************************************************************************
+// プレイヤーの技(インディー・ポーク)状態
+//*****************************************************************************
+class CIndyPorkState : public StateBase<CPlayer>
+{
+public:
+
+	void OnStart(CPlayer* pPlayer) override;
+	void OnUpdate(CPlayer* pPlayer) override;
+	void OnExit(CPlayer* /*pPlayer*/) override {}
+
+private:
+
+};
+
 #endif

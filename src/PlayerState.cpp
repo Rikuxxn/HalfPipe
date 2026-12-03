@@ -344,3 +344,105 @@ void CTweakState::OnUpdate(CPlayer* pPlayer)
 		m_pMachine->ChangeState<CPlayerMoveState>();
 	}
 }
+
+//=============================================================================
+// メランコリー状態の開始処理
+//=============================================================================
+void CMelancholyState::OnStart(CPlayer* pPlayer)
+{
+	// キャラクターコンポーネントの取得
+	auto character = pPlayer->GetComponent<CCharacterComponent>();
+
+	if (!character)
+	{
+		return;
+	}
+
+	// メランコリーモーション
+	character->PlayMotion(6, 15);
+}
+//=============================================================================
+// メランコリー状態の更新処理
+//=============================================================================
+void CMelancholyState::OnUpdate(CPlayer* pPlayer)
+{
+	// 入力を取得
+	CPlayer::InputData input = pPlayer->GatherInput();
+
+	// 自動移動コンポーネントの取得
+	auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
+
+	if (!autoMove->IsJump())
+	{
+		// 移動状態へ移行
+		m_pMachine->ChangeState<CPlayerMoveState>();
+	}
+}
+
+//=============================================================================
+// インディー状態の開始処理
+//=============================================================================
+void CIndyState::OnStart(CPlayer* pPlayer)
+{
+	// キャラクターコンポーネントの取得
+	auto character = pPlayer->GetComponent<CCharacterComponent>();
+
+	if (!character)
+	{
+		return;
+	}
+
+	// インディーモーション
+	character->PlayMotion(7, 15);
+}
+//=============================================================================
+// インディー状態の更新処理
+//=============================================================================
+void CIndyState::OnUpdate(CPlayer* pPlayer)
+{
+	// 入力を取得
+	CPlayer::InputData input = pPlayer->GatherInput();
+
+	// 自動移動コンポーネントの取得
+	auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
+
+	if (!autoMove->IsJump())
+	{
+		// 移動状態へ移行
+		m_pMachine->ChangeState<CPlayerMoveState>();
+	}
+}
+
+//=============================================================================
+// インディー・ポーク状態の開始処理
+//=============================================================================
+void CIndyPorkState::OnStart(CPlayer* pPlayer)
+{
+	// キャラクターコンポーネントの取得
+	auto character = pPlayer->GetComponent<CCharacterComponent>();
+
+	if (!character)
+	{
+		return;
+	}
+
+	// インディー・ポークモーション
+	character->PlayMotion(8, 15);
+}
+//=============================================================================
+// インディー・ポーク状態の更新処理
+//=============================================================================
+void CIndyPorkState::OnUpdate(CPlayer* pPlayer)
+{
+	// 入力を取得
+	CPlayer::InputData input = pPlayer->GatherInput();
+
+	// 自動移動コンポーネントの取得
+	auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
+
+	if (!autoMove->IsJump())
+	{
+		// 移動状態へ移行
+		m_pMachine->ChangeState<CPlayerMoveState>();
+	}
+}
