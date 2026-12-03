@@ -93,7 +93,7 @@ void CThirdPersonCamera::Update(CameraTransform& transform)
 	}
 
 	const float followBlend = 1.0f - expf(-deltaTime * 10.0f);
-	D3DXVECTOR3 followPosition = playerPos - moveDirection * m_fDistance;
+	D3DXVECTOR3 followPosition = playerPos - moveDirection * (m_fDistance + 30.0f);
 	followPosition.y = playerPos.y + 70.0f;
 
 	if (!autoMove->IsJump())
