@@ -158,7 +158,7 @@
             "continuous": false,
             "delay": 0.0,
             "distance": 280.0,
-            "duration": 1.0,
+            "duration": 3.0,
             "easing": "EaseInOutSine",
             "posR": {
                 "x": -487.5389404296875,

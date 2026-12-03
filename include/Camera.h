@@ -92,6 +92,7 @@ public:
     bool PlayMovieEnd(void);
 	void StopMovie(void);
     MODE GetMode    (void) const    { return m_Mode; }
+    MODE GetReturnMode(void) const { return m_MovieReturnMode; }
 
     //-------------------------------------------------------------------------
     // êUìÆ
