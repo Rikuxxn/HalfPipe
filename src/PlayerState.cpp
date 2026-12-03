@@ -113,7 +113,7 @@ void CPlayerMoveState::OnUpdate(CPlayer* pPlayer)
 		return;
 	}
 
-		// ジャンプ中は長押し時間とタイミングで選ばれた技へ移行する。
+	// ジャンプ中は長押し時間とタイミングで選ばれた技へ移行する。
 	if (autoMove->IsJump())
 	{
 		switch (autoMove->GetSelectedJumpTrick())
@@ -129,7 +129,7 @@ void CPlayerMoveState::OnUpdate(CPlayer* pPlayer)
 		return;
 	}
 
-// Press中なら溜め状態
+	// Press中なら溜め状態
 	if (autoMove->IsPress())
 	{
 		m_pMachine->ChangeState<CPlayerChargeState>();

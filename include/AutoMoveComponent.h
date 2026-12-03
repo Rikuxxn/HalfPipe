@@ -60,7 +60,16 @@ struct MovePoint
 class CAutoMoveComponent : public CComponent
 {
 public:
-    enum class JumpTrickType { CrailGrab, TailGrab, Mute, Melancholy, Indy, Tweak };
+    enum class JumpTrickType
+    { 
+        CrailGrab, 
+        TailGrab, 
+        Mute, 
+        Melancholy, 
+        Indy, 
+        Tweak 
+    };
+
     CAutoMoveComponent();
     ~CAutoMoveComponent();
 
