@@ -43,6 +43,7 @@
 #include <ParticleGravityModule.h>
 #include <ParticleSizeModule.h>
 #include <ParticleColorModule.h>
+#include "AimTargetComponent.h"
 //#include "FBXManager.h"
 //#include "FBXModelComponent.h"
 
@@ -1638,6 +1639,42 @@ void CPlayer::DrawDebugGUI(void)
     }
 }
 #endif
+
+// 最寄りの照準ターゲットへプレイヤーの水平向きを合わせる
+void CPlayer::FaceNearestAimTarget(CPlayer* pPlayer)
+{
+	if (!pPlayer)
+	{
+		return;
+	}
+
+	auto aim = pPlayer->GetComponent<CAimComponent>();
+	auto transform = pPlayer->GetComponent<CTransformComponent>();
+	if (!aim || !transform)
+	{
+		return;
+	}
+
+	auto target = aim->FindNearestTarget();
+	if (!target)
+	{
+		return;
+	}
+
+	D3DXVECTOR3 direction = target->GetAimCenter() - transform->Position;
+	direction.y = 0.0f;
+	if (D3DXVec3LengthSq(&direction) < 0.0001f)
+	{
+		return;
+	}
+
+	D3DXVec3Normalize(&direction, &direction);
+	const float rotY = atan2f(-direction.x, -direction.z);
+	D3DXQUATERNION quaternion;
+	D3DXQuaternionRotationYawPitchRoll(&quaternion, rotY, 0.0f, 0.0f);
+	transform->Quaternion = quaternion;
+	transform->UseQuaternion = true;
+}
 
 //=============================================================================
 // 入力判定取得関数

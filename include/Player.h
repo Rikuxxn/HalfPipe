@@ -53,6 +53,8 @@ public:
     // ステート用のフラグ更新処理
     void UpdateMovementFlags(const D3DXVECTOR3& moveDir);
 
+    void FaceNearestAimTarget(CPlayer* pPlayer);
+
 public:
 
     // ネットワーク関係

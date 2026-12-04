@@ -51,6 +51,9 @@ public:
     // エイム非表示処理
     void InvisibleAim(void);
 
+    // 最も近い照準ターゲットを取得
+    CAimTargetComponent* FindNearestTarget(void);
+
 private:
 
     // エイム表示の生成
@@ -67,9 +70,6 @@ private:
 
     // エイム範囲制限
     void ClampAimPosition(void);
-
-    // 最も近い照準ターゲットを取得
-    CAimTargetComponent* FindNearestTarget(void);
 
 private:
     CAimTargetComponent*    m_pTarget;          // エイム対象
