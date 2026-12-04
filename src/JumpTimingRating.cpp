@@ -19,6 +19,7 @@
 #include "UIAnimationComponent.h"
 #include "JumpTiming.h"
 #include "TimeSystem.h"
+#include <AutoMoveComponent.h>
 
 //=============================================================================
 // コンストラクタ
@@ -131,11 +132,11 @@ void CJumpTimingRating::StartRatingVisible(CJumpTiming::TIMING timing)
 //=============================================================================
 void CJumpTimingRating::StartTrickVisible(int frameIndex)
 {
-    if (!m_TrickName || frameIndex < 0 || frameIndex >= 6) return;
+    if (!m_TrickName || frameIndex < 0 || frameIndex >= (int)CAutoMoveComponent::JumpTrickType::Max) return;
     auto ui = m_TrickName->GetComponent<CUIComponent>();
     auto sprite = m_TrickName->GetComponent<CSpriteRenderComponent>();
     if (!ui || !sprite) return;
-    ui->SetUVFrame(frameIndex, 6);
+    ui->SetUVFrame(frameIndex, (int)CAutoMoveComponent::JumpTrickType::Max);
     sprite->SetIsVisible(true);
     if (auto animation = m_TrickName->GetComponent<CUIAnimationComponent>())
     {

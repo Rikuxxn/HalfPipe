@@ -63,11 +63,13 @@ public:
     enum class JumpTrickType
     { 
         CrailGrab, 
-        TailGrab, 
-        Mute, 
-        Melancholy, 
-        Indy, 
-        Tweak 
+        TailGrab,
+        Tweak,
+        Melancholy,
+        Indy,
+        IndyPork,
+        Mute,
+        Max
     };
 
     CAutoMoveComponent();

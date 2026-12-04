@@ -120,10 +120,11 @@ void CPlayerMoveState::OnUpdate(CPlayer* pPlayer)
 		{
 		case CAutoMoveComponent::JumpTrickType::CrailGrab: m_pMachine->ChangeState<CCrailGrabState>(); break;
 		case CAutoMoveComponent::JumpTrickType::TailGrab: m_pMachine->ChangeState<CTailGrabState>(); break;
-		case CAutoMoveComponent::JumpTrickType::Mute: m_pMachine->ChangeState<CMuteState>(); break;
+		case CAutoMoveComponent::JumpTrickType::Tweak: m_pMachine->ChangeState<CTweakState>(); break;
 		case CAutoMoveComponent::JumpTrickType::Melancholy: m_pMachine->ChangeState<CMelancholyState>(); break;
 		case CAutoMoveComponent::JumpTrickType::Indy: m_pMachine->ChangeState<CIndyState>(); break;
-		case CAutoMoveComponent::JumpTrickType::Tweak: m_pMachine->ChangeState<CTweakState>(); break;
+		case CAutoMoveComponent::JumpTrickType::IndyPork: m_pMachine->ChangeState<CIndyPorkState>(); break;
+		case CAutoMoveComponent::JumpTrickType::Mute: m_pMachine->ChangeState<CMuteState>(); break;
 		default: m_pMachine->ChangeState<CCrailGrabState>(); break;
 		}
 		return;
@@ -284,23 +285,6 @@ void CCrailGrabState::OnUpdate(CPlayer* pPlayer)
 		// 移動状態へ移行
 		m_pMachine->ChangeState<CPlayerMoveState>();
 	}
-}
-
-//=============================================================================
-// ミュート状態の開始処理
-//=============================================================================
-void CMuteState::OnStart(CPlayer* pPlayer)
-{
-    if (auto character = pPlayer->GetComponent<CCharacterComponent>()) character->PlayMotion(8, 15);
-}
-
-//=============================================================================
-// ミュート状態の更新処理
-//=============================================================================
-void CMuteState::OnUpdate(CPlayer* pPlayer)
-{
-    auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
-    if (autoMove && !autoMove->IsJump()) m_pMachine->ChangeState<CPlayerMoveState>();
 }
 
 //=============================================================================
@@ -471,4 +455,21 @@ void CIndyPorkState::OnUpdate(CPlayer* pPlayer)
 		// 移動状態へ移行
 		m_pMachine->ChangeState<CPlayerMoveState>();
 	}
+}
+
+//=============================================================================
+// ミュート状態の開始処理
+//=============================================================================
+void CMuteState::OnStart(CPlayer* pPlayer)
+{
+	if (auto character = pPlayer->GetComponent<CCharacterComponent>()) character->PlayMotion(9, 15);
+}
+
+//=============================================================================
+// ミュート状態の更新処理
+//=============================================================================
+void CMuteState::OnUpdate(CPlayer* pPlayer)
+{
+	auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
+	if (autoMove && !autoMove->IsJump()) m_pMachine->ChangeState<CPlayerMoveState>();
 }

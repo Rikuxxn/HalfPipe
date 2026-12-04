@@ -701,9 +701,9 @@ void CAutoMoveComponent::JumpTiming(void)
 
                 if (m_Timing != CJumpTiming::TIMING_BAD) fPoint = m_CurrentTime;
 
-                // 長押し時間と判定を組み合わせて6種類の技を選ぶ。
+                // 長押し時間と判定を組み合わせて7種類の技を選ぶ。
                 if (m_Timing == CJumpTiming::TIMING_BAD) m_SelectedTrick = JumpTrickType::CrailGrab;
-                else if (m_Timing == CJumpTiming::TIMING_GOOD) m_SelectedTrick = heldDuration < 0.8f ? JumpTrickType::TailGrab : JumpTrickType::Mute;
+                else if (m_Timing == CJumpTiming::TIMING_GOOD) m_SelectedTrick = heldDuration < 0.8f ? JumpTrickType::TailGrab : JumpTrickType::IndyPork;
                 else if (m_Timing == CJumpTiming::TIMING_GREAT) m_SelectedTrick = heldDuration < 0.8f ? JumpTrickType::Mute : JumpTrickType::Melancholy;
                 else m_SelectedTrick = heldDuration < 0.8f ? JumpTrickType::Indy : JumpTrickType::Tweak;
 
