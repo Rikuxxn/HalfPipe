@@ -61,8 +61,8 @@ class CAutoMoveComponent : public CComponent
 {
 public:
     enum class JumpTrickType
-    { 
-        CrailGrab, 
+    {
+        CrailGrab = 0,
         TailGrab,
         Tweak,
         Melancholy,
