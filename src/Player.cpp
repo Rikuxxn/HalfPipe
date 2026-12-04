@@ -18,6 +18,7 @@
 #include "imguimaneger.h"
 #include "TransformComponent.h"
 #include "Camera.h"
+#include "ThirdPersonCamera.h"
 #include "TimeSystem.h"
 #include "RigidBodyComponent.h"
 #include "ColorConstants.h"
@@ -840,21 +841,32 @@ void CPlayer::Update(void)
 		}
 	}
 
-	if (aim && autoMove->IsJump())
+	auto thirdPersonCamera = pCamera && pCamera->GetMode() == CCamera::MODE_THIRD_PERSON
+		? dynamic_cast<CThirdPersonCamera*>(pCamera->GetController())
+		: nullptr;
+	const bool isLandingView = thirdPersonCamera && thirdPersonCamera->IsLandingView();
+
+	if (isLandingView && !m_IsLandingMotion)
+	{
+		if (auto character = GetComponent<CCharacterComponent>())
+		{
+			character->PlayMotion(1, 10);
+		}
+	}
+	m_IsLandingMotion = isLandingView;
+
+	if (aim && autoMove && autoMove->IsJump() && !isLandingView)
 	{
 		aim->MoveAim(input.moveDir, dt);
-
-		// エイムを表示
 		aim->VisibleAim();
 	}
-	else
+	else if (aim)
 	{
-		// エイムを非表示
 		aim->InvisibleAim();
 	}
 
 	// 玉の投擲
-	if (autoMove->IsJump() &&
+	if (autoMove->IsJump() && !isLandingView &&
 		(pKeyboard->GetTrigger(DIK_F) || pJoypad->GetTriggerR2()))
 	{
 		if (ballThrow)
@@ -1119,13 +1131,25 @@ void CPlayer::UpdateSurfaceAlignment(float deltaTime)
 		}
 	}
 
+	// 自動移動コンポーネントを取得
+	auto autoMove = GetComponent<CAutoMoveComponent>();
+
+	bool isLandingView = false;
+	auto camera = CManager::Instance()->GetCamera();
+	if (camera && camera->GetMode() == CCamera::MODE_THIRD_PERSON)
+	{
+		auto thirdPersonCamera = dynamic_cast<CThirdPersonCamera*>(camera->GetController());
+		isLandingView = thirdPersonCamera && thirdPersonCamera->IsLandingView();
+	}
+
 	//=============================================================================
 	// 空中処理
 	//=============================================================================
 	if (!m_IsGrounded)
 	{
-		// X・Z軸の回転をリセット
-		ResetAirRotation(deltaTime);
+		// 通常の空中ではX・Z軸の回転を戻し、着地視点では進行方向へ向きを合わせる
+		D3DXVECTOR3 moveDirection = autoMove ? autoMove->GetMoveDirection() : D3DXVECTOR3(0.0f, 0.0f, 0.0f);
+		ResetAirRotation(deltaTime, isLandingView ? &moveDirection : nullptr);
 
 		return;
 	}
@@ -1142,9 +1166,6 @@ void CPlayer::UpdateSurfaceAlignment(float deltaTime)
 
 	// 面の法線をUp方向として使用する
 	D3DXVECTOR3 up = m_SurfaceNormal;
-
-	// 自動移動コンポーネントを取得
-	auto autoMove = GetComponent<CAutoMoveComponent>();
 
 	if (!autoMove)
 	{
@@ -1245,7 +1266,7 @@ void CPlayer::UpdateSurfaceAlignment(float deltaTime)
 //=============================================================================
 // 空中姿勢をリセットする
 //=============================================================================
-void CPlayer::ResetAirRotation(float deltaTime)
+void CPlayer::ResetAirRotation(float deltaTime, const D3DXVECTOR3* moveDirection)
 {
 	auto transform = GetComponent<CTransformComponent>();
 
@@ -1271,12 +1292,23 @@ void CPlayer::ResetAirRotation(float deltaTime)
 	// Y軸方向の成分を取り除く
 	forward.y = 0.0f;
 
-	// 正規化
+	// 着地視点では、進行方向を水平面に投影して目標の向きにする
+	if (moveDirection)
+	{
+		D3DXVECTOR3 targetForward = -*moveDirection;
+		targetForward.y = 0.0f;
+		if (D3DXVec3LengthSq(&targetForward) > 0.0001f)
+		{
+			D3DXVec3Normalize(&targetForward, &targetForward);
+			forward = targetForward;
+		}
+	}
+
+	// 方向が有効なら正規化
 	if (D3DXVec3LengthSq(&forward) < 0.0001f)
 	{
 		return;
 	}
-
 	D3DXVec3Normalize(&forward, &forward);
 
 	// 現在のY軸回転を取得

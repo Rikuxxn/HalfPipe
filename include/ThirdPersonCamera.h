@@ -23,6 +23,7 @@ public:
     ~CThirdPersonCamera() override = default;
 
     void Update(CameraTransform& transform) override;
+    bool IsLandingView(void) const { return m_JumpCameraTime > 1.5f; }
 
 private:
 

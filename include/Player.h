@@ -101,7 +101,7 @@ private:
 
     void UpdateSurfaceAlignment(float deltaTime);
 
-    void ResetAirRotation(float deltaTime);
+    void ResetAirRotation(float deltaTime, const D3DXVECTOR3* moveDirection = nullptr);
 
     // チュートリアルのスキップ待ち処理
     void UpdateTutorialSkip(void);
@@ -159,7 +159,8 @@ private:
     bool            m_AlignToSurface;       // 面に姿勢を合わせるか
     bool            m_bAutoMove;            // 自動移動フラグ
 
-    bool m_IsReady; // 準備フラグ
+    bool m_IsReady;
+    bool m_IsLandingMotion = false; // 準備フラグ
 };
 
 #endif
