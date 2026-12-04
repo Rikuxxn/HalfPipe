@@ -8,5 +8,5 @@
   "objectTag":"TrickName",
   "size":{"width":0.5,"height":0.5},
   "texture":"data/TEXTURE/Rotation_Gradation_on_1.png",
-  "transform":{"alpha":1.0,"position":[0.16,0.88],"scale":[0.24,0.14],"uvPosition":[0.0,0.0],"uvSize":[1.0,0.16666667]}
+  "transform":{"alpha":1.0,"position":[0.16,0.88],"scale":[0.34,0.18],"uvPosition":[0.0,0.0],"uvSize":[1.0,0.16666667]}
 }
