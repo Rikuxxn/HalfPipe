@@ -451,12 +451,13 @@ void CAimComponent::CreatePredictionLine(void)
             auto point = scene->CreateObject();
 
             // タグの設定
-            point->SetTag("MovePoint");
+            point->SetTag("PredictionLine");
 
             // トランスフォームコンポーネントの追加
             auto transform = point->AddComponent<CTransformComponent>();
 
             transform->Position = m_AimPosition;
+            transform->Scale = { 0.8f, 0.8f, 0.8f };
             //transform->Scale.x = 0.75f + 0.1f * nCount;
             //transform->Scale.y = 0.75f + 0.1f * nCount;
             //transform->Scale.z = 0.75f + 0.1f * nCount;
