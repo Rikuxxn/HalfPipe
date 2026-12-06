@@ -18,6 +18,8 @@
 #include "Ball.h"
 #include "MatrixUtility.h"
 #include "AimComponent.h"
+#include "CharacterComponent.h"
+#include "AutoMoveComponent.h"
 
 // 名前空間の使用
 using namespace MatrixUtil;
@@ -93,6 +95,20 @@ void CThrowComponent::Throw(void)
 
 	// 生成位置
 	D3DXVECTOR3 spawnPosition = transform->Position + m_BallThrowOffset;
+
+	// 手パーツの位置を取得し、雪玉を手元から生成する
+	auto character = m_pOwner->GetComponent<CCharacterComponent>();
+	auto autoMove = m_pOwner->GetComponent<CAutoMoveComponent>();
+	const char* handPartName = autoMove &&
+		autoMove->GetSelectedJumpTrick() == CAutoMoveComponent::JumpTrickType::TailGrab
+		? "05_hand_right.x"
+		: "08_hand_left.x";
+
+	D3DXVECTOR3 handPosition;
+	if (character && character->GetPartWorldPosition(handPartName, handPosition))
+	{
+		spawnPosition = handPosition;
+	}
 
 	auto ballTransform = ball->GetComponent<CTransformComponent>();
 

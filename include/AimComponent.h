@@ -72,6 +72,9 @@ private:
     void ClampAimPosition(void);
 
 private:
+    static constexpr float NIN_SIZE = 0.4f;
+    static constexpr float MAX_SIZE = 0.8f;
+
     CAimTargetComponent*    m_pTarget;          // エイム対象
     CGameObject*            m_pAimMarker;       // エイム表示用オブジェクト
     std::vector<CGameObject*> m_pPointObj;      // 自動移動ポイントデバッグ表示用
