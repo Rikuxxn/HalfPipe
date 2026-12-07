@@ -46,6 +46,7 @@
 #include <ParticleColorModule.h>
 #include "AimTargetComponent.h"
 #include "MeshCylinderRenderComponent.h"
+#include "HandTrailComponent.h"
 //#include "FBXManager.h"
 //#include "FBXModelComponent.h"
 
@@ -864,6 +865,12 @@ void CPlayer::Update(void)
 
 	// 自動移動コンポーネントの取得
 	auto autoMove = GetComponent<CAutoMoveComponent>();
+
+	// 自動移動中の手の軌跡を管理
+	if (autoMove && !GetComponent<CHandTrailComponent>())
+	{
+		AddComponent<CHandTrailComponent>();
+	}
 
 	if (CManager::Instance()->GetSceneManager()->GetMode() == CScene::Mode::Tutorial)
 	{

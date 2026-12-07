@@ -264,6 +264,49 @@ HRESULT CMeshResource::CreateRippleRing(float innerRadius, float outerRadius, in
 
     return S_OK;
 }
+// 軌跡描画用リボンメッシュを生成
+HRESULT CMeshResource::CreateTrailRibbon(int segments)
+{
+    if (segments < 1 || segments > 32766)
+    {
+        return E_INVALIDARG;
+    }
+
+    SetPrimitiveType(D3DPT_TRIANGLESTRIP);
+    const UINT vertexCount = static_cast<UINT>((segments + 1) * 2);
+    const UINT primitiveCount = vertexCount - 2;
+    if (!Create(vertexCount, primitiveCount, vertexCount))
+    {
+        return E_FAIL;
+    }
+
+    VERTEX_3D* vertices = LockVertexBuffer();
+    if (!vertices)
+    {
+        return E_FAIL;
+    }
+    for (UINT i = 0; i < vertexCount; ++i)
+    {
+        vertices[i].pos = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
+        vertices[i].nor = D3DXVECTOR3(0.0f, 0.0f, 1.0f);
+        vertices[i].tex = D3DXVECTOR2(0.0f, 0.0f);
+        vertices[i].col = D3DXCOLOR(1.0f, 1.0f, 1.0f, 0.0f);
+    }
+    UnlockVertexBuffer();
+
+    WORD* indices = LockIndexBuffer();
+    if (!indices)
+    {
+        return E_FAIL;
+    }
+    for (UINT i = 0; i < vertexCount; ++i)
+    {
+        indices[i] = static_cast<WORD>(i);
+    }
+    UnlockIndexBuffer();
+
+    return S_OK;
+}
 HRESULT CMeshResource::CreateCylinder(float radius, int sliceX, int sliceZ)
 {
 	// 名前空間 ColorConstの使用
