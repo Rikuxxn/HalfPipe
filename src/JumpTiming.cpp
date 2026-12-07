@@ -9,6 +9,7 @@
 // インクルードファイル
 //*****************************************************************************
 #include "JumpTiming.h"
+#include "JumpTimingRating.h"
 #include "Manager.h"
 #include "SceneManager.h"
 #include "Scene.h"
@@ -21,6 +22,7 @@
 #include "Input.h"
 #include "TimeSystem.h"
 #include "imguimaneger.h"
+#include <cmath>
 
 
 
@@ -105,6 +107,12 @@ HRESULT CJumpTiming::Init(void)
 	}
 
 
+	auto rating = scene->CreateObject<CJumpTimingRating>();
+	if (!rating || FAILED(rating->Init()))
+	{
+		return E_FAIL;
+	}
+
 	return S_OK;
 }
 
@@ -114,6 +122,7 @@ HRESULT CJumpTiming::Init(void)
 void CJumpTiming::Update(void)
 {
 	CInputKeyboard* pKeyboard = CManager::Instance()->GetInput()->GetKeyboard();
+	CInputJoypad* pJoypad = CManager::Instance()->GetInput()->GetJoypad();
 
 	// デルタタイムの取得
 	float deltaTime = CManager::Instance()->GetTimeSystem()->GetDeltaTime();
@@ -130,26 +139,19 @@ void CJumpTiming::Update(void)
 		return;
 	}
 
-	auto AnimationB = m_ButtonB->GetComponent<CUIAnimationComponent>();
-	
-	if (!AnimationB)
-	{
-		return;
-	}
+	auto AnimationB = m_ButtonB ? m_ButtonB->GetComponent<CUIAnimationComponent>() : nullptr;
 
-	if (pKeyboard->GetTrigger(DIK_SPACE))
+	if (pKeyboard->GetTrigger(DIK_SPACE) || pJoypad->GetTrigger(CInputJoypad::JOYKEY_A))
 	{
-		// タイミングごと
-		if (m_fTimingCount < -deltaTime*5)m_Timing = TIMING_BAD;
-		else if (m_fTimingCount < -deltaTime*3)m_Timing = TIMING_GOOD;
-		else if (m_fTimingCount < 0.0f)m_Timing = TIMING_GREAT;
-		else if (m_fTimingCount >= 0.0f&&m_fTimingCount < deltaTime)m_Timing = TIMING_PERFECT;
-		else if(m_fTimingCount < deltaTime*3)m_Timing = TIMING_GREAT;
-		else if(m_fTimingCount< deltaTime*5)m_Timing = TIMING_GOOD;
+		// 判定時刻との差を絶対値で見て、フレームレートに左右されない幅で評価する。
+		const float timingError = fabsf(m_fTimingCount);
+		if (timingError <= 0.05f) m_Timing = TIMING_PERFECT;
+		else if (timingError <= 0.15f) m_Timing = TIMING_GREAT;
+		else if (timingError <= 0.30f) m_Timing = TIMING_GOOD;
 		else m_Timing = TIMING_BAD;
-		
+
 		// アニメーション停止
-		AnimationB->Stop();
+		if (AnimationB) AnimationB->Stop();
 
 		// 判定終了
 		m_TimingState = TimingState::Completed;
@@ -165,7 +167,7 @@ void CJumpTiming::Update(void)
 		m_Timing = TIMING_BAD;
 		m_TimingState = TimingState::Completed;
 
-		AnimationB->Stop();
+		if (AnimationB) AnimationB->Stop();
 	}
 }
 
@@ -225,44 +227,24 @@ void CJumpTiming::StartTiming(void)
 //=============================================================================
 void CJumpTiming::EndTiming(void)
 {
-	// すでに完了中なら開始しない
-	if (m_TimingState == TimingState::Completed)
-	{
-		return;
-	}
-
-	// 判定結果を初期化
 	m_Timing = TIMING_MAX;
+	m_TimingState = TimingState::Inactive;
+	m_fTimingCount = 0.0f;
 
-	//// 判定完了中にする
-	//m_TimingState = TimingState::Completed;
-
-	//// カウントを初期化
-	//m_fTimingCount = 3.0f;
-
-	// ボタンAを表示
 	if (m_ButtonA)
 	{
-		auto spriteA = m_ButtonA->GetComponent<CSpriteRenderComponent>();
-
-		if (spriteA)
-		{
-			spriteA->SetIsVisible(false);
-		}
+		auto sprite = m_ButtonA->GetComponent<CSpriteRenderComponent>();
+		if (sprite) sprite->SetIsVisible(false);
 	}
 
-	// ボタンBを表示してアニメーション再生
 	if (m_ButtonB)
 	{
-		auto spriteB = m_ButtonB->GetComponent<CSpriteRenderComponent>();
-
-		if (spriteB)
-		{
-			spriteB->SetIsVisible(false);
-		}
+		auto sprite = m_ButtonB->GetComponent<CSpriteRenderComponent>();
+		if (sprite) sprite->SetIsVisible(false);
+		auto animation = m_ButtonB->GetComponent<CUIAnimationComponent>();
+		if (animation) animation->Stop();
 	}
 }
-
 //=============================================================================
 // タイミング判定結果を取得
 //=============================================================================

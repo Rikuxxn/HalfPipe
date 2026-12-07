@@ -51,6 +51,7 @@
 CTutorial::CTutorial() :
 	m_pPointUI		(nullptr),
 	m_pTutorialUI	(nullptr),
+	m_pScoreUI		(nullptr),
 	m_nReadyCount	(0),
 	m_fCount		(3.0f),
 	m_IsGameStart	(false),
@@ -126,54 +127,54 @@ HRESULT CTutorial::Init(void)
 		}
 	}
 
-	//// スコアの生成
-	//{
-	//	auto scoreObject = CreateObject<CGameObject>();
+	// スコアの生成
+	{
+		m_pScoreUI = CreateObject<CGameObject>();
 
-	//	scoreObject->SetTag("Score");
+		m_pScoreUI->SetTag("Score");
 
-	//	// UIコンポーネント
-	//	auto ui = scoreObject->AddComponent<CUIComponent>();
+		// UIコンポーネント
+		auto ui = m_pScoreUI->AddComponent<CUIComponent>();
 
-	//	// スコア描画コンポーネント
-	//	auto score = scoreObject->AddComponent<CScoreRenderComponent>();
+		// スコア描画コンポーネント
+		auto score = m_pScoreUI->AddComponent<CScoreRenderComponent>();
 
-	//	ui->SetPosition({ 0.54f, 0.13f });
-	//	ui->SetScale({ 2.0f, 2.0f });
+		ui->SetPosition({ 0.22f, 0.11f });
+		ui->SetScale({ 2.0f, 2.0f });
 
-	//	score->SetLayer(RenderLayer::UI);
-	//	score->SetTexture("data/TEXTURE/Num_01.png");
-	//	score->SetDigitSize(0.02f, 0.04f);
-	//	score->SetCountSpeed(150.0f);
-	//	score->SetScore(0);
-	//}
+		score->SetLayer(RenderLayer::UI);
+		score->SetTexture("data/TEXTURE/Num_01.png");
+		score->SetDigitSize(0.02f, 0.04f);
+		score->SetCountSpeed(150.0f);
+		score->SetScore(0);
+	}
 
-	////-----------------------------------------------------
-	//// JSONに保存したUI (「点」 UI)
-	////-----------------------------------------------------
-	//{
-	//	// UIアニメーションデータの読み込み
-	//	auto uiManager = CManager::Instance()->GetUIAnimationManager();
+	//-----------------------------------------------------
+	// JSONに保存したUI (「点」 UI)
+	//-----------------------------------------------------
+	{
+		// UIアニメーションデータの読み込み
+		auto uiManager = CManager::Instance()->GetUIAnimationManager();
 
-	//	if (uiManager)
-	//	{
-	//		uiManager->Load("data/UIAnimation/Point.json");
-	//	}
+		if (uiManager)
+		{
+			uiManager->Load("data/UIAnimation/Point.json");
+		}
 
-	//	// 登録済みのUIデータを取得
-	//	UIAnimationData* data = uiManager->GetData("Point");
+		// 登録済みのUIデータを取得
+		UIAnimationData* data = uiManager->GetData("Point");
 
-	//	// UI生成
-	//	m_pPointUI = CUIFactory::Create(this, *data);
+		// UI生成
+		m_pPointUI = CUIFactory::Create(this, *data);
 
-	//	// 最初は非表示
-	//	auto sprite = m_pPointUI->GetComponent<CSpriteRenderComponent>();
+		// 最初は非表示
+		auto sprite = m_pPointUI->GetComponent<CSpriteRenderComponent>();
 
-	//	if (sprite)
-	//	{
-	//		sprite->SetIsVisible(true);
-	//	}
-	//}
+		if (sprite)
+		{
+			sprite->SetIsVisible(true);
+		}
+	}
 
 	//-----------------------------------------------------
 	// JSONに保存したUI (Back UI)

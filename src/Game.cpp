@@ -25,7 +25,7 @@
 #include "TriggerObjectEditor.h"
 #include "Sky.h"
 #include "GameTime.h"
-#include "SoundManager.h"
+#include "Sound.h"
 #include "CharacterComponent.h"
 #include "RigidBodyComponent.h"
 #include "RaycastComponent.h"
@@ -144,7 +144,7 @@ HRESULT CGame::Init(void)
 		// スコア描画コンポーネント
 		auto score = scoreObject->AddComponent<CScoreRenderComponent>();
 
-		ui->SetPosition({ 0.54f, 0.13f });
+		ui->SetPosition({ 0.22f, 0.11f });
 		ui->SetScale({ 2.0f, 2.0f });
 
 		score->SetLayer(RenderLayer::UI);
@@ -192,6 +192,12 @@ HRESULT CGame::Init(void)
 	pCamera->SetCamMode(CCamera::MODE_THIRD_PERSON);
 #endif
 
+	// ムービー再生
+	if (pCamera)
+	{
+		pCamera->PlayMovie("data/CameraAnimation/GameStart.json");
+	}
+
 	return S_OK;
 }
 //=============================================================================
@@ -201,6 +207,9 @@ void CGame::Uninit(void)
 {
 	// シーンの終了処理
 	CScene::Uninit();
+
+	// サウンドを停止
+	CManager::Instance()->GetSound()->Stop();
 
 	// ステージマネージャの初期化
 	auto stage = CManager::Instance()->GetStageManager();
@@ -240,19 +249,16 @@ void CGame::Update(void)
 		bool pause = !m_PauseManager->IsEnable();
 
 		m_PauseManager->SetEnable(!m_PauseManager->IsEnable());
-	
-		// BGMの一時停止・再開 
-		auto soundManager = CManager::Instance()->GetSoundManager(); 
-		
+			
 		if (pause)
 		{ 
-			// ポーズ開始 
-			soundManager->PauseAll(); 
-		} 
+			// 一時停止する
+			CManager::Instance()->GetSound()->PauseAll();
+		}
 		else 
 		{ 
-			// ポーズ解除 
-			soundManager->ResumeAll();
+			// 再開する
+			CManager::Instance()->GetSound()->ResumeAll();
 		}
 	}
 
@@ -376,7 +382,11 @@ void CGame::Update(void)
 			int playerCount = static_cast<int>(network->GetActivePlayerIds().size());
 
 			// 参加人数と生成済み人数が一致したら
-			if (playerCount > 0 && m_nReadyCount == playerCount)
+			// 参加人数がそろい、ムービー終了後に開始カウントを進める
+			CCamera* movieCamera = CManager::Instance()->GetCamera();
+			const bool participantsArePresent = playerCount > 0 && m_nReadyCount == playerCount;
+			const bool movieHasFinished = movieCamera && movieCamera->PlayMovieEnd();
+			if (participantsArePresent && movieHasFinished)
 			{
 				m_fCount -= dt;
 
@@ -397,6 +407,11 @@ void CGame::Update(void)
 
 						player->SetIsAutoMove(true);
 					}
+
+					// カメラの取得
+					CCamera* pCamera = CManager::Instance()->GetCamera();
+
+					pCamera->SetCamMode(CCamera::MODE_THIRD_PERSON);
 				}
 			}
 			else

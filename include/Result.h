@@ -58,8 +58,6 @@ private:
 	void CalculateRanking(void);
 
 private:
-	static int			m_clearRankIndex;	// クリア時のランクインデックス
-
 	std::unique_ptr<CSky>	m_pSky;
 
 	std::vector<PlayerRanking> m_Rankings;

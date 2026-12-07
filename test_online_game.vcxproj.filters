@@ -726,6 +726,12 @@
     <ClInclude Include="include\SceneTexture.h">
       <Filter>ヘッダー ファイル\Shader</Filter>
     </ClInclude>
+    <ClInclude Include="include\Sound.h">
+      <Filter>ヘッダー ファイル\System</Filter>
+    </ClInclude>
+    <ClInclude Include="include\MeshCylinderRenderComponent.h">
+      <Filter>ヘッダー ファイル\Component\Render</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="imgui\imgui.cpp">
@@ -1120,6 +1126,12 @@
     </ClCompile>
     <ClCompile Include="src\SceneTexture.cpp">
       <Filter>ソース ファイル\Shader</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Sound.cpp">
+      <Filter>ソース ファイル\System</Filter>
+    </ClCompile>
+    <ClCompile Include="src\MeshCylinderRenderComponent.cpp">
+      <Filter>ソース ファイル\Component\Render</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

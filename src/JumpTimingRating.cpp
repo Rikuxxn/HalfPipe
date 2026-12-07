@@ -19,7 +19,7 @@
 #include "UIAnimationComponent.h"
 #include "JumpTiming.h"
 #include "TimeSystem.h"
-
+#include <AutoMoveComponent.h>
 
 //=============================================================================
 // コンストラクタ
@@ -27,7 +27,9 @@
 CJumpTimingRating::CJumpTimingRating() :
 	m_Rating			(nullptr),				// タイミング評価UIオブジェクト
 	m_VisibleState		(VisibleState::None),	// 表示状態
-	m_InvisibleTimer	(2.0f)					// 非表示までの時間
+	m_InvisibleTimer	(2.0f),
+	m_TrickName		(nullptr),
+	m_TrickNameTimer	(0.0f)					// 非表示までの時間
 {
 
 }
@@ -45,47 +47,34 @@ CJumpTimingRating::~CJumpTimingRating()
 //=============================================================================
 HRESULT CJumpTimingRating::Init(void)
 {
-	// タグの設定
 	SetTag("JumpTimingRating");
-
-	// シーンの取得
 	auto scene = CManager::Instance()->GetSceneManager()->GetScene();
-
-	if (!scene)
-	{
-		return E_FAIL;
-	}
-
-	// UIアニメーションデータの読み込み
 	auto uiManager = CManager::Instance()->GetUIAnimationManager();
-
-	if (uiManager)
-	{
-		uiManager->Load("data/UIAnimation/Timing.json");
-	}
-
-	// 登録済みのUIデータを取得
+	if (!scene || !uiManager || !uiManager->Load("data/UIAnimation/Timing.json")) return E_FAIL;
 	UIAnimationData* data = uiManager->GetData("Timing");
-
-	// ジャンプタイミングの評価UIオブジェクトの生成
+	if (!data) return E_FAIL;
 	m_Rating = CUIFactory::Create(scene, *data);
-
+	if (!m_Rating) return E_FAIL;
 	auto ui = m_Rating->GetComponent<CUIComponent>();
-
-	if (ui)
-	{
-		ui->SetUVFrame(0, 4);
-	}
-
-	// 最初は非表示
 	auto sprite = m_Rating->GetComponent<CSpriteRenderComponent>();
+	if (!ui || !sprite) return E_FAIL;
+	ui->SetUVFrame(0, 4);
+	sprite->SetIsVisible(false);
+	m_VisibleState = VisibleState::None;
+	m_InvisibleTimer = 2.0f;
 
-	if (sprite)
-	{
-		sprite->SetIsVisible(false);
-	}
+	if (!uiManager->Load("data/UIAnimation/TrickName.json")) return E_FAIL;
+	UIAnimationData* trickData = uiManager->GetData("TrickName");
+	if (!trickData) return E_FAIL;
+	m_TrickName = CUIFactory::Create(scene, *trickData);
+	if (!m_TrickName) return E_FAIL;
+	auto trickUI = m_TrickName->GetComponent<CUIComponent>();
+	auto trickSprite = m_TrickName->GetComponent<CSpriteRenderComponent>();
+	if (!trickUI || !trickSprite) return E_FAIL;
+	trickUI->SetUVFrame(0, 6);
+	trickSprite->SetIsVisible(false);
 
-	return S_OK;
+    return S_OK;
 }
 
 //=============================================================================
@@ -93,127 +82,82 @@ HRESULT CJumpTimingRating::Init(void)
 //=============================================================================
 void CJumpTimingRating::Update(void)
 {
-	// シーンの取得
-	auto scene = CManager::Instance()->GetSceneManager()->GetScene();
+    const float deltaTime = CManager::Instance()->GetTimeSystem()->GetDeltaTime();
+    if (m_VisibleState == VisibleState::Count)
+    {
+        m_InvisibleTimer -= deltaTime;
+        if (m_InvisibleTimer <= 0.0f) EndRatingVisible();
+    }
 
-	if (!scene)
-	{
-		return;
-	}
-
-	// ジャンプタイミングオブジェクトの取得
-	auto jumpTiming = scene->FindGameObject<CJumpTiming>("jumpTiming");
-
-	if (!jumpTiming)
-	{
-		return;
-	}
-
-	// デルタタイムの取得
-	float deltaTime = CManager::Instance()->GetTimeSystem()->GetDeltaTime();
-
-	// タイミングの取得
-	CJumpTiming::TIMING timing = jumpTiming->GetTiming();
-
-	// タイミング判定状態の取得
-	CJumpTiming::TimingState timingState = jumpTiming->GetTimingState();
-
-	// UIコンポーネントの取得
-	auto ui = m_Rating->GetComponent<CUIComponent>();
-
-	// 2Dレンダーコンポーネントの取得
-	auto sprite = m_Rating->GetComponent<CSpriteRenderComponent>();
-
-	switch (m_VisibleState)
-	{
-	case VisibleState::None:
-
-		if (timingState == CJumpTiming::TimingState::Completed)
-		{
-			m_VisibleState = VisibleState::Visible;
-		}
-
-		break;
-	case VisibleState::Visible:
-		// 表示(今いらないから消してる)
-		//sprite->SetIsVisible(true);
-		m_InvisibleTimer = 2.0f;
-		m_VisibleState = VisibleState::Count;
-
-		break;
-	case VisibleState::Count:
-
-		m_InvisibleTimer -= deltaTime;
-
-		if (sprite->IsVisible() && m_InvisibleTimer <= 0.0f)
-		{
-			m_InvisibleTimer = 0.0f;
-
-			m_VisibleState = VisibleState::Invisible;
-		}
-
-		break;
-	case VisibleState::Invisible:
-		// 非表示
-		sprite->SetIsVisible(false);
-
-		m_VisibleState = VisibleState::None;
-
-		break;
-	}
-
-	switch (timing)
-	{
-	case CJumpTiming::TIMING::TIMING_PERFECT:
-		ui->SetUVFrame(3, 4);
-		break;
-	case CJumpTiming::TIMING::TIMING_GREAT:
-		ui->SetUVFrame(2, 4);
-		break;
-	case CJumpTiming::TIMING::TIMING_GOOD:
-		ui->SetUVFrame(1, 4);
-		break;
-	case CJumpTiming::TIMING::TIMING_BAD:
-		ui->SetUVFrame(0, 4);
-		break;
-	}
+    if (m_TrickNameTimer > 0.0f)
+    {
+        m_TrickNameTimer -= deltaTime;
+        if (m_TrickNameTimer <= 0.0f && m_TrickName)
+        {
+            if (auto sprite = m_TrickName->GetComponent<CSpriteRenderComponent>()) sprite->SetIsVisible(false);
+            m_TrickNameTimer = 0.0f;
+        }
+    }
 }
-
 //=============================================================================
 // 表示開始処理
 //=============================================================================
-void CJumpTimingRating::StartRatingVisible(void)
+void CJumpTimingRating::StartRatingVisible(CJumpTiming::TIMING timing)
 {
-	// 2Dレンダーコンポーネントの取得
-	auto sprite = m_Rating->GetComponent<CSpriteRenderComponent>();
-
-	if (!sprite)
+	if (!m_Rating) return;
+	int frame = 0;
+	switch (timing)
 	{
-		return;
+	case CJumpTiming::TIMING_PERFECT: frame = 3; break;
+	case CJumpTiming::TIMING_GREAT: frame = 2; break;
+	case CJumpTiming::TIMING_GOOD: frame = 1; break;
+	case CJumpTiming::TIMING_BAD:
+	default: frame = 0; break;
 	}
-
-	// 表示
+	auto ui = m_Rating->GetComponent<CUIComponent>();
+	auto sprite = m_Rating->GetComponent<CSpriteRenderComponent>();
+	if (!ui || !sprite) return;
+	ui->SetUVFrame(frame, 4);
 	sprite->SetIsVisible(true);
-
-	// TODO : いずれアニメーションを付ける
+	if (auto animation = m_Rating->GetComponent<CUIAnimationComponent>())
+	{
+		animation->PlayAnimation("ScaleX");
+		animation->PlayAnimation("ScaleY");
+	}
+	m_InvisibleTimer = 2.0f;
+	m_VisibleState = VisibleState::Count;
 }
-
+//=============================================================================
+// 技名UIの表示開始
+//=============================================================================
+void CJumpTimingRating::StartTrickVisible(int frameIndex)
+{
+    if (!m_TrickName || frameIndex < 0 || frameIndex >= (int)CAutoMoveComponent::JumpTrickType::Max) return;
+    auto ui = m_TrickName->GetComponent<CUIComponent>();
+    auto sprite = m_TrickName->GetComponent<CSpriteRenderComponent>();
+    if (!ui || !sprite) return;
+    ui->SetUVFrame(frameIndex, (int)CAutoMoveComponent::JumpTrickType::Max);
+    sprite->SetIsVisible(true);
+    if (auto animation = m_TrickName->GetComponent<CUIAnimationComponent>())
+    {
+        animation->PlayAnimation("SlideIn");
+        animation->PlayAnimation("FadeIn");
+        animation->PlayAnimation("FadeOut");
+    }
+    m_TrickNameTimer = 2.4f;
+}
 //=============================================================================
 // 表示終了処理
 //=============================================================================
 void CJumpTimingRating::EndRatingVisible(void)
 {
-	// 2Dレンダーコンポーネントの取得
-	auto sprite = m_Rating->GetComponent<CSpriteRenderComponent>();
-
-	if (!sprite)
+	if (m_Rating)
 	{
-		return;
+		if (auto sprite = m_Rating->GetComponent<CSpriteRenderComponent>())
+		{
+			sprite->SetIsVisible(false);
+		}
 	}
-
-	// 非表示
-	sprite->SetIsVisible(false);
-
-	// TODO : いずれアニメーションを付ける
-
+	m_VisibleState = VisibleState::None;
+	m_InvisibleTimer = 2.0f;
 }

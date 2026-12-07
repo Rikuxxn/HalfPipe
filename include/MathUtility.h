@@ -53,6 +53,9 @@ namespace MathUtil
     //=========================================================================   
     D3DXVECTOR3 Normalize(const D3DXVECTOR3& v);
     float       Normalize(float angle);
+    float       NormalizeAngleX(float angle);
+    float       NormalizeAngleY(float angle);
+    float       NormalizeAngleZ(float angle);
 
     //=========================================================================   
     // ì‡êœÅEäOêœ

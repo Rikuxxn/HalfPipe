@@ -19,6 +19,8 @@
 #include "SceneManager.h"
 #include "XModelRenderComponent.h"
 #include "MathUtility.h"
+#include "CharacterComponent.h"
+#include "AutoMoveComponent.h"
 
 
 // 名前空間の使用
@@ -451,12 +453,13 @@ void CAimComponent::CreatePredictionLine(void)
             auto point = scene->CreateObject();
 
             // タグの設定
-            point->SetTag("MovePoint");
+            point->SetTag("PredictionLine");
 
             // トランスフォームコンポーネントの追加
             auto transform = point->AddComponent<CTransformComponent>();
 
             transform->Position = m_AimPosition;
+            transform->Scale = { 0.4f, 0.4f, 0.4f };
             //transform->Scale.x = 0.75f + 0.1f * nCount;
             //transform->Scale.y = 0.75f + 0.1f * nCount;
             //transform->Scale.z = 0.75f + 0.1f * nCount;
@@ -489,12 +492,28 @@ void CAimComponent::UpdatePredictionLine(void)
         return;
     }
 
-    D3DXVECTOR3 PlayerPos = transform->Position;
-    PlayerPos.y = PlayerPos.y + 50.0f;
+    D3DXVECTOR3 SplineControlPosition = transform->Position;
+    D3DXVECTOR3 ThrowPosition = transform->Position;
+    ThrowPosition.y += 50.0f;
 
-    D3DXVECTOR3 dirA = PlayerPos - m_AimPosition;
-    D3DXVECTOR3 dirB = m_AimPosition - PlayerPos;
-    D3DXVECTOR3 SplineStart = D3DXVECTOR3(PlayerPos.x + dirA.x * 5.0f, PlayerPos.y, PlayerPos.z + dirA.z * 5.0f);
+    // 左手パーツが取得できたら、手元を予測線の開始位置にする
+    auto character = m_pOwner->GetComponent<CCharacterComponent>();
+    auto autoMove = m_pOwner->GetComponent<CAutoMoveComponent>();
+    const char* handPartName = autoMove &&
+        autoMove->GetSelectedJumpTrick() == CAutoMoveComponent::JumpTrickType::TailGrab
+        ? "05_hand_right.x"
+        : "08_hand_left.x";
+
+    D3DXVECTOR3 handPosition;
+    if (character && character->GetPartWorldPosition(handPartName, handPosition))
+    {
+        ThrowPosition = handPosition;
+        SplineControlPosition = handPosition;
+    }
+
+    D3DXVECTOR3 dirA = ThrowPosition - m_AimPosition;
+    D3DXVECTOR3 dirB = m_AimPosition - ThrowPosition;
+    D3DXVECTOR3 SplineStart = D3DXVECTOR3(ThrowPosition.x + dirA.x * 5.0f, ThrowPosition.y, ThrowPosition.z + dirA.z * 5.0f);
     D3DXVECTOR3 SplineEnd = D3DXVECTOR3(m_AimPosition.x, m_AimPosition.y + dirB.y*5.0f, m_AimPosition.z);
 
     for (int nCount = 0; nCount < m_pPointObj.size(); nCount++)
@@ -513,6 +532,13 @@ void CAimComponent::UpdatePredictionLine(void)
         {
             return;
         }
-        ModelTransform->Position = MathUtil::Spline(SplineStart, transform->Position, m_AimPosition, SplineEnd, 1.0f / m_pPointObj.size() * nCount);
+        ModelTransform->Position = MathUtil::Spline(SplineStart, SplineControlPosition, m_AimPosition, SplineEnd, 1.0f / m_pPointObj.size() * nCount);
+
+        // 予測線の先頭を0.4、終端を0.8にして徐々に大きくする
+        const float scaleT = m_pPointObj.size() > 1
+            ? static_cast<float>(nCount) / static_cast<float>(m_pPointObj.size() - 1)
+            : 1.0f;
+        const float scale = NIN_SIZE + (MAX_SIZE - NIN_SIZE) * scaleT;
+        ModelTransform->Scale = D3DXVECTOR3(scale, scale, scale);
     }
 }

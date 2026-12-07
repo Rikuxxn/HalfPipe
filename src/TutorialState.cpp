@@ -27,6 +27,7 @@
 #include "Tutorial.h"
 #include "TransformComponent.h"
 #include <StageObjectList.h>
+#include <ScoreRenderComponent.h>
 
 //=============================================================================
 // 待機状態の開始処理
@@ -1008,6 +1009,17 @@ void CThrowPracticeState::OnUpdate(CTutorial* pTutorial)
 
 		transform->Position = { -133.0f, 598.0f, -1998.0f };
 		autoMove->ResetAutoMove();
+
+		// スコアオブジェクト取得
+		auto score = pTutorial->GetScoreUI();
+
+		if (score)
+		{
+			auto scoreRender = score->GetComponent<CScoreRenderComponent>();
+
+			// スコアを0にリセット
+			scoreRender->SetScore(0);
+		}
 
 		// スタート状態へ移行
 		m_pMachine->ChangeState<CTutorialStartState>();

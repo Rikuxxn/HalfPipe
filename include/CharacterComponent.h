@@ -75,6 +75,7 @@ public:
     bool Load(const char* filepath);
 
     void PlayMotion(int index, int blendFrame);
+    bool GetPartWorldPosition(const char* partName, D3DXVECTOR3& position) const;
 
     //bool FinishMotion(int index);
 

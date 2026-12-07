@@ -13,6 +13,7 @@ float4x4 LightView;
 float4x4 LightProjection;
 
 texture ShadowTexture;
+float2 ShadowTexelSize;
 
 float4 MatColor;    // マテリアルカラー
 texture Texture0;   // テクスチャ
@@ -27,8 +28,8 @@ sampler ShadowSampler = sampler_state
 {
     Texture = <ShadowTexture>;
 
-    MinFilter = LINEAR;
-    MagFilter = LINEAR;
+    MinFilter = POINT;
+    MagFilter = POINT;
 
     AddressU = CLAMP;
     AddressV = CLAMP;
@@ -147,6 +148,11 @@ VS_OUTPUT VS_Main(VS_INPUT In)
 //=============================================================================
 // ピクセルメインエントリー
 //=============================================================================
+float DecodeShadowDepth(float4 encodedDepth)
+{
+    return dot(encodedDepth, float4(1.0f, 1.0f / 255.0f, 1.0f / 65025.0f, 1.0f / 16581375.0f));
+}
+
 PS_OUTPUT PS_Main(VS_OUTPUT Out) : COLOR0
 {
     PS_OUTPUT psOut;
@@ -192,36 +198,31 @@ PS_OUTPUT PS_Main(VS_OUTPUT Out) : COLOR0
         shadowMapUV.y > 0.0f &&
         shadowMapUV.y < 1.0f)
     {
-        //---------------------------------
-        // ShadowMap深度
-        //---------------------------------
-
-        float shadowMap = tex2D(ShadowSampler, shadowMapUV).r;
-
-        //---------------------------------
-        // バイアス
-        //---------------------------------
-
         float3 lightNormal = normalize(-LightDir);
+        float bias = 0.00015f + 0.0012f * (1.0f - saturate(dot(N, lightNormal)));
+        float shadowSamples = 0.0f;
+        float sampleCount = 0.0f;
 
-        float bias = 0.005f * (1.0f - saturate(dot(N, lightNormal)));
-
-        bias = max(bias, 0.001f);
-
-        //---------------------------------
-        // 影判定
-        //---------------------------------
-
-        if (zInLVP > shadowMap)
+        for (int y = -2; y <= 2; ++y)
         {
-            shadow = 0.5f;
+            for (int x = -2; x <= 2; ++x)
+            {
+                float2 sampleUV = shadowMapUV + float2(x, y) * ShadowTexelSize;
+                if (sampleUV.x >= 0.0f && sampleUV.x <= 1.0f &&
+                    sampleUV.y >= 0.0f && sampleUV.y <= 1.0f)
+                {
+                    float sampleDepth = DecodeShadowDepth(tex2D(ShadowSampler, sampleUV));
+                    shadowSamples += (zInLVP - bias > sampleDepth) ? 1.0f : 0.0f;
+                    sampleCount += 1.0f;
+                }
+            }
+        }
+
+        if (sampleCount > 0.0f)
+        {
+            shadow = 1.0f - 0.5f * (shadowSamples / sampleCount);
         }
     }
-
-    //---------------------------------
-    // ライティング
-    //---------------------------------
-    
     float4 light = Ambient + diffuse;
 
     float4 result = color * saturate(light);

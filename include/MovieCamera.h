@@ -1,37 +1,42 @@
 //=============================================================================
 //
-// ƒ€[ƒr[ƒJƒƒ‰ˆ— [MovieCamera.h]
+// ãƒ ãƒ¼ãƒ“ãƒ¼ã‚«ãƒ¡ãƒ©å‡¦ç† [MovieCamera.h]
 // Author : RIKU TANEKAWA
 //
 //=============================================================================
-#ifndef _MOVIE_CAMERA_H_// ‚±‚Ìƒ}ƒNƒ’è‹`‚ª‚³‚ê‚Ä‚¢‚È‚©‚Á‚½‚ç
-#define _MOVIE_CAMERA_H_// 2dƒCƒ“ƒNƒ‹[ƒh–h~‚Ìƒ}ƒNƒ’è‹`
+#ifndef _MOVIE_CAMERA_H_// ã“ã®ãƒã‚¯ãƒ­å®šç¾©ãŒã•ã‚Œã¦ã„ãªã‹ã£ãŸã‚‰
+#define _MOVIE_CAMERA_H_// 2é‡ã‚¤ãƒ³ã‚¯ãƒ«ãƒ¼ãƒ‰é˜²æ­¢ã®ãƒã‚¯ãƒ­å®šç¾©
 
 //*****************************************************************************
-// ƒCƒ“ƒNƒ‹[ƒhƒtƒ@ƒCƒ‹
+// ã‚¤ãƒ³ã‚¯ãƒ«ãƒ¼ãƒ‰ãƒ•ã‚¡ã‚¤ãƒ«
 //*****************************************************************************
 #include "CameraController.h"
 #include "Camera.h"
 
+// å‰æ–¹å®£è¨€
+class CScene;
+
 //*****************************************************************************
-// ƒ€[ƒr[ƒJƒƒ‰ƒNƒ‰ƒX
+// ãƒ ãƒ¼ãƒ“ãƒ¼ã‚«ãƒ¡ãƒ©ã‚¯ãƒ©ã‚¹
 //*****************************************************************************
 class CMovieCamera : public ICameraController
 {
 public:
     CMovieCamera();
     ~CMovieCamera() = default;
+    void Uninit(void) override;
 
     struct KeyFrame
     {
-        D3DXVECTOR3 posV;       // ‹“_
-        D3DXVECTOR3 posR;       // ’‹“_
-        D3DXVECTOR3 rotation;   // Œü‚«
-        float       distance;   // ‹——£
-        float       duration;   // Ÿ‚ÌƒL[ƒtƒŒ[ƒ€‚Ü‚Å‚ÌŠÔ
-        float       delay;      // ‚±‚ÌƒL[ƒtƒŒ[ƒ€ŠJn‘O‚Ì‘Ò‚¿ŠÔ
+        D3DXVECTOR3 posV;       // è¦–ç‚¹
+        D3DXVECTOR3 posR;       // æ³¨è¦–ç‚¹
+        D3DXVECTOR3 rotation;   // å‘ã
+        float       distance;   // è·é›¢
+        float       duration;   // æ¬¡ã®ã‚­ãƒ¼ãƒ•ãƒ¬ãƒ¼ãƒ ã¾ã§ã®æ™‚é–“
+        float       delay;      // ã“ã®ã‚­ãƒ¼ãƒ•ãƒ¬ãƒ¼ãƒ é–‹å§‹å‰ã®å¾…ã¡æ™‚é–“
    
-        // Ÿ‚ÌƒL[ƒtƒŒ[ƒ€‚ÖˆÚ“®‚·‚é‚Æ‚«‚ÌƒC[ƒWƒ“ƒO
+        // æ¬¡ã®ãƒ¼ã‚­ãƒ¼ãƒ•ãƒ¬ãƒ¼ãƒ ã¸ç§»å‹•ã™ã‚‹ã¨ãã®ã‚¤ãƒ¼ã‚¸ãƒ³ã‚°
+        bool        continuous = false; // ã“ã®ã‚­ãƒ¼ã‹ã‚‰æ¬¡ã®ã‚­ãƒ¼ã¸åœæ­¢ã›ãšç§»å‹•ã™ã‚‹
         std::function<float(float)> easing;
     };
 
@@ -39,18 +44,26 @@ public:
 
     void Start(void);
     void Stop(void);
+    bool IsPlaying  (void) const { return m_IsPlaying; }
+    bool IsEnd      (void) const { return m_IsEnd; }
+
+#ifdef _DEBUG
+    void DrawEditor(CameraTransform& transform);
+#endif
 
     void Update(CameraTransform& transform) override;
 
-    // •Û‘¶E“Ç‚İ‚İ
-    void Save(const char* filename);
-    void Load(const char* filename);
+    // ä¿å­˜ãƒ»èª­ã¿è¾¼ã¿
+    bool Save(const char* filename);
+    bool Load(const char* filename);
 
 private:
 
     std::string GetEasingName(const std::function<float(float)>& easing);
 
     std::function<float(float)> GetEasingFunction(const std::string& name);
+    void UpdatePointObjects(void);
+    void ClearPointObjects(void);
 
 private:
     std::vector<KeyFrame> m_Keys;
@@ -58,6 +71,12 @@ private:
     int     m_CurrentKey;
     float   m_CurrentTime;
     bool    m_IsPlaying;
+    bool    m_IsEnd;
+    size_t  m_SelectedKey = 0;
+    CScene* m_pMarkerScene = nullptr;
+    bool    m_MarkersInitialized = false;
+    std::string m_EditorMessage;
+    std::unique_ptr<ICameraController> m_pEditorController;
 };
 
 #endif

@@ -60,6 +60,18 @@ struct MovePoint
 class CAutoMoveComponent : public CComponent
 {
 public:
+    enum class JumpTrickType
+    {
+        CrailGrab = 0,
+        TailGrab,
+        Tweak,
+        Melancholy,
+        Indy,
+        IndyPork,
+        Mute,
+        Max
+    };
+
     CAutoMoveComponent();
     ~CAutoMoveComponent();
 
@@ -126,11 +138,27 @@ public:
     // 進行方向の取得
     D3DXVECTOR3 GetMoveDirection(void) const { return m_MoveDirection; }
 
+    // 次の画面表示で使う、最後に確定した評価。
+    CJumpTiming::TIMING GetLastTimingResult(void) const { return m_TimingResult; }
+
+    // 現在のジャンプで選ばれた着地点を取得する。
+    bool GetJumpLandingPosition(D3DXVECTOR3& position) const
+    {
+        if (m_JumpTargetPoint <= m_JumpStartPoint || m_JumpTargetPoint >= m_MovePoints.size())
+        {
+            return false;
+        }
+
+        position = m_MovePoints[m_JumpTargetPoint].Position;
+        return true;
+    }
+
     // タイミング結果から移動先の種類を取得
     MovePointType GetJumpTargetType(CJumpTiming::TIMING timing);
 
     // 長押ししている時間を取得
     float GetPressCount(void) { return m_fPressCount; }
+    JumpTrickType GetSelectedJumpTrick(void) const { return m_SelectedTrick; }
 
     float GetSplineDelta(void) { return DELTA_JUMP; }
 
@@ -188,6 +216,7 @@ private:
 
     // 長押し時間
     float m_fPressCount;
+    float m_fPressDuration;
 
     // ジャンプの最終的な高さ
     float m_fJumpHeight;
@@ -215,6 +244,9 @@ private:
     // タイミング結果が確定しているか
     bool m_HasTimingResult;
 
+    // ジャンプ区間ですでに評価UIを表示したか
+    bool m_HasDisplayedTimingRating;
+
     // 長押し中か
     bool m_Press;
 
@@ -229,6 +261,7 @@ private:
 
     // 確定したタイミング結果
     CJumpTiming::TIMING m_TimingResult;
+    JumpTrickType m_SelectedTrick;
 
     // 最後まで到達したか
     bool m_IsFinish;

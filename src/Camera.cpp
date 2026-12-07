@@ -1,12 +1,12 @@
 //=============================================================================
 //
-// ƒJƒƒ‰ˆ— [Camera.cpp]
+// ã‚«ãƒ¡ãƒ©å‡¦ç† [Camera.cpp]
 // Author : RIKU TANEKAWA
 //
 //=============================================================================
 
 //*****************************************************************************
-// ƒCƒ“ƒNƒ‹[ƒhƒtƒ@ƒCƒ‹
+// ã‚¤ãƒ³ã‚¯ãƒ«ãƒ¼ãƒ‰ãƒ•ã‚¡ã‚¤ãƒ«
 //*****************************************************************************
 #include "Camera.h"
 #include "Renderer.h"
@@ -27,7 +27,7 @@
 #include "FixedCamera.h"
 #include "RenderTargetMulti.h"
 
-// –¼‘O‹óŠÔ‚Ìg—p
+// åå‰ç©ºé–“ã®ä½¿ç”¨
 namespace CameraParam
 {
 	const D3DXVECTOR3 DEFAULT_POS_V{ 0.0f, 80.0f, -540.0f };
@@ -41,27 +41,27 @@ namespace CameraParam
 using namespace MathConst;
 
 //=============================================================================
-// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //=============================================================================
 CCamera::CCamera()
 {
-	// ’l‚ÌƒNƒŠƒA
-	m_mtxProjection			= {};		// ƒvƒƒWƒFƒNƒVƒ‡ƒ“ƒ}ƒgƒŠƒbƒNƒX
-	m_mtxView				= {};		// ƒrƒ…[ƒ}ƒgƒŠƒbƒNƒX
+	// å€¤ã®ã‚¯ãƒªã‚¢
+	m_mtxProjection			= {};		// ãƒ—ãƒ­ã‚¸ã‚§ã‚¯ã‚·ãƒ§ãƒ³ãƒãƒˆãƒªãƒƒã‚¯ã‚¹
+	m_mtxView				= {};		// ãƒ“ãƒ¥ãƒ¼ãƒãƒˆãƒªãƒƒã‚¯ã‚¹
 }
 //=============================================================================
-// ƒfƒXƒgƒ‰ƒNƒ^
+// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //=============================================================================
 CCamera::~CCamera()
 {
-	// ‚È‚µ
+	// ãªã—
 }
 //=============================================================================
-// ‰Šú‰»ˆ—
+// åˆæœŸåŒ–å‡¦ç†
 //=============================================================================
 HRESULT CCamera::Init(void)
 {	
-	// –¼‘O‹óŠÔCameraParam‚Ìg—p
+	// åå‰ç©ºé–“CameraParamã®ä½¿ç”¨
 	using namespace CameraParam;
 
 	D3DXMatrixIdentity(&m_mtxView);
@@ -73,9 +73,9 @@ HRESULT CCamera::Init(void)
 	m_BaseTransform.rotation	= DEFAULT_ROT;
 	m_BaseTransform.distance	= GAMECAM_DISTANCE;
 	m_FinalTransform			= m_BaseTransform;
-
 	m_Mode = MODE_EDIT;
-
+	m_MovieReturnMode = MODE_THIRD_PERSON;
+	m_MovieReturnPending = false;
 	m_shakeOffset = INIT_VEC3;
 
 	m_eventShakeTime		= 0.0f;
@@ -86,7 +86,7 @@ HRESULT CCamera::Init(void)
 
 	UpdateProjectionMatrix();
 
-	// Controller‚ÅŠî–{ƒJƒƒ‰‚ğ‰Šú‰»
+	// Controllerã§åŸºæœ¬ã‚«ãƒ¡ãƒ©ã‚’åˆæœŸåŒ–
 	if (m_pController)
 	{
 		m_pController->Init();
@@ -95,41 +95,52 @@ HRESULT CCamera::Init(void)
 	return S_OK;
 }
 //=============================================================================
-// I—¹ˆ—
+// çµ‚äº†å‡¦ç†
 //=============================================================================
 void CCamera::Uninit(void)
 {
 
 }
 //=============================================================================
-// XVˆ—
+// æ›´æ–°å‡¦ç†
 //=============================================================================
 void CCamera::Update(void)
 {
-	// Controller‚ÅŠî–{ƒJƒƒ‰‚ğXV
+	// Controller updates the base camera transform.
 	if (m_pController)
 	{
 		m_pController->Update(m_BaseTransform);
 	}
 
-	// Šî–{ó‘Ô‚ğƒRƒs[
+	if (m_MovieReturnPending)
+	{
+		auto movie = dynamic_cast<CMovieCamera*>(m_pController.get());
+		if (!movie || movie->IsEnd())
+		{
+			const MODE returnMode = m_MovieReturnMode;
+			m_MovieReturnPending = false;
+			//SetCamMode(returnMode);
+		}
+	}
+
+	// åŸºæœ¬çŠ¶æ…‹ã‚’ã‚³ãƒ”ãƒ¼
 	m_FinalTransform = m_BaseTransform;
 
-	// ƒJƒƒ‰ƒVƒFƒCƒN
+	// ã‚«ãƒ¡ãƒ©ã‚·ã‚§ã‚¤ã‚¯
 	ApplyShake();
 
-	// ƒrƒ…[ƒ}ƒgƒŠƒbƒNƒXXV
+	// ãƒ“ãƒ¥ãƒ¼ãƒãƒˆãƒªãƒƒã‚¯ã‚¹æ›´æ–°
 	UpdateViewMatrix();
 
-	// ƒvƒƒWƒFƒNƒVƒ‡ƒ“ƒ}ƒgƒŠƒbƒNƒXXV
+	// ãƒ—ãƒ­ã‚¸ã‚§ã‚¯ã‚·ãƒ§ãƒ³ãƒãƒˆãƒªãƒƒã‚¯ã‚¹æ›´æ–°
 	UpdateProjectionMatrix();
 }
 //=============================================================================
-// ƒJƒƒ‰‚Ìİ’èˆ—
+// ã‚«ãƒ¡ãƒ©ã®è¨­å®šå‡¦ç†
 //=============================================================================
 void CCamera::SetCamera(void)
 {
-	// ƒfƒoƒCƒX‚Ìæ“¾
+	// ãƒ‡ãƒã‚¤ã‚¹ã®å–å¾—
 	LPDIRECT3DDEVICE9 pDevice = CManager::Instance()->GetRenderer()->GetDevice();
 
 	if (!pDevice)
@@ -137,15 +148,15 @@ void CCamera::SetCamera(void)
 		return;
 	}
 
-	// ƒrƒ…[ƒ}ƒgƒŠƒbƒNƒX‚Ìİ’è
+	// ãƒ“ãƒ¥ãƒ¼ãƒãƒˆãƒªãƒƒã‚¯ã‚¹ã®è¨­å®š
 	pDevice->SetTransform(D3DTS_VIEW, &m_mtxView);
 
-	// ƒvƒƒWƒFƒNƒVƒ‡ƒ“ƒ}ƒgƒŠƒbƒNƒX‚Ìİ’è
+	// ãƒ—ãƒ­ã‚¸ã‚§ã‚¯ã‚·ãƒ§ãƒ³ãƒãƒˆãƒªãƒƒã‚¯ã‚¹ã®è¨­å®š
 	pDevice->SetTransform(D3DTS_PROJECTION, &m_mtxProjection);
 }
 
 //=============================================================================
-// ƒrƒ…[ƒ}ƒgƒŠƒbƒNƒXXV
+// ãƒ“ãƒ¥ãƒ¼ãƒãƒˆãƒªãƒƒã‚¯ã‚¹æ›´æ–°
 //=============================================================================
 void CCamera::UpdateViewMatrix(void)
 {
@@ -159,11 +170,11 @@ void CCamera::UpdateViewMatrix(void)
 }
 
 //=============================================================================
-// ƒvƒƒWƒFƒNƒVƒ‡ƒ“ƒ}ƒgƒŠƒbƒNƒXXV
+// ãƒ—ãƒ­ã‚¸ã‚§ã‚¯ã‚·ãƒ§ãƒ³ãƒãƒˆãƒªãƒƒã‚¯ã‚¹æ›´æ–°
 //=============================================================================
 void CCamera::UpdateProjectionMatrix(void)
 {
-	// ƒŒƒ“ƒ_ƒ‰[‚Ìæ“¾
+	// ãƒ¬ãƒ³ãƒ€ãƒ©ãƒ¼ã®å–å¾—
 	auto device = CManager::Instance()->GetRenderer()->GetDevice();
 
 	if (!device)
@@ -185,7 +196,7 @@ void CCamera::UpdateProjectionMatrix(void)
 }
 
 //=============================================================================
-// ƒRƒ“ƒgƒ[ƒ‰[‚Ìİ’èˆ—(ŠeíƒJƒƒ‰‚Ö‚Ìİ’è)
+// ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©ãƒ¼ã®è¨­å®šå‡¦ç†(å„ç¨®ã‚«ãƒ¡ãƒ©ã¸ã®è¨­å®š)
 //=============================================================================
 void CCamera::SetController(std::unique_ptr<ICameraController> controller)
 {
@@ -203,10 +214,11 @@ void CCamera::SetController(std::unique_ptr<ICameraController> controller)
 }
 
 //=============================================================================
-// ƒJƒƒ‰ƒ‚[ƒh‚Ìİ’è
+// ã‚«ãƒ¡ãƒ©ãƒ¢ãƒ¼ãƒ‰ã®è¨­å®š
 //=============================================================================
 void CCamera::SetCamMode(MODE mode)
 {
+	 m_MovieReturnPending = false;
 	switch (mode)
 	{
 	case MODE_EDIT:
@@ -240,24 +252,71 @@ void CCamera::SetCamMode(MODE mode)
 	m_Mode = mode;
 }
 
+bool CCamera::PlayMovie(const char* filename)
+{
+    const MODE returnMode = m_Mode;
+    SetCamMode(MODE_MOVIE);
+
+    auto movie = dynamic_cast<CMovieCamera*>(m_pController.get());
+    if (!movie || !movie->Load(filename))
+    {
+        SetCamMode(returnMode);
+        return false;
+    }
+
+    m_MovieReturnMode = returnMode;
+    movie->Start();
+    m_MovieReturnPending = movie->IsPlaying();
+    return m_MovieReturnPending;
+}
+
+bool CCamera::PlayMovieEnd(void)
+{
+	const MODE returnMode = m_Mode;
+
+	auto movie = dynamic_cast<CMovieCamera*>(m_pController.get());
+	if (!movie)
+	{
+		SetCamMode(returnMode);
+		return false;
+	}
+
+	return movie->IsEnd();
+}
+
+void CCamera::StopMovie(void)
+{
+    if (!m_MovieReturnPending)
+    {
+        return;
+    }
+
+    auto movie = dynamic_cast<CMovieCamera*>(m_pController.get());
+    if (movie) movie->Stop();
+
+    const MODE returnMode = m_MovieReturnMode;
+    m_MovieReturnPending = false;
+    SetCamMode(returnMode);
+}
+
 //=============================================================================
-// ƒJƒƒ‰‚Ì‘O•ûƒxƒNƒgƒ‹æ“¾
+// Camera forward vector
 //=============================================================================
 D3DXVECTOR3 CCamera::GetForward(void) const
 {
-	// ƒJƒƒ‰‚Ì‰ñ“]Šp“xiY²j‚©‚ç‘O•ûƒxƒNƒgƒ‹‚ğŒvZ
+	// ã‚«ãƒ¡ãƒ©ã®å›è»¢è§’åº¦(Yè»¸)ç©ºå‰æ–¹ãƒ™ã‚¯ãƒˆãƒ«ã‚’è¨ˆç®—
 	float yaw = m_BaseTransform.rotation.y;
 
 	D3DXVECTOR3 forward(-sinf(yaw), 0.0f, -cosf(yaw));
 
-	// ³‹K‰»‚·‚é
+	// æ­£è¦åŒ–ã™ã‚‹
 	D3DXVec3Normalize(&forward, &forward);
 
 	return forward;
 }
 
 //=============================================================================
-// Šp“x‚Ì³‹K‰» X²
+// è§’åº¦ã®æ­£è¦åŒ–Xè»¸
 //=============================================================================
 void CCamera::NormalizeRotX(void)
 {
@@ -271,7 +330,7 @@ void CCamera::NormalizeRotX(void)
 	}
 }
 //=============================================================================
-// Šp“x‚Ì³‹K‰» Y²
+// è§’åº¦ã®æ­£è¦åŒ–Yè»¸
 //=============================================================================
 void CCamera::NormalizeRotY(void)
 {
@@ -286,7 +345,7 @@ void CCamera::NormalizeRotY(void)
 }
 
 //=============================================================================
-// ƒJƒƒ‰ƒVƒFƒCƒN‚Ì“K—pˆ—
+// ã‚«ãƒ¡ãƒ©ã‚·ã‚§ã‚¤ã‚¯ã®é©ç”¨å‡¦ç†
 //=============================================================================
 void CCamera::ApplyShake(void)
 {
@@ -295,7 +354,7 @@ void CCamera::ApplyShake(void)
 		return;
 	}
 
-	// ƒJƒƒ‰ƒVƒFƒCƒN
+	// ã‚«ãƒ¡ãƒ©ã‚·ã‚§ã‚¤ã‚¯
 	CameraShake();
 
 	m_FinalTransform.posV	+= m_shakeOffset;
@@ -304,29 +363,29 @@ void CCamera::ApplyShake(void)
 }
 
 //=============================================================================
-// ƒJƒƒ‰ƒVƒFƒCƒNˆ—
+// ã‚«ãƒ¡ãƒ©ã‚·ã‚§ã‚¤ã‚¯å‡¦ç†
 //=============================================================================
 void CCamera::CameraShake(void)
 {
-	// –ˆƒtƒŒ[ƒ€ƒŠƒZƒbƒg
+	// æ¯ãƒ•ãƒ¬ãƒ¼ãƒ ãƒªã‚»ãƒƒãƒˆ
 	m_shakeOffset = INIT_VEC3;
 
 	//=========================================================
-	// ƒCƒxƒ“ƒgƒVƒFƒCƒN
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚·ã‚§ã‚¤ã‚¯
 	//=========================================================
 	if (m_eventShakeTime > 0.0f)
 	{
-		// c‚èŠÔ‚É‚æ‚éŒ¸Š
+		// æ®‹ã‚Šæ™‚é–“ã«ã‚ˆã‚‹æ¸›è¡°
 		float ratio = m_eventShakeTime / m_eventShakeDuration;
 
 		float power = m_eventShakePower * ratio;
 
-		// ƒ‰ƒ“ƒ_ƒ€‚È—h‚ê
+		// ãƒ©ãƒ³ãƒ€ãƒ ãªæºã‚Œ
 		m_shakeOffset.x = ((rand() % 2000 - 1000) / 1000.0f) * power;
 		m_shakeOffset.y = ((rand() % 2000 - 1000) / 1000.0f) * power;
 		m_shakeOffset.z = ((rand() % 2000 - 1000) / 1000.0f) * power;
 
-		// ŠÔ‚ği‚ß‚é
+		// æ™‚é–“ã‚’é€²ã‚ã‚‹
 		float deltaTime = CManager::Instance()->GetTimeSystem()->GetDeltaTime();
 
 		m_eventShakeTime -= deltaTime;
@@ -339,7 +398,7 @@ void CCamera::CameraShake(void)
 }
 
 //=============================================================================
-// ƒCƒxƒ“ƒg‚ÌƒJƒƒ‰ƒVƒFƒCƒN‚Ìİ’è
+// ã‚¤ãƒ™ãƒ³ãƒˆæ™‚ã®ã‚«ãƒ¡ãƒ©ã‚·ã‚§ã‚¤ã‚¯ã®è¨­å®š
 //=============================================================================
 void CCamera::TriggerEventShake(float power, float duration)
 {
@@ -350,24 +409,30 @@ void CCamera::TriggerEventShake(float power, float duration)
 
 #ifdef _DEBUG
 //=============================================================================
-// Imgui‚ÌƒfƒoƒbƒO•`‰æˆ—
+// Imguiã®ãƒ‡ãƒãƒƒã‚°æç”»å‡¦ç†
 //=============================================================================
 void CCamera::DrawDebugGUI(void)
 {
-	// ƒJƒƒ‰î•ñ
+	// ã‚«ãƒ¡ãƒ©æƒ…å ±
 	if (ImGui::TreeNode("Camera Info"))
 	{
-		ImGui::Dummy(ImVec2(0.0f, 10.0f)); // ‹ó”’‚ğ‹ó‚¯‚é
+		const char* cameraModes[] = { "Edit", "Fixed", "First Person", "Third Person", "Direction", "Movie" };
+		int cameraMode = static_cast<int>(m_Mode);
+		if (ImGui::Combo("Camera Mode", &cameraMode, cameraModes, IM_ARRAYSIZE(cameraModes)))
+		{
+			SetCamMode(static_cast<MODE>(cameraMode));
+		}
+		ImGui::Dummy(ImVec2(0.0f, 10.0f)); // ç©ºç™½ã‚’ç©ºã‘ã‚‹
 
 		//*********************************************************************
-		// POS ‚Ìî•ñ
+		// POS ã®æƒ…å ±
 		//*********************************************************************
 
-		// ˆÊ’u
-		ImGui::Text("POS V"); ImGui::SameLine(80); // ƒ‰ƒxƒ‹ˆÊ’u”÷’²®
+		// ä½ç½®
+		ImGui::Text("POS V"); ImGui::SameLine(80);
 
 		ImGui::Text("X:"); ImGui::SameLine();
-		ImGui::SetNextItemWidth(80); // •‚ğ‹·‚­
+		ImGui::SetNextItemWidth(80);
 		ImGui::DragFloat("##camera_posV_x", (float*)&m_BaseTransform.posV.x, 1.0f, -1000.0f, 1000.0f, "%.1f");
 
 		ImGui::SameLine();
@@ -380,13 +445,13 @@ void CCamera::DrawDebugGUI(void)
 		ImGui::SetNextItemWidth(80);
 		ImGui::DragFloat("##camera_posV_z", (float*)&m_BaseTransform.posV.z, 1.0f, -1000.0f, 1000.0f, "%.1f");
 
-		ImGui::Dummy(ImVec2(0.0f, 10.0f)); // ‹ó”’‚ğ‹ó‚¯‚é
+		ImGui::Dummy(ImVec2(0.0f, 10.0f));
 
-		// ˆÊ’u
-		ImGui::Text("POS R"); ImGui::SameLine(80); // ƒ‰ƒxƒ‹ˆÊ’u”÷’²®
+		// ä½ç½®
+		ImGui::Text("POS R"); ImGui::SameLine(80);
 
 		ImGui::Text("X:"); ImGui::SameLine();
-		ImGui::SetNextItemWidth(80); // •‚ğ‹·‚­
+		ImGui::SetNextItemWidth(80);
 		ImGui::DragFloat("##camera_posR_x", (float*)&m_BaseTransform.posR.x, 1.0f, -1000.0f, 1000.0f, "%.1f");
 
 		ImGui::SameLine();
@@ -400,13 +465,13 @@ void CCamera::DrawDebugGUI(void)
 		ImGui::DragFloat("##camera_posR_z", (float*)&m_BaseTransform.posR.z, 1.0f, -1000.0f, 1000.0f, "%.1f");
 
 		//*********************************************************************
-		// ROT ‚Ìî•ñ
+		// ROT ã®æƒ…å ±
 		//*********************************************************************
 
-		ImGui::Dummy(ImVec2(0.0f, 10.0f)); // ‹ó”’‚ğ‹ó‚¯‚é
+		ImGui::Dummy(ImVec2(0.0f, 10.0f));
 
-		// Œü‚«
-		ImGui::Text("ROT"); ImGui::SameLine(80); // ƒ‰ƒxƒ‹ˆÊ’u”÷’²®
+		// å‘ã
+		ImGui::Text("ROT"); ImGui::SameLine(80);
 
 		ImGui::Text("X:"); ImGui::SameLine();
 		ImGui::SetNextItemWidth(80);
@@ -425,7 +490,14 @@ void CCamera::DrawDebugGUI(void)
 		IDirect3DTexture9* pTexture = CManager::Instance()->GetRenderer()->CRenderer::GetHexBlur().GetTexture();
 		ImGui::Image((ImTextureID)pTexture, ImVec2(256, 256));
 
-		ImGui::TreePop(); // •Â‚¶‚é
+		ImGui::TreePop();
+	}
+
+	ImGui::Dummy(ImVec2(0.0f, 10.0f));
+
+	if (auto movie = dynamic_cast<CMovieCamera*>(m_pController.get()))
+	{
+		movie->DrawEditor(m_BaseTransform);
 	}
 }
 #endif

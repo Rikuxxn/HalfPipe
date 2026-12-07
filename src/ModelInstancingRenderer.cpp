@@ -181,6 +181,11 @@ void CModelInstancingRenderer::Render(ID3DXEffect* effect, bool useMaterial)
     // シャドウテクスチャ設定
     effect->SetTexture("ShadowTexture", shadow->GetShadowTexture());
 
+    D3DXVECTOR2 shadowTexelSize(
+        shadow->GetWidth() > 0 ? 1.0f / shadow->GetWidth() : 0.0f,
+        shadow->GetHeight() > 0 ? 1.0f / shadow->GetHeight() : 0.0f);
+    effect->SetValue("ShadowTexelSize", &shadowTexelSize, sizeof(shadowTexelSize));
+
     // ライトビュー設定
     effect->SetMatrix("LightView", &shadow->GetViewMatrix());
     

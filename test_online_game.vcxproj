@@ -227,6 +227,7 @@
     <ClInclude Include="include\MathUtility.h" />
     <ClInclude Include="include\MatrixUtility.h" />
     <ClInclude Include="include\MeshBase.h" />
+    <ClInclude Include="include\MeshCylinderRenderComponent.h" />
     <ClInclude Include="include\MeshRenderComponent.h" />
     <ClInclude Include="include\MeshResource.h" />
     <ClInclude Include="include\ModelInstancingRenderer.h" />
@@ -271,6 +272,7 @@
     <ClInclude Include="include\ShadowMap.h" />
     <ClInclude Include="include\Sky.h" />
     <ClInclude Include="include\SkyShader.h" />
+    <ClInclude Include="include\Sound.h" />
     <ClInclude Include="include\SoundManager.h" />
     <ClInclude Include="include\SpecBase.h" />
     <ClInclude Include="include\SpriteRenderComponent.h" />
@@ -369,6 +371,7 @@
     <ClCompile Include="src\MathUtility.cpp" />
     <ClCompile Include="src\MatrixUtility.cpp" />
     <ClCompile Include="src\MeshBase.cpp" />
+    <ClCompile Include="src\MeshCylinderRenderComponent.cpp" />
     <ClCompile Include="src\MeshRenderComponent.cpp" />
     <ClCompile Include="src\MeshResource.cpp" />
     <ClCompile Include="src\ModelInstancingRenderer.cpp" />
@@ -409,6 +412,7 @@
     <ClCompile Include="src\ShadowMap.cpp" />
     <ClCompile Include="src\Sky.cpp" />
     <ClCompile Include="src\SkyShader.cpp" />
+    <ClCompile Include="src\Sound.cpp" />
     <ClCompile Include="src\SoundManager.cpp" />
     <ClCompile Include="src\SpriteRenderComponent.cpp" />
     <ClCompile Include="src\StageEditor.cpp" />

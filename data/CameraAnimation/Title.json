@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "keyFrames": [
+    {"posV":{"x":-505.0,"y":-1035.0,"z":4408.0},"posR":{"x":-7.0,"y":-835.0,"z":4000.0},"rotation":{"x":0.0,"y":-0.88,"z":0.0},"distance":280.0,"duration":2.0,"delay":0.0,"easing":"EaseInOutSine","continuous":true},
+    {"posV":{"x":-350.0,"y":-950.0,"z":4270.0},"posR":{"x":-30.0,"y":-845.0,"z":4000.0},"rotation":{"x":0.0,"y":-0.72,"z":0.0},"distance":280.0,"duration":2.0,"delay":0.0,"easing":"EaseInOutSine","continuous":true},
+    {"posV":{"x":-170.0,"y":-870.0,"z":4150.0},"posR":{"x":-10.0,"y":-835.0,"z":3980.0},"rotation":{"x":0.0,"y":-0.60,"z":0.0},"distance":280.0,"duration":2.2,"delay":0.0,"easing":"EaseInOutSine","continuous":true},
+    {"posV":{"x":80.0,"y":-900.0,"z":4220.0},"posR":{"x":10.0,"y":-835.0,"z":3990.0},"rotation":{"x":0.0,"y":-0.42,"z":0.0},"distance":280.0,"duration":2.0,"delay":0.0,"easing":"EaseInOutSine","continuous":true},
+    {"posV":{"x":-505.0,"y":-1035.0,"z":4408.0},"posR":{"x":-7.0,"y":-835.0,"z":4000.0},"rotation":{"x":0.0,"y":-0.88,"z":0.0},"distance":280.0,"duration":1.0,"delay":0.0,"easing":"EaseOutSine","continuous":false}
+  ]
+}

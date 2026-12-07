@@ -34,6 +34,8 @@ public:
     const D3DXMATRIX& GetProjectionMatrix   (void) const { return m_Projection; }
     const D3DXVECTOR3& GetLightDirection    (void) const { return m_LightDir; }
     IDirect3DTexture9* GetShadowTexture     (void) const;
+    UINT GetWidth(void) const;
+    UINT GetHeight(void) const;
 
     // デバイスリセット時
     void OnLostDevice(void);
@@ -47,6 +49,7 @@ private:
 
     D3DXMATRIX m_View;
     D3DXMATRIX m_Projection;
+    D3DVIEWPORT9 m_BackupViewport{};
 
     // ライト方向
     D3DXVECTOR3 m_LightDir;

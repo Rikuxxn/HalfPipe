@@ -22,6 +22,8 @@
 #include "AutoMoveComponent.h"
 #include "AimComponent.h"
 #include "TimeSystem.h"
+#include <algorithm>
+#include <cmath>
 
 
 // 名前空間の使用
@@ -34,11 +36,10 @@ using namespace MathUtil;
 // コンストラクタ
 //=============================================================================
 CThirdPersonCamera::CThirdPersonCamera() :
-	m_fDistance			(50.0f),
-	m_LandingBlend		(0.0f),
-	m_LandingStartPos	(INIT_VEC3),
-	m_LandingStartTarget(INIT_VEC3),
-	m_IsLandingBlend	(false)
+    m_fDistance (50.0f),
+    m_JumpCameraTime (0.0f),
+    m_LastMoveDirection (0.0f, 0.0f, 1.0f),
+    m_JumpCameraDirection (0.0f, 0.0f, 1.0f)
 {
 
 }
@@ -48,146 +49,127 @@ CThirdPersonCamera::CThirdPersonCamera() :
 //=============================================================================
 void CThirdPersonCamera::Update(CameraTransform& transform)
 {
-	// マウスの取得
-	CInputMouse* pInputMouse = CManager::Instance()->GetInput()->GetMouse();
-
-	// スティックの取得
-	XINPUT_STATE* pStick = CManager::Instance()->GetInput()->GetJoypad()->GetStickAngle();
-
 	auto scene = CManager::Instance()->GetSceneManager()->GetScene();
-
-	// プレイヤーの取得
-	CPlayer* pPlayer = nullptr;
-
-	// ローカルプレイヤーを検索
-	for (auto& object : scene->GetObjects())
-	{
-		auto player = dynamic_cast<CPlayer*>(object.get());
-
-		if (player && player->IsLocalPlayer())
-		{
-			pPlayer = player;
-			break;
-		}
-	}
-
-	if (!pPlayer)
+	if (!scene)
 	{
 		return;
 	}
 
-	if (pPlayer != nullptr && pPlayer->IsLocalPlayer())
+	CPlayer* player = nullptr;
+	for (auto& object : scene->GetObjects())
 	{
-		// プレイヤーのトランスフォームを取得
-		auto playerTransform = pPlayer->GetComponent<CTransformComponent>();
-		
-		// プレイヤーの自動移動を取得
-		auto playerAutoMove = pPlayer->GetComponent<CAutoMoveComponent>();
-
-		// プレイヤーの位置の取得
-		D3DXVECTOR3 playerPos = playerTransform->Position;
-		D3DXVECTOR3 playerRot = playerTransform->Rotation;
-
-		D3DXVECTOR3 dir = playerAutoMove->GetMoveDirection();
-
-		float fCurrentTime = playerAutoMove->GetSplineDelta();
-		static float nTimeCount = 0.0f;
-		static bool bJumpUp = false;
-		nTimeCount += fCurrentTime;
-
-		float dirX = playerPos.x - transform.posV.x;
-		float dirZ = playerPos.z - transform.posV.z;
-
-		if (!playerAutoMove->IsJump())
+		auto candidate = dynamic_cast<CPlayer*>(object.get());
+		if (candidate && candidate->IsLocalPlayer())
 		{
-			nTimeCount = 0.0f;
-			bJumpUp = false;
-			m_LandingBlend = 0.0f;
-			m_IsLandingBlend = false;
-
-			transform.posV.x += dirX * 0.05f;
-			transform.posV.y += ((playerPos.y + 60.0f) - transform.posV.y) * 0.05f;
-			transform.posV.z += dirZ * 0.05f;
-
-			transform.posR = playerPos;
-			transform.posR.y += 60.0f;
+			player = candidate;
+			break;
 		}
-		else if (nTimeCount <= 1.5f)
+	}
+
+	if (!player)
+	{
+		return;
+	}
+
+	auto playerTransform = player->GetComponent<CTransformComponent>();
+	auto autoMove = player->GetComponent<CAutoMoveComponent>();
+	if (!playerTransform || !autoMove)
+	{
+		return;
+	}
+
+	const float deltaTime = CManager::Instance()->GetTimeSystem()->GetDeltaTime();
+	const D3DXVECTOR3 playerPos = playerTransform->Position;
+	D3DXVECTOR3 moveDirection = autoMove->GetMoveDirection();
+	moveDirection.y = 0.0f;
+	if (D3DXVec3LengthSq(&moveDirection) > 0.0001f)
+	{
+		D3DXVec3Normalize(&moveDirection, &moveDirection);
+		m_LastMoveDirection = moveDirection;
+	}
+	else
+	{
+		moveDirection = m_LastMoveDirection;
+	}
+
+	const float followBlend = 1.0f - expf(-deltaTime * 10.0f);
+	D3DXVECTOR3 followPosition = playerPos - moveDirection * (m_fDistance + 30.0f);
+	followPosition.y = playerPos.y + 70.0f;
+
+	if (!autoMove->IsJump())
+	{
+		m_JumpCameraTime = 0.0f;
+		m_JumpCameraDirection = moveDirection;
+
+		// 停止中も同じ距離を保ち、プレイヤーへ寄り続けない。
+		transform.posV += (followPosition - transform.posV) * followBlend;
+		transform.posR = playerPos;
+		transform.posR.y += 50.0f;
+	}
+	else
+	{
+		if (m_JumpCameraTime <= 0.0f)
 		{
-			// ジャンプ中の注視位置
-			auto aim = pPlayer->GetComponent<CAimComponent>();
+			m_JumpCameraDirection = moveDirection;
+		}
+		else if (m_JumpCameraTime < 1.5f)
+		{
+			const float directionBlend = 1.0f - expf(-deltaTime * 8.0f);
+			m_JumpCameraDirection += (moveDirection - m_JumpCameraDirection) * directionBlend;
+			D3DXVec3Normalize(&m_JumpCameraDirection, &m_JumpCameraDirection);
+		}
+		moveDirection = m_JumpCameraDirection;
+		m_JumpCameraTime += autoMove->GetSplineDelta();
 
-			D3DXVECTOR3 targetCenter = aim->GetTargetCenter();
+		D3DXVECTOR3 rightDirection(moveDirection.z, 0.0f, -moveDirection.x);
+		D3DXVec3Normalize(&rightDirection, &rightDirection);
 
-			transform.posV.x = playerPos.x + (playerPos.x - targetCenter.x) * 0.1f;
-			transform.posV.y = playerPos.y + (playerPos.y - targetCenter.y) * 0.08f;
-			transform.posV.z += dirZ * 0.1f;
+		if (m_JumpCameraTime <= 1.5f)
+		{
+			// かごの方向の反対側へカメラを置き、プレイヤーを間に入れる。
+			auto aim = player->GetComponent<CAimComponent>();
+			D3DXVECTOR3 flightLookTarget = playerPos;
+			D3DXVECTOR3 cameraBackDirection = moveDirection;
+			if (aim)
+			{
+				flightLookTarget = aim->GetTargetCenter();
+				cameraBackDirection = flightLookTarget - playerPos;
+				cameraBackDirection.y = 0.0f;
+				if (D3DXVec3LengthSq(&cameraBackDirection) > 0.0001f)
+				{
+					D3DXVec3Normalize(&cameraBackDirection, &cameraBackDirection);
+				}
+				else
+				{
+					cameraBackDirection = moveDirection;
+				}
+			}
 
-			transform.posR = targetCenter;
-			transform.posR.y += 20.0f;
+			D3DXVECTOR3 cameraRightDirection(cameraBackDirection.z, 0.0f, -cameraBackDirection.x);
+			D3DXVec3Normalize(&cameraRightDirection, &cameraRightDirection);
+			D3DXVECTOR3 flightPosition = playerPos - cameraBackDirection * (m_fDistance + 50.0f) + cameraRightDirection * 20.0f;
+			flightPosition.y = playerPos.y + 80.0f;
+			const float flightFollowBlend = 1.0f - expf(-deltaTime * 120.0f);
+			transform.posV += (flightPosition - transform.posV) * flightFollowBlend;
+
+			transform.posR = flightLookTarget;
+			transform.posR.y += 130.0f;
 		}
 		else
 		{
-			//=====================================================
-			// 着地カメラへの切り替え開始
-			//=====================================================
-			if (!m_IsLandingBlend)
-			{
-				m_IsLandingBlend = true;
-				m_LandingBlend = 0.0f;
+			// 着地中はプレイヤーを追従しながら、進行方向の少し下を見下ろす。
+			D3DXVECTOR3 landingFollowPosition = playerPos - moveDirection * (m_fDistance + 50.0f) + rightDirection * 45.0f;
+			landingFollowPosition.y = playerPos.y + 120.0f;
+			transform.posV += (landingFollowPosition - transform.posV) * followBlend;
 
-				// 現在のカメラ位置と注視点を保存
-				m_LandingStartPos = transform.posV;
-				m_LandingStartTarget = transform.posR;
-			}
-
-			//=====================================================
-			// 補間時間
-			//=====================================================
-			float deltaTime = CManager::Instance()->GetTimeSystem()->GetDeltaTime();
-
-			m_LandingBlend += deltaTime / 0.8f;
-
-			if (m_LandingBlend > 1.0f)
-			{
-				m_LandingBlend = 1.0f;
-			}
-
-			// イージング
-			float t = m_LandingBlend * m_LandingBlend * (3.0f - 2.0f * m_LandingBlend);
-
-			//=====================================================
-			// 着地カメラの目標位置
-			//=====================================================
-			D3DXVECTOR3 targetPos = playerPos;
-
-			// プレイヤーより後方・上方に配置
-			targetPos.x -= dir.x * 150.0f;
-			targetPos.y += 120.0f;
-			targetPos.z -= dir.z * 150.0f;
-
-			// 注視点は着地地点
-			D3DXVECTOR3 targetLook = playerPos;
-			targetLook.y += 10.0f;
-
-			//=====================================================
-			// カメラ位置と注視点を補間
-			//=====================================================
-			transform.posV = m_LandingStartPos +
-				(targetPos - m_LandingStartPos) * t;
-
-			transform.posR = m_LandingStartTarget +
-				(targetLook - m_LandingStartTarget) * t;
+			D3DXVECTOR3 landingLookTarget = playerPos + moveDirection * 80.0f;
+			landingLookTarget.y = playerPos.y - 100.0f;
+			transform.posR += (landingLookTarget - transform.posR) * followBlend;
 		}
-
-		// 向きの更新
-		UpdateCameraRotation(transform);
-
-		// カメラの位置補正処理
-		//AdjustCameraPosition(transform, playerPos);
 	}
-}
 
+	UpdateCameraRotation(transform);
+}
 //=============================================================================
 // 向き更新
 //=============================================================================

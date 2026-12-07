@@ -137,7 +137,6 @@ public:
 		};
 	}
 
-
 	// ó‘Ô‚ÌXV
 	void Update(void)
 	{
@@ -151,6 +150,12 @@ public:
 		{
 			m_spNowState->CallUpdate(m_pOwner);
 		}
+	}
+
+	template<typename T>
+	bool IsCurrentState(void)
+	{
+		return dynamic_cast<T*>(m_spNowState.get()) != nullptr;
 	}
 
 private:

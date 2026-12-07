@@ -1,0 +1,12 @@
+{
+  "animationName": "TrickName",
+  "animations": [
+    {"name":"SlideIn","property":"PositionX","from":-0.12,"to":0.16,"duration":0.35,"delay":0.0,"easing":"EaseOutCubic","playbackMode":"Once","loopCount":1},
+    {"name":"FadeIn","property":"Alpha","from":0.0,"to":1.0,"duration":0.25,"delay":0.0,"easing":"EaseOutCubic","playbackMode":"Once","loopCount":1},
+    {"name":"FadeOut","property":"Alpha","from":1.0,"to":0.0,"duration":0.35,"delay":2.0,"easing":"EaseInSine","playbackMode":"Once","loopCount":1}
+  ],
+  "objectTag":"TrickName",
+  "size":{"width":0.5,"height":0.5},
+  "texture":"data/TEXTURE/Rotation_Gradation_on_1.png",
+  "transform":{"alpha":1.0,"position":[0.16,0.88],"scale":[0.34,0.18],"uvPosition":[0.0,0.0],"uvSize":[1.0,0.16666667]}
+}

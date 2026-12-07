@@ -20,7 +20,7 @@
 #include "TextureManager.h"
 #include "DebugRenderer.h"
 #include "PauseManager.h"
-#include "SoundManager.h"
+#include "Sound.h"
 #include "ParticleRenderer2D.h"
 #include "ParticleRenderer3D.h"
 #include "ShaderManager.h"
@@ -124,6 +124,15 @@ HRESULT CManager::Init(HINSTANCE hInstance, HWND hWnd)
 	// タイムシステムの生成
 	m_pTimeSystem = std::make_unique<CTimeSystem>();
 
+	// サウンドの生成
+	m_pSound = std::make_unique<CSound>();
+
+	// サウンドの初期化処理
+	if (FAILED(m_pSound->Init(hWnd)))
+	{
+		return E_FAIL;
+	}
+
 	// パーティクルレンダラー2Dの生成
 	m_pParticleRenderer2D = std::make_unique<CParticleRenderer2D>();
 
@@ -172,15 +181,6 @@ HRESULT CManager::Init(HINSTANCE hInstance, HWND hWnd)
 
 	// 入力マネージャーの初期化処理
 	if (FAILED(m_pInputManager->Init(hInstance, hWnd)))
-	{
-		return E_FAIL;
-	}
-
-	// サウンドの生成
-	m_pSoundManager = std::make_unique<CSoundManager>();
-
-	// サウンドの初期化処理
-	if (FAILED(m_pSoundManager->Init(hWnd)))
 	{
 		return E_FAIL;
 	}
@@ -292,13 +292,11 @@ void CManager::Uninit(void)
 	// 入力マネージャーの破棄
 	m_pInputManager.reset();
 
-	// サウンドマネージャーの破棄
-	if (m_pSoundManager)
-	{
-		m_pSoundManager->Uninit();
-	}
+	// サウンドの終了処理
+	m_pSound->Uninit();
 
-	m_pSoundManager.reset();
+	// サウンドの破棄
+	m_pSound.reset();
 
 	// カメラの破棄
 	m_pCamera.reset();
@@ -327,14 +325,14 @@ void CManager::Update(void)
 	// カメラの更新
 	m_pCamera->Update();
 
-	// サウンドマネージャーの更新
-	m_pSoundManager->Update();
+	// サウンドの更新
+	m_pSound->Update();
 
-	// サウンドのリスナー更新
-	const D3DXVECTOR3& cameraPos = m_pCamera->GetPosR();
-	const D3DXVECTOR3& cameraForward = m_pCamera->GetForward();
+	//// サウンドのリスナー更新
+	//const D3DXVECTOR3& cameraPos = m_pCamera->GetPosR();
+	//const D3DXVECTOR3& cameraForward = m_pCamera->GetForward();
 
-	m_pSoundManager->UpdateListener(cameraPos, cameraForward);
+	//m_pSoundManager->UpdateListener(cameraPos, cameraForward);
 
 	// シーンマネージャーの更新
 	m_pSceneManager->Update();
@@ -609,6 +607,12 @@ CRenderer* CManager::GetRenderer(void)
 	return m_pRenderer.get(); 
 }
 
+// サウンドの取得
+CSound* CManager::GetSound(void)
+{
+	return m_pSound.get();
+}
+
 // 入力処理の取得
 CInputManager* CManager::GetInput(void)
 { 
@@ -643,12 +647,6 @@ CFade* CManager::GetFade(void)
 CDebugRenderer* CManager::GetDebugRenderer(void)
 {
 	return m_pDebugRenderer.get();
-}
-
-// サウンドマネージャーの取得
-CSoundManager* CManager::GetSoundManager(void)
-{
-	return m_pSoundManager.get();
 }
 
 // 2Dパーティクルレンダラーの取得

@@ -173,6 +173,35 @@ void CCharacterComponent::CreateParts(void)
 }
 
 //=============================================================================
+// パーツのワールド位置を取得
+//=============================================================================
+bool CCharacterComponent::GetPartWorldPosition(const char* partName, D3DXVECTOR3& position) const
+{
+    if (!partName || !m_Asset)
+    {
+        return false;
+    }
+
+    for (size_t i = 0; i < m_Asset->Parts.size() && i < m_Transforms.size(); ++i)
+    {
+        if (m_Asset->Parts[i].path.find(partName) == std::string::npos || !m_Transforms[i])
+        {
+            continue;
+        }
+
+        const D3DXMATRIX worldMatrix = m_Transforms[i]->GetWorldMatrix();
+
+        const D3DXVECTOR3 localOrigin(0.0f, 0.0f, 0.0f);
+
+        D3DXVec3TransformCoord(&position, &localOrigin, &worldMatrix);
+
+        return true;
+    }
+
+    return false;
+}
+
+//=============================================================================
 // モーション再生
 //=============================================================================
 void CCharacterComponent::PlayMotion(int index, int blendFrame)

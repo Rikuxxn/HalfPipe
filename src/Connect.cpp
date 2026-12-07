@@ -33,7 +33,7 @@
 #include "EditCamera.h"
 #include "ThirdPersonCamera.h"
 #include "CollisionGroup.h"
-#include "SoundManager.h"
+#include "Sound.h"
 #include "StageEditor.h"
 #include "TriggerObjectEditor.h"
 #include "NetWorkManager.h"
@@ -258,10 +258,8 @@ void CConnect::Uninit(void)
 	// シーンの終了処理
 	CScene::Uninit();
 
-	// サウンドマネージャーの取得
-	auto sound = CManager::Instance()->GetSoundManager();
-
-	sound->StopBGM();
+	// サウンドを停止
+	CManager::Instance()->GetSound()->Stop();
 
 	// ステージマネージャの初期化
 	auto stage = CManager::Instance()->GetStageManager();

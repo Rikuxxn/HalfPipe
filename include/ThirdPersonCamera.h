@@ -23,6 +23,7 @@ public:
     ~CThirdPersonCamera() override = default;
 
     void Update(CameraTransform& transform) override;
+    bool IsLandingView(void) const { return m_JumpCameraTime > 1.5f; }
 
 private:
 
@@ -40,18 +41,9 @@ private:
     static constexpr float HIT_POINT                = 10.0f;
 
     float       m_fDistance;
-
-    // 着地カメラへの移行時間
-    float m_LandingBlend;
-
-    // 着地カメラへの移行開始位置
-    D3DXVECTOR3 m_LandingStartPos;
-
-    // 着地カメラへの移行開始注視点
-    D3DXVECTOR3 m_LandingStartTarget;
-
-    // 移行開始フラグ
-    bool m_IsLandingBlend;
+    float       m_JumpCameraTime;
+    D3DXVECTOR3 m_LastMoveDirection;
+    D3DXVECTOR3 m_JumpCameraDirection;
 };
 
 #endif

@@ -62,6 +62,7 @@ VS_OUTPUT VSMain(VS_INPUT input)
 //*********************************************************************
 float4 EncodeDepth(float depth)
 {
+    depth = min(depth, 0.999999f);
     float4 enc = frac(depth * float4(
         1.0,
         255.0,
@@ -86,11 +87,7 @@ float4 PSMain(VS_OUTPUT input) : COLOR0
     float depth = input.Tex.z / input.Tex.w;
     
 
-    return float4(
-        depth,
-        depth,
-        depth,
-        1);
+    return EncodeDepth(depth);
 }
 
 //*********************************************************************
@@ -102,6 +99,8 @@ technique Shadow
     {
         ZEnable = TRUE;
         ZWriteEnable = TRUE;
+        AlphaBlendEnable = FALSE;
+        DitherEnable = FALSE;
 
         CullMode = CW;
 

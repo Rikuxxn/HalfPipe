@@ -45,7 +45,7 @@ HRESULT CBall::Init(void)
         return E_FAIL;
     }
 
-    transform->Scale = { 1.5f,1.5f,1.5f };
+    transform->Scale = { 0.7f,0.7f,0.7f };
 
     // ƒ‚ƒfƒ‹•`‰æ
     auto model = AddComponent<CXModelRenderComponent>();
