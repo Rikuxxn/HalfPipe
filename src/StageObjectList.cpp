@@ -336,13 +336,17 @@ HRESULT CBasketBlock::Init(void)
 	// 得点サークルの配置情報
 	m_PointCircles =
 	{
-		{ 0, nullptr, D3DXVECTOR3(4.0f,	m_HeightOffset,		10.0f),		1.8f, 50 },
+		{ 0, nullptr, D3DXVECTOR3(11.0f,	m_HeightOffset,		11.0f),		1.8f, 50 },
 		{ 1, nullptr, D3DXVECTOR3(-10.0f,  m_HeightOffset,		-10.0f),	1.8f, 50 },
-		{ 2, nullptr, D3DXVECTOR3(5.0f,	m_HeightOffset,		-12.0f),	1.8f, 50 },
+		{ 2, nullptr, D3DXVECTOR3(11.0f,	m_HeightOffset,		-12.0f),	1.8f, 50 },
 		{ 3, nullptr, D3DXVECTOR3(12.0f,	m_HeightOffset,		0.0f),		1.8f, 30 },
-		{ 4, nullptr, D3DXVECTOR3(-12.0f,  0.0f,				12.0f),		1.8f, 30 },
-		{ 5, nullptr, D3DXVECTOR3(-3.0f,	0.0f,				0.0f),		1.8f, 30 },
-		{ 6, nullptr, D3DXVECTOR3(0.0f,	-m_HeightOffset,	1.0f),		9.0f, 10 }
+		{ 4, nullptr, D3DXVECTOR3(-12.0f,  0.0f,				0.0f),		1.8f, 30 },
+		{ 5, nullptr, D3DXVECTOR3(0.0f,	0.0f,				-4.0f),		1.8f, 30 },
+		{ 6, nullptr, D3DXVECTOR3(0.0f,	-m_HeightOffset,	1.0f),		9.0f, 10 },
+		{ 7, nullptr, D3DXVECTOR3(0.0f,	m_HeightOffset,		-15.0f),	1.8f, 30 },
+		{ 8, nullptr, D3DXVECTOR3(-1.0f,	m_HeightOffset,		6.0f),		1.8f, 50 },
+		{ 9, nullptr, D3DXVECTOR3(2.0f,	m_HeightOffset,		16.0f),		1.8f, 30 },
+		{ 10, nullptr, D3DXVECTOR3(-11.0f,	m_HeightOffset,		11.0f),		1.8f, 50 },
 	};
 
 	// 得点サークル生成
@@ -366,26 +370,38 @@ HRESULT CBasketBlock::Init(void)
 	// 板ポリテクスチャ配置情報
 	m_TexPolys =
 	{
-		{ nullptr, D3DXVECTOR3(4.0f,  m_HeightOffset, 10.0f), 1.3f,
+		{ nullptr, D3DXVECTOR3(11.0f,  m_HeightOffset, 11.0f), 1.3f,
 		  "data/TEXTURE/Target_50.png", DX::RED },
 
 		{ nullptr, D3DXVECTOR3(-10.0f,  m_HeightOffset, -10.0f), 1.3f,
 		  "data/TEXTURE/Target_50.png", DX::RED },
 
-		{ nullptr, D3DXVECTOR3(5.0f,  m_HeightOffset, -12.0f), 1.3f,
+		{ nullptr, D3DXVECTOR3(11.0f,  m_HeightOffset, -12.0f), 1.3f,
 		  "data/TEXTURE/Target_50.png", DX::RED },
 
 		{ nullptr, D3DXVECTOR3(12.0f,  m_HeightOffset, 0.0f), 1.3f,
 		  "data/TEXTURE/Target_30_1.png", DX::GREEN },
 
-		{ nullptr, D3DXVECTOR3(-12.0f,  0.0f,           12.0f), 1.3f,
+		{ nullptr, D3DXVECTOR3(-12.0f,  0.0f,           0.0f), 1.3f,
 		  "data/TEXTURE/Target_30_1.png", DX::GREEN },
 
-		{ nullptr, D3DXVECTOR3(-3.0f,  0.0f,           0.0f), 1.3f,
+		{ nullptr, D3DXVECTOR3(0.0f,  0.0f,           -4.0f), 1.3f,
 		  "data/TEXTURE/Target_30_1.png", DX::GREEN },
 
 		{ nullptr, D3DXVECTOR3(0.0f, -m_HeightOffset, 1.0f), 7.4f,
-		  "data/TEXTURE/Target_10.png", DX::WHITE }
+		  "data/TEXTURE/Target_10.png", DX::WHITE },
+
+		{ nullptr, D3DXVECTOR3(0.0f,  m_HeightOffset, -15.0f), 1.3f,
+		  "data/TEXTURE/Target_30_1.png", DX::GREEN },
+
+		{ nullptr, D3DXVECTOR3(-1.0f,  m_HeightOffset, 6.0f), 1.3f,
+		  "data/TEXTURE/Target_50.png", DX::RED },
+
+		{ nullptr, D3DXVECTOR3(2.0f,  m_HeightOffset, 16.0f), 1.3f,
+		  "data/TEXTURE/Target_30_1.png", DX::GREEN },
+
+		{ nullptr, D3DXVECTOR3(-11.0f,  m_HeightOffset, 11.0f), 1.3f,
+		  "data/TEXTURE/Target_50.png", DX::RED },
 	};
 
 	// テクスチャ用板ポリの生成

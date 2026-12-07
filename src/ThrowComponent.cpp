@@ -100,7 +100,8 @@ void CThrowComponent::Throw(void)
 	auto character = m_pOwner->GetComponent<CCharacterComponent>();
 	auto autoMove = m_pOwner->GetComponent<CAutoMoveComponent>();
 	const char* handPartName = autoMove &&
-		autoMove->GetSelectedJumpTrick() == CAutoMoveComponent::JumpTrickType::TailGrab
+		(autoMove->GetSelectedJumpTrick() == CAutoMoveComponent::JumpTrickType::TailGrab || 
+			autoMove->GetSelectedJumpTrick() == CAutoMoveComponent::JumpTrickType::Indy)
 		? "05_hand_right.x"
 		: "08_hand_left.x";
 
