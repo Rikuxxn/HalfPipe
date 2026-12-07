@@ -28,6 +28,15 @@ public:
 
     // メッシュスフィアの生成
     HRESULT CreateSphere(float radius, int slices, int stacks);
+
+	// メッシュシリンダーの生成
+	HRESULT CreateCylinder(float radius, int sliceX = MESHCYLINDER_X, int sliceZ = MESHCYLINDER_Z);
+
+	static constexpr int	MESHCYLINDER_X = 20;		// X方向のブロック数
+	static constexpr int	MESHCYLINDER_Z = 1;		// Z方向のブロック数
+	static constexpr int	MESHCYLINDER_V = 1;		// 垂直方向の分割数
+	static constexpr int	MESHCYLINDER_H = 20;		// 水平方向の分割数
+	//static constexpr float	MESHCYLINDER_HEIGHT = 20.0f;	// 縦幅
 };
 
 #endif

@@ -202,3 +202,100 @@ HRESULT CMeshResource::CreateSphere(float radius, int slices, int stacks)
 
 	return S_OK;
 }
+
+//=============================================================================
+// メッシュシリンダーア生成処理
+//=============================================================================
+HRESULT CMeshResource::CreateCylinder(float radius, int sliceX, int sliceZ)
+{
+	// 名前空間 ColorConstの使用
+	using namespace ColorConst;
+
+	// 名前空間 MathConstの使用
+	using namespace MathConst;
+
+	// プリミティブタイプの設定
+	SetPrimitiveType(D3DPT_TRIANGLESTRIP);
+
+	int vertexCount = (sliceX + 1) * (sliceZ + 1);
+	int primitiveCount = (sliceX * sliceZ) * 2 + (4 * (sliceZ - 1));
+	int indexCount = primitiveCount + 2;
+
+	// 頂点・インデックスバッファ生成
+	if (!Create(vertexCount, primitiveCount, indexCount))
+	{
+		return E_FAIL;
+	}
+
+	// 頂点バッファを取得して、ロック
+	VERTEX_3D* pVtx = LockVertexBuffer();
+
+	int nCnt = 0;
+	D3DXVECTOR3 nor;
+
+	for (int nCntV = 0; nCntV < MESHCYLINDER_V + 1; nCntV++)
+	{
+		for (int nCntH = 0; nCntH < MESHCYLINDER_H + 1; nCntH++)
+		{
+			float Angle = (D3DX_PI * F_DOUBLE) / MESHCYLINDER_H * nCntH;
+
+			pVtx[nCnt].pos = D3DXVECTOR3(
+				sinf(Angle) * radius - sinf(Angle),
+				0.0f,
+				cosf(Angle) * radius - cosf(Angle)
+			);
+
+			nor.x = pVtx[nCnt].pos.x - 0.0f;
+			nor.y = pVtx[nCnt].pos.y - 0.0f;
+			nor.z = pVtx[nCnt].pos.z - 0.0f;
+
+			// 法線の正規化
+			D3DXVec3Normalize(&pVtx[nCnt].nor, &nor);
+
+			// 頂点カラーの設定
+			pVtx[nCnt].col = D3D::WHITE;
+
+			// テクスチャ座標の設定
+			pVtx[nCnt].tex = D3DXVECTOR2(/*tex * */(float)nCntV, /*tex2 * */(float)nCntH);
+
+			nCnt++;
+		}
+	}
+
+	// アンロック
+	UnlockVertexBuffer();
+
+	WORD* pIdx = LockIndexBuffer();
+
+	int nCntIdx3 = sliceX + 1;
+	int Num = 0;
+	int nCntNum = 0;
+
+	// インデックスの設定
+	for (int nCntIdx = 0; nCntIdx < sliceZ; nCntIdx++)
+	{
+		for (int nCntIdx2 = 0; nCntIdx2 <= sliceX; nCntIdx2++, nCntIdx3++, Num++)
+		{
+			pIdx[nCntNum] = (WORD)nCntIdx3;
+
+			pIdx[nCntNum + 1] = (WORD)Num;
+
+			nCntNum += 2;
+		}
+
+		// 最後の行かどうか
+		// NOTE: 最後の行に縮退ポリゴンが無い
+		if (nCntIdx != sliceZ - 1)
+		{
+			pIdx[nCntNum] = (WORD)Num - 1;
+
+			pIdx[nCntNum + 1] = (WORD)nCntIdx3;
+
+			nCntNum += 2;
+		}
+	}
+
+	UnlockIndexBuffer();
+
+	return S_OK;
+}
