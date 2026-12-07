@@ -227,6 +227,7 @@
     <ClInclude Include="include\MathUtility.h" />
     <ClInclude Include="include\MatrixUtility.h" />
     <ClInclude Include="include\MeshBase.h" />
+    <ClInclude Include="include\MeshCylinderRenderComponent.h" />
     <ClInclude Include="include\MeshRenderComponent.h" />
     <ClInclude Include="include\MeshResource.h" />
     <ClInclude Include="include\ModelInstancingRenderer.h" />
@@ -370,6 +371,7 @@
     <ClCompile Include="src\MathUtility.cpp" />
     <ClCompile Include="src\MatrixUtility.cpp" />
     <ClCompile Include="src\MeshBase.cpp" />
+    <ClCompile Include="src\MeshCylinderRenderComponent.cpp" />
     <ClCompile Include="src\MeshRenderComponent.cpp" />
     <ClCompile Include="src\MeshResource.cpp" />
     <ClCompile Include="src\ModelInstancingRenderer.cpp" />
