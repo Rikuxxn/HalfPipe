@@ -45,6 +45,7 @@
 #include <ParticleSizeModule.h>
 #include <ParticleColorModule.h>
 #include "AimTargetComponent.h"
+#include "MeshCylinderRenderComponent.h"
 //#include "FBXManager.h"
 //#include "FBXModelComponent.h"
 
@@ -718,18 +719,60 @@ HRESULT CPlayer::ResultInit(void)
 //=============================================================================
 void CPlayer::PlayJumpEffect(void)
 {
+    // 既存の雪煙パーティクル
     auto emitter = m_ParticleObject ? m_ParticleObject->GetComponent<CParticleEmitterComponent>() : nullptr;
-    if (!emitter)
+    if (emitter)
+    {
+        emitter->SpawnShape = ParticleSpawnShape::Circle;
+        emitter->Radius = 18.0f;
+        emitter->EmitBurst(18);
+        emitter->SpawnShape = ParticleSpawnShape::Point;
+    }
+
+    // ジャンプした瞬間の足元に、追従しない波紋を生成する
+    auto scene = CManager::Instance()->GetSceneManager()->GetScene();
+    auto playerTransform = GetComponent<CTransformComponent>();
+    if (!scene || !playerTransform)
     {
         return;
     }
 
-    emitter->SpawnShape = ParticleSpawnShape::Circle;
-    emitter->Radius = 18.0f;
-    emitter->EmitBurst(18);
-    emitter->SpawnShape = ParticleSpawnShape::Point;
-}
+    auto rippleObject = scene->CreateObject();
+    if (!rippleObject)
+    {
+        return;
+    }
 
+    auto rippleTransform = rippleObject->AddComponent<CTransformComponent>();
+    if (!rippleTransform)
+    {
+        rippleObject->Destroy();
+        return;
+    }
+
+    D3DXVECTOR3 surfaceNormal = m_SurfaceNormal;
+    if (D3DXVec3LengthSq(&surfaceNormal) < 0.0001f)
+    {
+        surfaceNormal = D3DXVECTOR3(0.0f, 1.0f, 0.0f);
+    }
+    else
+    {
+        D3DXVec3Normalize(&surfaceNormal, &surfaceNormal);
+    }
+
+    // カプセルの半高分だけ法線方向へ下げ、少しだけ地面から浮かせる
+    constexpr float FOOT_OFFSET = 37.25f;
+    rippleTransform->Position = playerTransform->Position - surfaceNormal * FOOT_OFFSET;
+    rippleTransform->Rotation = playerTransform->Rotation;
+    rippleTransform->Quaternion = playerTransform->Quaternion;
+    rippleTransform->UseQuaternion = playerTransform->UseQuaternion;
+
+    auto ripple = rippleObject->AddComponent<CMeshCylinderRenderComponent>();
+    if (!ripple || FAILED(ripple->StartRipple(D3DXCOLOR(0.65f, 0.85f, 1.0f, 0.7f), 100.0f, 0.95f)))
+    {
+        rippleObject->Destroy();
+    }
+}
 //=============================================================================
 // 更新処理
 //=============================================================================

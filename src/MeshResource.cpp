@@ -206,6 +206,64 @@ HRESULT CMeshResource::CreateSphere(float radius, int slices, int stacks)
 //=============================================================================
 // メッシュシリンダーア生成処理
 //=============================================================================
+// ジャンプ時の波紋用リングメッシュを生成
+HRESULT CMeshResource::CreateRippleRing(float innerRadius, float outerRadius, int segments)
+{
+    if (segments < 3 || innerRadius <= 0.0f || outerRadius <= innerRadius)
+    {
+        return E_INVALIDARG;
+    }
+
+    SetPrimitiveType(D3DPT_TRIANGLESTRIP);
+
+    const UINT vertexCount = static_cast<UINT>((segments + 1) * 2);
+    const UINT primitiveCount = vertexCount - 2;
+    if (!Create(vertexCount, primitiveCount, vertexCount))
+    {
+        return E_FAIL;
+    }
+
+    VERTEX_3D* vertices = LockVertexBuffer();
+    if (!vertices)
+    {
+        return E_FAIL;
+    }
+
+    for (int i = 0; i <= segments; ++i)
+    {
+        const float t = static_cast<float>(i) / static_cast<float>(segments);
+        const float angle = D3DX_PI * 2.0f * t;
+        const float x = cosf(angle);
+        const float z = sinf(angle);
+        const int innerIndex = i * 2;
+        const int outerIndex = innerIndex + 1;
+
+        vertices[innerIndex].pos = D3DXVECTOR3(x * innerRadius, 0.0f, z * innerRadius);
+        vertices[innerIndex].nor = D3DXVECTOR3(0.0f, 1.0f, 0.0f);
+        vertices[innerIndex].tex = D3DXVECTOR2(0.0f, 0.0f);
+        vertices[innerIndex].col = D3DXCOLOR(1.0f, 1.0f, 1.0f, 1.0f);
+
+        vertices[outerIndex].pos = D3DXVECTOR3(x * outerRadius, 0.0f, z * outerRadius);
+        vertices[outerIndex].nor = D3DXVECTOR3(0.0f, 1.0f, 0.0f);
+        vertices[outerIndex].tex = D3DXVECTOR2(0.0f, 0.0f);
+        vertices[outerIndex].col = D3DXCOLOR(1.0f, 1.0f, 1.0f, 1.0f);
+    }
+    UnlockVertexBuffer();
+
+    WORD* indices = LockIndexBuffer();
+    if (!indices)
+    {
+        return E_FAIL;
+    }
+
+    for (UINT i = 0; i < vertexCount; ++i)
+    {
+        indices[i] = static_cast<WORD>(i);
+    }
+    UnlockIndexBuffer();
+
+    return S_OK;
+}
 HRESULT CMeshResource::CreateCylinder(float radius, int sliceX, int sliceZ)
 {
 	// 名前空間 ColorConstの使用
