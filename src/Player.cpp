@@ -751,25 +751,14 @@ void CPlayer::PlayJumpEffect(void)
         return;
     }
 
-    D3DXVECTOR3 surfaceNormal = m_SurfaceNormal;
-    if (D3DXVec3LengthSq(&surfaceNormal) < 0.0001f)
-    {
-        surfaceNormal = D3DXVECTOR3(0.0f, 1.0f, 0.0f);
-    }
-    else
-    {
-        D3DXVec3Normalize(&surfaceNormal, &surfaceNormal);
-    }
-
-    // カプセルの半高分だけ法線方向へ下げ、少しだけ地面から浮かせる
+    // 波紋は接地面の向きに合わせず、水平に広がる平面として描画する。
     constexpr float FOOT_OFFSET = 37.25f;
-    rippleTransform->Position = playerTransform->Position - surfaceNormal * FOOT_OFFSET;
-    rippleTransform->Rotation = playerTransform->Rotation;
-    rippleTransform->Quaternion = playerTransform->Quaternion;
-    rippleTransform->UseQuaternion = playerTransform->UseQuaternion;
-
+    rippleTransform->Position = playerTransform->Position;
+    rippleTransform->Position.y += FOOT_OFFSET;
+    rippleTransform->Rotation = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
+    rippleTransform->UseQuaternion = false;
     auto ripple = rippleObject->AddComponent<CMeshCylinderRenderComponent>();
-    if (!ripple || FAILED(ripple->StartRipple(D3DXCOLOR(0.65f, 0.85f, 1.0f, 0.7f), 100.0f, 0.95f)))
+    if (!ripple || FAILED(ripple->StartRipple(D3DXCOLOR(1.0f, 0.0f, 0.0f, 0.9f), 100.0f, 0.95f)))
     {
         rippleObject->Destroy();
     }
