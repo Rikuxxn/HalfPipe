@@ -734,8 +734,8 @@ void CAutoMoveComponent::JumpTiming(void)
                 {
                     if (m_Timing == CJumpTiming::TIMING_BAD) m_SelectedTrick = JumpTrickType::CrailGrab;
                     else if (m_Timing == CJumpTiming::TIMING_GOOD) m_SelectedTrick = heldDuration < 0.8f ? JumpTrickType::TailGrab : JumpTrickType::Mute;
-                    else if (m_Timing == CJumpTiming::TIMING_GREAT) m_SelectedTrick = heldDuration < 0.8f ? JumpTrickType::Mute : JumpTrickType::Melancholy;
-                    else m_SelectedTrick = heldDuration < 0.8f ? JumpTrickType::Indy : JumpTrickType::Tweak;
+                    else if (m_Timing == CJumpTiming::TIMING_GREAT) m_SelectedTrick = heldDuration < 0.8f ? JumpTrickType::Indy : JumpTrickType::Melancholy;
+                    else m_SelectedTrick = heldDuration < 0.8f ? JumpTrickType::IndyPork : JumpTrickType::Tweak;
 
                     auto scene = CManager::Instance()->GetSceneManager()->GetScene();
                     auto rating = scene ? scene->FindGameObject<CJumpTimingRating>("JumpTimingRating") : nullptr;
@@ -1100,10 +1100,10 @@ void CAutoMoveComponent::LoadMovePoint(const char* filename)
 
 			m_MovePoints.push_back(point);
 
-#ifdef _DEBUG
-			// ポイントデバッグ表示用モデルの生成
-			CreateMovePointObject(position, type);
-#endif
+//#ifdef _DEBUG
+//			// ポイントデバッグ表示用モデルの生成
+//			CreateMovePointObject(position, type);
+//#endif
 		}
 	}
 

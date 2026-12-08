@@ -73,6 +73,22 @@ void CCharacterComponent::Uninit(void)
 //=============================================================================
 // XVˆ—
 //=============================================================================
+void CCharacterComponent::SetAlpha(float alpha)
+{
+    for (auto* part : m_Parts)
+    {
+        if (!part)
+        {
+            continue;
+        }
+
+        auto renderer = part->GetComponent<CXModelRenderComponent>();
+        if (renderer)
+        {
+            renderer->SetAlpha(alpha);
+        }
+    }
+}
 void CCharacterComponent::Update(void)
 {
 

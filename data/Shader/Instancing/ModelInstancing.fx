@@ -18,7 +18,8 @@ float2 ShadowTexelSize;
 float4 MatColor;    // マテリアルカラー
 texture Texture0;   // テクスチャ
 
-bool HasTexture;    // テクスチャを持っているか
+bool HasTexture;
+float InstanceAlpha = 1.0f;
 
 float3 LightDir;
 float4 Ambient = float4(0.5f, 0.5f, 0.5f, 1.0f);
@@ -231,7 +232,7 @@ PS_OUTPUT PS_Main(VS_OUTPUT Out) : COLOR0
     result.rgb *= shadow;
     
     // アルファ維持
-    result.a = color.a;
+    result.a = color.a * InstanceAlpha;
 
     psOut.color = result;
     psOut.depth = float4(Out.depthInView,0.0f,0.0f,1.0f);

@@ -92,7 +92,7 @@ void CThirdPersonCamera::Update(CameraTransform& transform)
 		moveDirection = m_LastMoveDirection;
 	}
 
-	const float followBlend = 1.0f - expf(-deltaTime * 10.0f);
+	const float followBlend = 1.0f - expf(-deltaTime * 5.0f);
 	D3DXVECTOR3 followPosition = playerPos - moveDirection * (m_fDistance + 30.0f);
 	followPosition.y = playerPos.y + 70.0f;
 
@@ -158,7 +158,7 @@ void CThirdPersonCamera::Update(CameraTransform& transform)
 		else
 		{
 			// 着地中はプレイヤーを追従しながら、進行方向の少し下を見下ろす。
-			D3DXVECTOR3 landingFollowPosition = playerPos - moveDirection * (m_fDistance + 50.0f) + rightDirection * 45.0f;
+			D3DXVECTOR3 landingFollowPosition = playerPos - moveDirection * (m_fDistance + 50.0f) + rightDirection * 25.0f;
 			landingFollowPosition.y = playerPos.y + 120.0f;
 			transform.posV += (landingFollowPosition - transform.posV) * followBlend;
 

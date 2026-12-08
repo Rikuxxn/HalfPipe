@@ -76,6 +76,7 @@ public:
 
     void PlayMotion(int index, int blendFrame);
     bool GetPartWorldPosition(const char* partName, D3DXVECTOR3& position) const;
+    void SetAlpha(float alpha);
 
     //bool FinishMotion(int index);
 

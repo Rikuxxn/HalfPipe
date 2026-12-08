@@ -585,6 +585,11 @@ void CTutorial::SpawnPlayer(uint8_t playerId)
 		break;
 	}
 
+	if (!isLocal)
+	{
+		character->SetAlpha(0.45f);
+	}
+
 	player->TutorialInit();
 
 	auto rigid = player->AddComponent<CRigidBodyComponent>();
