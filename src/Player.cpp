@@ -524,15 +524,15 @@ HRESULT CPlayer::TutorialInit(void)
 		// 発生設定
 		emitter->EmitMode = ParticleEmitMode::Loop;
 		emitter->SpawnShape = ParticleSpawnShape::Point;
-		emitter->EmitRate = 2;
+		emitter->EmitRate = 3;
 
 		// 寿命
 		emitter->LifeTimeMin = 20;
 		emitter->LifeTimeMax = 40;
 
 		// サイズ
-		emitter->SizeMin = 20;
-		emitter->SizeMax = 40;
+		emitter->SizeMin = 10;
+		emitter->SizeMax = 30;
 
 		// 色
 		emitter->col = { 0.2f, 0.2f, 0.7f, 1.0f };
@@ -552,14 +552,14 @@ HRESULT CPlayer::TutorialInit(void)
 		// 重力・移動
 		auto gravity = emitter->AddModule<CParticleGravityModule>();
 
-		gravity->Gravity = { 0.0f, 0.01f, 0.0f };
+		gravity->Gravity = { 0.0f, 0.03f, 0.0f };
 
 
 		// サイズ変化
 		auto size = emitter->AddModule<CParticleSizeModule>();
 
-		size->StartSize = 20.0f;
-		size->EndSize = 40.0f;
+		size->StartSize = 10.0f;
+		size->EndSize = 30.0f;
 
 
 		// 色変化
