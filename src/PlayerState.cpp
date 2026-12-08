@@ -82,7 +82,7 @@ void CPlayerMoveState::OnStart(CPlayer* pPlayer)
 	}
 
 	// 移動モーション
-	character->PlayMotion(1, 10);
+	character->PlayMotion(1, 20);
 }
 //=============================================================================
 // 移動状態の更新処理
@@ -218,7 +218,7 @@ void CCrailGrabState::OnStart(CPlayer* pPlayer)
 	}
 
 	// クレイルグラブモーション
-	character->PlayMotion(3, 15);
+	character->PlayMotion(3, 25);
 
 	// 最寄りターゲットへ向く
 	pPlayer->FaceNearestAimTarget(pPlayer);
@@ -255,7 +255,7 @@ void CTailGrabState::OnStart(CPlayer* pPlayer)
 	}
 
 	// テールグラブモーション
-	character->PlayMotion(4, 15);
+	character->PlayMotion(4, 25);
 	pPlayer->FaceNearestAimTarget(pPlayer);
 }
 //=============================================================================
@@ -290,7 +290,7 @@ void CTweakState::OnStart(CPlayer* pPlayer)
 	}
 
 	// トゥイークモーション
-	character->PlayMotion(5, 15);
+	character->PlayMotion(5, 25);
 	pPlayer->FaceNearestAimTarget(pPlayer);
 }
 //=============================================================================
@@ -325,7 +325,7 @@ void CMelancholyState::OnStart(CPlayer* pPlayer)
 	}
 
 	// メランコリーモーション
-	character->PlayMotion(6, 15);
+	character->PlayMotion(6, 25);
 	pPlayer->FaceNearestAimTarget(pPlayer);
 }
 //=============================================================================
@@ -360,7 +360,7 @@ void CIndyState::OnStart(CPlayer* pPlayer)
 	}
 
 	// インディーモーション
-	character->PlayMotion(7, 15);
+	character->PlayMotion(7, 25);
 	pPlayer->FaceNearestAimTarget(pPlayer);
 }
 //=============================================================================
@@ -395,7 +395,7 @@ void CIndyPorkState::OnStart(CPlayer* pPlayer)
 	}
 
 	// インディー・ポークモーション
-	character->PlayMotion(8, 15);
+	character->PlayMotion(8, 25);
 	pPlayer->FaceNearestAimTarget(pPlayer);
 }
 //=============================================================================
