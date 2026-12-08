@@ -3,6 +3,10 @@
 // メッシュシリンダーレンダーコンポーネント処理 [MeshCylinderRenderComponent.cpp]
 //
 //=============================================================================
+
+//*****************************************************************************
+// インクルードファイル
+//*****************************************************************************
 #include "MeshCylinderRenderComponent.h"
 #include "MeshResource.h"
 #include "GameObject.h"
@@ -12,22 +16,35 @@
 #include "TimeSystem.h"
 #include <algorithm>
 
+//=============================================================================
+// コンストラクタ
+//=============================================================================
 CMeshCylinderRenderComponent::CMeshCylinderRenderComponent()
     : m_RippleColor(0.65f, 0.85f, 1.0f, 0.7f)
     , m_Elapsed(0.0f)
     , m_Lifetime(0.65f)
     , m_MaxRadius(80.0f)
 {
+
 }
 
+//=============================================================================
+// デストラクタ
+//=============================================================================
 CMeshCylinderRenderComponent::~CMeshCylinderRenderComponent() = default;
 
+//=============================================================================
+// 初期化処理
+//=============================================================================
 HRESULT CMeshCylinderRenderComponent::Init(void)
 {
     SetLayer(RenderLayer::Effect);
     return S_OK;
 }
 
+//=============================================================================
+// 開始処理
+//=============================================================================
 HRESULT CMeshCylinderRenderComponent::StartRipple(const D3DXCOLOR& color, float maxRadius, float lifetime)
 {
     auto transform = m_pOwner ? m_pOwner->GetComponent<CTransformComponent>() : nullptr;
@@ -63,6 +80,9 @@ HRESULT CMeshCylinderRenderComponent::StartRipple(const D3DXCOLOR& color, float 
     return S_OK;
 }
 
+//=============================================================================
+// 更新処理
+//=============================================================================
 void CMeshCylinderRenderComponent::Update(void)
 {
     if (!m_RippleMesh || !m_pOwner)
@@ -116,6 +136,10 @@ void CMeshCylinderRenderComponent::Update(void)
     }
     m_RippleMesh->UnlockVertexBuffer();
 }
+
+//=============================================================================
+// 描画処理
+//=============================================================================
 void CMeshCylinderRenderComponent::Draw(void)
 {
     if (!m_RippleMesh)
