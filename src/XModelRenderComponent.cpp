@@ -50,7 +50,8 @@ void CXModelRenderComponent::Draw(void)
             m_Model.get(),
             transform->GetWorldMatrix(),
             m_Layer,
-            m_FaceTextures);
+            m_FaceTextures,
+            m_Color.a);
 }
 
 //=============================================================================

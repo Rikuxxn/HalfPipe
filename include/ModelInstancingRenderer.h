@@ -33,7 +33,8 @@ public:
         CXModelResource* model, 
         const D3DXMATRIX& world, 
         RenderLayer layer,
-        const std::unordered_map<int, std::shared_ptr<CTextureResource>>& faceTextures = {});
+        const std::unordered_map<int, std::shared_ptr<CTextureResource>>& faceTextures = {},
+        float alpha = 1.0f);
 
     void EndMain    (void);
     void FlushMain  (void);
@@ -67,6 +68,7 @@ private:
 
         // 面番号と上書きテクスチャ
         std::unordered_map<int, std::shared_ptr<CTextureResource>> FaceTextures;
+        float Alpha = 1.0f;
     };
 
 private:

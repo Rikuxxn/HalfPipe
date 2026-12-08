@@ -15,6 +15,7 @@
 #include "ShaderManager.h"
 #include "ShadowMap.h"
 #include "TextureResource.h"
+#include <algorithm>
 
 
 //=============================================================================
@@ -99,7 +100,8 @@ void CModelInstancingRenderer::AddInstance(
     CXModelResource* model, 
     const D3DXMATRIX& world, 
     RenderLayer layer,
-    const std::unordered_map<int, std::shared_ptr<CTextureResource>>& faceTextures)
+    const std::unordered_map<int, std::shared_ptr<CTextureResource>>& faceTextures,
+    float alpha)
 {
     if (!model)
     {
@@ -124,7 +126,7 @@ void CModelInstancingRenderer::AddInstance(
             continue;
         }
 
-        if (group.FaceTextures.size() != faceTextures.size())
+        if (group.FaceTextures.size() != faceTextures.size() || group.Alpha != alpha)
         {
             continue;
         }
@@ -155,6 +157,7 @@ void CModelInstancingRenderer::AddInstance(
     group.Model = model;
     group.Instances.push_back(data);
     group.FaceTextures = faceTextures;
+    group.Alpha = alpha;
 
     m_Groups.push_back(std::move(group));
 }
@@ -205,6 +208,11 @@ void CModelInstancingRenderer::Render(ID3DXEffect* effect, bool useMaterial)
     // モデル毎
     //-----------------------------------------
 
+    std::stable_sort(m_Groups.begin(), m_Groups.end(),
+        [](const INSTANCE_GROUP& lhs, const INSTANCE_GROUP& rhs)
+        {
+            return lhs.Alpha > rhs.Alpha;
+        });
     for (auto& group : m_Groups)
     {
         CXModelResource* model = group.Model;
@@ -255,12 +263,34 @@ void CModelInstancingRenderer::Render(ID3DXEffect* effect, bool useMaterial)
         // Draw
         //------------------------------------------
 
+        const bool transparent = group.Alpha < 0.999f;
+        DWORD oldAlphaBlend = TRUE;
+        DWORD oldSrcBlend = D3DBLEND_SRCALPHA;
+        DWORD oldDestBlend = D3DBLEND_INVSRCALPHA;
+        DWORD oldZWrite = TRUE;
+        DWORD oldColorWrite1 = 0x0F;
+        effect->SetFloat("InstanceAlpha", group.Alpha);
+
         UINT passCount;
 
         // シェーダーの適用に失敗した場合
         if (FAILED(effect->Begin(&passCount, 0)))
         {
             continue;
+        }
+
+        if (transparent)
+        {
+            device->GetRenderState(D3DRS_ALPHABLENDENABLE, &oldAlphaBlend);
+            device->GetRenderState(D3DRS_SRCBLEND, &oldSrcBlend);
+            device->GetRenderState(D3DRS_DESTBLEND, &oldDestBlend);
+            device->GetRenderState(D3DRS_ZWRITEENABLE, &oldZWrite);
+            device->GetRenderState(D3DRS_COLORWRITEENABLE1, &oldColorWrite1);
+            device->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
+            device->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
+            device->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
+            device->SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
+            device->SetRenderState(D3DRS_COLORWRITEENABLE1, 0);
         }
 
         for (UINT pass = 0; pass < passCount; pass++)
@@ -326,6 +356,15 @@ void CModelInstancingRenderer::Render(ID3DXEffect* effect, bool useMaterial)
         }
 
         effect->End();
+
+        if (transparent)
+        {
+            device->SetRenderState(D3DRS_ALPHABLENDENABLE, oldAlphaBlend);
+            device->SetRenderState(D3DRS_SRCBLEND, oldSrcBlend);
+            device->SetRenderState(D3DRS_DESTBLEND, oldDestBlend);
+            device->SetRenderState(D3DRS_ZWRITEENABLE, oldZWrite);
+            device->SetRenderState(D3DRS_COLORWRITEENABLE1, oldColorWrite1);
+        }
     }
 
     // Effect解除

@@ -76,6 +76,7 @@ public:
     // ï\é¶ÅEîÒï\é¶
     void SetVisible(bool visible) { m_Visible = visible; }
     bool IsVisible(void) const { return m_Visible; }
+    void SetAlpha(float alpha) { m_Color.a = alpha; }
 
 private:
 

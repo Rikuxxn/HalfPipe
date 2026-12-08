@@ -612,6 +612,11 @@ void CGame::SpawnPlayer(uint8_t playerId)
 		break;
 	}
 
+	if (!isLocal)
+	{
+		character->SetAlpha(0.45f);
+	}
+
 	player->Init();
 
 	auto rigid = player->AddComponent<CRigidBodyComponent>();
