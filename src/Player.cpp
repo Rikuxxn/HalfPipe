@@ -595,7 +595,7 @@ HRESULT CPlayer::TutorialInit(void)
 	auto uiReady = m_pReadyUI->AddComponent<CUIComponent>();
 
 	auto& readyTransform = uiReady->GetTransform();
-	readyTransform.Position = { m_PlayerId * 0.25f + 0.12f, 0.8f };
+	readyTransform.Position = { m_PlayerId * 0.25f + 0.12f, 0.76f };
 	readyTransform.Alpha = 1.0f;
 	readyTransform.Scale = { 0.002f, 0.0009f };
 
