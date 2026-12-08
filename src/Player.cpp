@@ -111,7 +111,7 @@ HRESULT CPlayer::Init(void)
 		auto throwCmp = AddComponent<CThrowComponent>();
 
 		// 自動移動ポイントの読み込み
-		autoMove->LoadMovePoint("data/MovePointInfo01.json");
+		autoMove->LoadMovePoint("data/MovePointInfo02.json");
 
 		// 最初は自動移動停止
 		autoMove->StopAutoMove();
@@ -416,7 +416,7 @@ HRESULT CPlayer::TutorialInit(void)
 		auto throwCmp = AddComponent<CThrowComponent>();
 
 		// 自動移動ポイントの読み込み
-		autoMove->LoadMovePoint("data/MovePointInfo01.json");
+		autoMove->LoadMovePoint("data/MovePointInfo02.json");
 
 		// 最初は自動移動停止
 		autoMove->StopAutoMove();
