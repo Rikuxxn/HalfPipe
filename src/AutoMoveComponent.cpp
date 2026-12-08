@@ -1100,10 +1100,10 @@ void CAutoMoveComponent::LoadMovePoint(const char* filename)
 
 			m_MovePoints.push_back(point);
 
-#ifdef _DEBUG
-			// ポイントデバッグ表示用モデルの生成
-			CreateMovePointObject(position, type);
-#endif
+//#ifdef _DEBUG
+//			// ポイントデバッグ表示用モデルの生成
+//			CreateMovePointObject(position, type);
+//#endif
 		}
 	}
 
