@@ -204,9 +204,8 @@ HRESULT CMeshResource::CreateSphere(float radius, int slices, int stacks)
 }
 
 //=============================================================================
-// メッシュシリンダーア生成処理
-//=============================================================================
 // ジャンプ時の波紋用リングメッシュを生成
+//=============================================================================
 HRESULT CMeshResource::CreateRippleRing(float innerRadius, float outerRadius, int segments)
 {
     if (segments < 3 || innerRadius <= 0.0f || outerRadius <= innerRadius)
@@ -264,7 +263,10 @@ HRESULT CMeshResource::CreateRippleRing(float innerRadius, float outerRadius, in
 
     return S_OK;
 }
+
+//=============================================================================
 // 軌跡描画用リボンメッシュを生成
+//=============================================================================
 HRESULT CMeshResource::CreateTrailRibbon(int segments)
 {
     if (segments < 1 || segments > 32766)
@@ -307,6 +309,10 @@ HRESULT CMeshResource::CreateTrailRibbon(int segments)
 
     return S_OK;
 }
+
+//=============================================================================
+// メッシュシリンダー生成処理
+//=============================================================================
 HRESULT CMeshResource::CreateCylinder(float radius, int sliceX, int sliceZ)
 {
 	// 名前空間 ColorConstの使用

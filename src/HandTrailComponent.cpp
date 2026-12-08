@@ -4,6 +4,10 @@
 // Author : RIKU TANEKAWA
 //
 //=============================================================================
+
+//*****************************************************************************
+// インクルードファイル
+//*****************************************************************************
 #include "HandTrailComponent.h"
 #include "GameObject.h"
 #include "Scene.h"
@@ -14,6 +18,9 @@
 #include "TransformComponent.h"
 #include <algorithm>
 
+//=============================================================================
+// 初期化処理
+//=============================================================================
 HRESULT CHandTrailComponent::Init(void)
 {
     m_LeftTrail.PartName = "08_hand_left.x";
@@ -21,6 +28,9 @@ HRESULT CHandTrailComponent::Init(void)
     return S_OK;
 }
 
+//=============================================================================
+// 終了処理
+//=============================================================================
 void CHandTrailComponent::Uninit(void)
 {
     if (m_LeftTrail.Object)
@@ -42,6 +52,9 @@ void CHandTrailComponent::Uninit(void)
     m_RightTrail.Positions.clear();
 }
 
+//=============================================================================
+// 軌跡生成処理
+//=============================================================================
 bool CHandTrailComponent::CreateTrailObject(TRAIL_DATA& trail)
 {
     auto scene = m_pOwner ? m_pOwner->GetScene() : nullptr;
@@ -91,6 +104,9 @@ bool CHandTrailComponent::CreateTrailObject(TRAIL_DATA& trail)
     return true;
 }
 
+//=============================================================================
+// 更新処理
+//=============================================================================
 void CHandTrailComponent::Update(void)
 {
     if (!m_LeftTrail.Object && !CreateTrailObject(m_LeftTrail))
@@ -114,6 +130,9 @@ void CHandTrailComponent::Update(void)
     UpdateTrail(m_RightTrail, character, isSliding);
 }
 
+//=============================================================================
+// 軌跡更新処理
+//=============================================================================
 void CHandTrailComponent::UpdateTrail(TRAIL_DATA& trail, CCharacterComponent* character, bool isSliding)
 {
     D3DXVECTOR3 handPosition;
@@ -131,6 +150,9 @@ void CHandTrailComponent::UpdateTrail(TRAIL_DATA& trail, CCharacterComponent* ch
     UploadTrail(trail);
 }
 
+//=============================================================================
+// 軌跡アップロード処理
+//=============================================================================
 void CHandTrailComponent::UploadTrail(TRAIL_DATA& trail)
 {
     if (!trail.Mesh)
@@ -171,6 +193,9 @@ void CHandTrailComponent::UploadTrail(TRAIL_DATA& trail)
     trail.Mesh->UnlockVertexBuffer();
 }
 
+//=============================================================================
+// 軌跡のクリア処理
+//=============================================================================
 void CHandTrailComponent::ClearTrail(TRAIL_DATA& trail)
 {
     trail.Positions.clear();

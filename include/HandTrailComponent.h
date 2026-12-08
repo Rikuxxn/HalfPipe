@@ -7,23 +7,31 @@
 #ifndef _HAND_TRAIL_COMPONENT_H_
 #define _HAND_TRAIL_COMPONENT_H_
 
+//*****************************************************************************
+// インクルードファイル
+//*****************************************************************************
 #include "Component.h"
-#include <memory>
-#include <vector>
 
+// 前方宣言
 class CGameObject;
 class CMeshRenderComponent;
 class CMeshResource;
 class CCharacterComponent;
 
+//*****************************************************************************
+// 手の軌跡クラス
+//*****************************************************************************
 class CHandTrailComponent : public CComponent
 {
 public:
+
     HRESULT Init(void) override;
     void Uninit(void) override;
     void Update(void) override;
 
 private:
+
+    // 軌跡データ構造体
     struct TRAIL_DATA
     {
         const char* PartName = nullptr;
