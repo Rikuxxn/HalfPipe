@@ -45,6 +45,8 @@
 #include <ParticleSizeModule.h>
 #include <ParticleColorModule.h>
 #include "AimTargetComponent.h"
+#include "MeshCylinderRenderComponent.h"
+#include "HandTrailComponent.h"
 //#include "FBXManager.h"
 //#include "FBXModelComponent.h"
 
@@ -109,7 +111,7 @@ HRESULT CPlayer::Init(void)
 		auto throwCmp = AddComponent<CThrowComponent>();
 
 		// 自動移動ポイントの読み込み
-		autoMove->LoadMovePoint("data/MovePointInfo01.json");
+		autoMove->LoadMovePoint("data/MovePointInfo02.json");
 
 		// 最初は自動移動停止
 		autoMove->StopAutoMove();
@@ -414,7 +416,7 @@ HRESULT CPlayer::TutorialInit(void)
 		auto throwCmp = AddComponent<CThrowComponent>();
 
 		// 自動移動ポイントの読み込み
-		autoMove->LoadMovePoint("data/MovePointInfo01.json");
+		autoMove->LoadMovePoint("data/MovePointInfo02.json");
 
 		// 最初は自動移動停止
 		autoMove->StopAutoMove();
@@ -522,15 +524,15 @@ HRESULT CPlayer::TutorialInit(void)
 		// 発生設定
 		emitter->EmitMode = ParticleEmitMode::Loop;
 		emitter->SpawnShape = ParticleSpawnShape::Point;
-		emitter->EmitRate = 2;
+		emitter->EmitRate = 3;
 
 		// 寿命
 		emitter->LifeTimeMin = 20;
 		emitter->LifeTimeMax = 40;
 
 		// サイズ
-		emitter->SizeMin = 20;
-		emitter->SizeMax = 40;
+		emitter->SizeMin = 10;
+		emitter->SizeMax = 30;
 
 		// 色
 		emitter->col = { 0.2f, 0.2f, 0.7f, 1.0f };
@@ -550,14 +552,14 @@ HRESULT CPlayer::TutorialInit(void)
 		// 重力・移動
 		auto gravity = emitter->AddModule<CParticleGravityModule>();
 
-		gravity->Gravity = { 0.0f, 0.01f, 0.0f };
+		gravity->Gravity = { 0.0f, 0.03f, 0.0f };
 
 
 		// サイズ変化
 		auto size = emitter->AddModule<CParticleSizeModule>();
 
-		size->StartSize = 20.0f;
-		size->EndSize = 40.0f;
+		size->StartSize = 10.0f;
+		size->EndSize = 30.0f;
 
 
 		// 色変化
@@ -593,7 +595,7 @@ HRESULT CPlayer::TutorialInit(void)
 	auto uiReady = m_pReadyUI->AddComponent<CUIComponent>();
 
 	auto& readyTransform = uiReady->GetTransform();
-	readyTransform.Position = { m_PlayerId * 0.25f + 0.12f, 0.8f };
+	readyTransform.Position = { m_PlayerId * 0.25f + 0.12f, 0.76f };
 	readyTransform.Alpha = 1.0f;
 	readyTransform.Scale = { 0.002f, 0.0009f };
 
@@ -718,18 +720,49 @@ HRESULT CPlayer::ResultInit(void)
 //=============================================================================
 void CPlayer::PlayJumpEffect(void)
 {
+    // 既存の雪煙パーティクル
     auto emitter = m_ParticleObject ? m_ParticleObject->GetComponent<CParticleEmitterComponent>() : nullptr;
-    if (!emitter)
+    if (emitter)
+    {
+        emitter->SpawnShape = ParticleSpawnShape::Circle;
+        emitter->Radius = 18.0f;
+        emitter->EmitBurst(18);
+        emitter->SpawnShape = ParticleSpawnShape::Point;
+    }
+
+    // ジャンプした瞬間の足元に、追従しない波紋を生成する
+    auto scene = CManager::Instance()->GetSceneManager()->GetScene();
+    auto playerTransform = GetComponent<CTransformComponent>();
+    if (!scene || !playerTransform)
     {
         return;
     }
 
-    emitter->SpawnShape = ParticleSpawnShape::Circle;
-    emitter->Radius = 18.0f;
-    emitter->EmitBurst(18);
-    emitter->SpawnShape = ParticleSpawnShape::Point;
-}
+    auto rippleObject = scene->CreateObject();
+    if (!rippleObject)
+    {
+        return;
+    }
 
+    auto rippleTransform = rippleObject->AddComponent<CTransformComponent>();
+    if (!rippleTransform)
+    {
+        rippleObject->Destroy();
+        return;
+    }
+
+    // 波紋は接地面の向きに合わせず、水平に広がる平面として描画する。
+    constexpr float FOOT_OFFSET = 37.25f;
+    rippleTransform->Position = playerTransform->Position;
+    rippleTransform->Position.y += FOOT_OFFSET;
+    rippleTransform->Rotation = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
+    rippleTransform->UseQuaternion = false;
+    auto ripple = rippleObject->AddComponent<CMeshCylinderRenderComponent>();
+    if (!ripple || FAILED(ripple->StartRipple(D3DXCOLOR(1.0f, 0.0f, 0.0f, 0.9f), 100.0f, 0.95f)))
+    {
+        rippleObject->Destroy();
+    }
+}
 //=============================================================================
 // 更新処理
 //=============================================================================
@@ -821,6 +854,12 @@ void CPlayer::Update(void)
 
 	// 自動移動コンポーネントの取得
 	auto autoMove = GetComponent<CAutoMoveComponent>();
+
+	// 自動移動中の手の軌跡を管理
+	if (autoMove && !GetComponent<CHandTrailComponent>())
+	{
+		AddComponent<CHandTrailComponent>();
+	}
 
 	if (CManager::Instance()->GetSceneManager()->GetMode() == CScene::Mode::Tutorial)
 	{

@@ -150,7 +150,7 @@ MOTIONSET
 	NUM_KEY = 2		# ÉLÅ[êî
 
 	KEYSET			# --- << KEY : 0 / 2 >> ---
-		FRAME = 45
+		FRAME = 70
 		KEY	# ----- [ 0 ] -----
 			POS = 0.00 -15.60 0.00
 			ROT = -0.50 -1.57 0.06
@@ -223,7 +223,7 @@ MOTIONSET
 	END_KEYSET
 
 	KEYSET			# --- << KEY : 1 / 2 >> ---
-		FRAME = 45
+		FRAME = 70
 		KEY	# ----- [ 0 ] -----
 			POS = 0.00 -15.60 0.00
 			ROT = -0.50 -1.57 0.06

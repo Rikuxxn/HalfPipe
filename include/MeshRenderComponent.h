@@ -40,6 +40,9 @@ public:
 
     void SetTexture(const std::string& path);
 
+    // 頂点カラーのアルファブレンドを有効にする
+    void SetVertexColorBlend(bool enable) { m_UseVertexColorBlend = enable; }
+
 public:
 
     virtual void Draw(void) override;
@@ -58,6 +61,7 @@ public:
 
 private:
     std::shared_ptr<CShaderResource> m_Shader;
+    bool m_UseVertexColorBlend = false;
 };
 
 #endif

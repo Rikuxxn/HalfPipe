@@ -732,6 +732,9 @@
     <ClInclude Include="include\MeshCylinderRenderComponent.h">
       <Filter>ヘッダー ファイル\Component\Render</Filter>
     </ClInclude>
+    <ClInclude Include="include\HandTrailComponent.h">
+      <Filter>ヘッダー ファイル\Component\Render</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="imgui\imgui.cpp">
@@ -1131,6 +1134,9 @@
       <Filter>ソース ファイル\System</Filter>
     </ClCompile>
     <ClCompile Include="src\MeshCylinderRenderComponent.cpp">
+      <Filter>ソース ファイル\Component\Render</Filter>
+    </ClCompile>
+    <ClCompile Include="src\HandTrailComponent.cpp">
       <Filter>ソース ファイル\Component\Render</Filter>
     </ClCompile>
   </ItemGroup>

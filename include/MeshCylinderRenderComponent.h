@@ -13,6 +13,9 @@
 //*****************************************************************************
 #include "MeshRenderComponent.h"
 
+// 前方宣言
+class CMeshResource;
+
 
 //*****************************************************************************
 // メッシュシリンダーコンポーネントクラス
@@ -27,7 +30,14 @@ public:
     void Update(void) override;
     void Draw(void) override;
 
+    HRESULT StartRipple(const D3DXCOLOR& color, float maxRadius, float lifetime);
+
 private:
+    std::shared_ptr<CMeshResource> m_RippleMesh;
+    D3DXCOLOR m_RippleColor;
+    float m_Elapsed;
+    float m_Lifetime;
+    float m_MaxRadius;
 };
 
 #endif

@@ -202,3 +202,207 @@ HRESULT CMeshResource::CreateSphere(float radius, int slices, int stacks)
 
 	return S_OK;
 }
+
+//=============================================================================
+// ジャンプ時の波紋用リングメッシュを生成
+//=============================================================================
+HRESULT CMeshResource::CreateRippleRing(float innerRadius, float outerRadius, int segments)
+{
+    if (segments < 3 || innerRadius <= 0.0f || outerRadius <= innerRadius)
+    {
+        return E_INVALIDARG;
+    }
+
+    SetPrimitiveType(D3DPT_TRIANGLESTRIP);
+
+    const UINT vertexCount = static_cast<UINT>((segments + 1) * 2);
+    const UINT primitiveCount = vertexCount - 2;
+    if (!Create(vertexCount, primitiveCount, vertexCount))
+    {
+        return E_FAIL;
+    }
+
+    VERTEX_3D* vertices = LockVertexBuffer();
+    if (!vertices)
+    {
+        return E_FAIL;
+    }
+
+    for (int i = 0; i <= segments; ++i)
+    {
+        const float t = static_cast<float>(i) / static_cast<float>(segments);
+        const float angle = D3DX_PI * 2.0f * t;
+        const float x = cosf(angle);
+        const float z = sinf(angle);
+        const int innerIndex = i * 2;
+        const int outerIndex = innerIndex + 1;
+
+        vertices[innerIndex].pos = D3DXVECTOR3(x * innerRadius, 0.0f, z * innerRadius);
+        vertices[innerIndex].nor = D3DXVECTOR3(0.0f, 1.0f, 0.0f);
+        vertices[innerIndex].tex = D3DXVECTOR2(0.0f, 0.0f);
+        vertices[innerIndex].col = D3DXCOLOR(1.0f, 1.0f, 1.0f, 1.0f);
+
+        vertices[outerIndex].pos = D3DXVECTOR3(x * outerRadius, 0.0f, z * outerRadius);
+        vertices[outerIndex].nor = D3DXVECTOR3(0.0f, 1.0f, 0.0f);
+        vertices[outerIndex].tex = D3DXVECTOR2(0.0f, 0.0f);
+        vertices[outerIndex].col = D3DXCOLOR(1.0f, 1.0f, 1.0f, 1.0f);
+    }
+    UnlockVertexBuffer();
+
+    WORD* indices = LockIndexBuffer();
+    if (!indices)
+    {
+        return E_FAIL;
+    }
+
+    for (UINT i = 0; i < vertexCount; ++i)
+    {
+        indices[i] = static_cast<WORD>(i);
+    }
+    UnlockIndexBuffer();
+
+    return S_OK;
+}
+
+//=============================================================================
+// 軌跡描画用リボンメッシュを生成
+//=============================================================================
+HRESULT CMeshResource::CreateTrailRibbon(int segments)
+{
+    if (segments < 1 || segments > 32766)
+    {
+        return E_INVALIDARG;
+    }
+
+    SetPrimitiveType(D3DPT_TRIANGLESTRIP);
+    const UINT vertexCount = static_cast<UINT>((segments + 1) * 2);
+    const UINT primitiveCount = vertexCount - 2;
+    if (!Create(vertexCount, primitiveCount, vertexCount))
+    {
+        return E_FAIL;
+    }
+
+    VERTEX_3D* vertices = LockVertexBuffer();
+    if (!vertices)
+    {
+        return E_FAIL;
+    }
+    for (UINT i = 0; i < vertexCount; ++i)
+    {
+        vertices[i].pos = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
+        vertices[i].nor = D3DXVECTOR3(0.0f, 0.0f, 1.0f);
+        vertices[i].tex = D3DXVECTOR2(0.0f, 0.0f);
+        vertices[i].col = D3DXCOLOR(1.0f, 1.0f, 1.0f, 0.0f);
+    }
+    UnlockVertexBuffer();
+
+    WORD* indices = LockIndexBuffer();
+    if (!indices)
+    {
+        return E_FAIL;
+    }
+    for (UINT i = 0; i < vertexCount; ++i)
+    {
+        indices[i] = static_cast<WORD>(i);
+    }
+    UnlockIndexBuffer();
+
+    return S_OK;
+}
+
+//=============================================================================
+// メッシュシリンダー生成処理
+//=============================================================================
+HRESULT CMeshResource::CreateCylinder(float radius, int sliceX, int sliceZ)
+{
+	// 名前空間 ColorConstの使用
+	using namespace ColorConst;
+
+	// 名前空間 MathConstの使用
+	using namespace MathConst;
+
+	// プリミティブタイプの設定
+	SetPrimitiveType(D3DPT_TRIANGLESTRIP);
+
+	int vertexCount = (sliceX + 1) * (sliceZ + 1);
+	int primitiveCount = (sliceX * sliceZ) * 2 + (4 * (sliceZ - 1));
+	int indexCount = primitiveCount + 2;
+
+	// 頂点・インデックスバッファ生成
+	if (!Create(vertexCount, primitiveCount, indexCount))
+	{
+		return E_FAIL;
+	}
+
+	// 頂点バッファを取得して、ロック
+	VERTEX_3D* pVtx = LockVertexBuffer();
+
+	int nCnt = 0;
+	D3DXVECTOR3 nor;
+
+	for (int nCntV = 0; nCntV < MESHCYLINDER_V + 1; nCntV++)
+	{
+		for (int nCntH = 0; nCntH < MESHCYLINDER_H + 1; nCntH++)
+		{
+			float Angle = (D3DX_PI * F_DOUBLE) / MESHCYLINDER_H * nCntH;
+
+			pVtx[nCnt].pos = D3DXVECTOR3(
+				sinf(Angle) * radius - sinf(Angle),
+				0.0f,
+				cosf(Angle) * radius - cosf(Angle)
+			);
+
+			nor.x = pVtx[nCnt].pos.x - 0.0f;
+			nor.y = pVtx[nCnt].pos.y - 0.0f;
+			nor.z = pVtx[nCnt].pos.z - 0.0f;
+
+			// 法線の正規化
+			D3DXVec3Normalize(&pVtx[nCnt].nor, &nor);
+
+			// 頂点カラーの設定
+			pVtx[nCnt].col = D3D::WHITE;
+
+			// テクスチャ座標の設定
+			pVtx[nCnt].tex = D3DXVECTOR2(/*tex * */(float)nCntV, /*tex2 * */(float)nCntH);
+
+			nCnt++;
+		}
+	}
+
+	// アンロック
+	UnlockVertexBuffer();
+
+	WORD* pIdx = LockIndexBuffer();
+
+	int nCntIdx3 = sliceX + 1;
+	int Num = 0;
+	int nCntNum = 0;
+
+	// インデックスの設定
+	for (int nCntIdx = 0; nCntIdx < sliceZ; nCntIdx++)
+	{
+		for (int nCntIdx2 = 0; nCntIdx2 <= sliceX; nCntIdx2++, nCntIdx3++, Num++)
+		{
+			pIdx[nCntNum] = (WORD)nCntIdx3;
+
+			pIdx[nCntNum + 1] = (WORD)Num;
+
+			nCntNum += 2;
+		}
+
+		// 最後の行かどうか
+		// NOTE: 最後の行に縮退ポリゴンが無い
+		if (nCntIdx != sliceZ - 1)
+		{
+			pIdx[nCntNum] = (WORD)Num - 1;
+
+			pIdx[nCntNum + 1] = (WORD)nCntIdx3;
+
+			nCntNum += 2;
+		}
+	}
+
+	UnlockIndexBuffer();
+
+	return S_OK;
+}

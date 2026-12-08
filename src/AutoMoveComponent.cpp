@@ -282,6 +282,34 @@ void CAutoMoveComponent::UpdateAutoMove(float deltaTime)
 		{
 			player->PlayJumpEffect();
 		}
+
+		// 離さずにジャンプした場合は、ここでBADとクレイルグラブを確定する。
+		if (!m_HasDisplayedTimingRating)
+		{
+			if (m_Press)
+			{
+				m_Timing = CJumpTiming::TIMING_BAD;
+				m_TimingResult = CJumpTiming::TIMING_BAD;
+				m_HasTimingResult = true;
+				m_IsTimingActive = false;
+				m_SelectedTrick = JumpTrickType::CrailGrab;
+			}
+			else if (m_Timing == CJumpTiming::TIMING_MAX)
+			{
+				m_Timing = m_HasTimingResult && m_TimingResult != CJumpTiming::TIMING_MAX
+					? m_TimingResult
+					: CJumpTiming::TIMING_BAD;
+			}
+
+			auto scene = CManager::Instance()->GetSceneManager()->GetScene();
+			auto rating = scene ? scene->FindGameObject<CJumpTimingRating>("JumpTimingRating") : nullptr;
+			if (rating)
+			{
+				rating->StartRatingVisible(m_Timing);
+				rating->StartTrickVisible(static_cast<int>(m_SelectedTrick));
+			}
+			m_HasDisplayedTimingRating = true;
+		}
 	}
 
 	//=========================================================
@@ -1072,10 +1100,10 @@ void CAutoMoveComponent::LoadMovePoint(const char* filename)
 
 			m_MovePoints.push_back(point);
 
-//#ifdef _DEBUG
-//			// ポイントデバッグ表示用モデルの生成
-//			CreateMovePointObject(position, type);
-//#endif
+#ifdef _DEBUG
+			// ポイントデバッグ表示用モデルの生成
+			CreateMovePointObject(position, type);
+#endif
 		}
 	}
 
