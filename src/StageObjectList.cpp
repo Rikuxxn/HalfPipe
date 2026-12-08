@@ -9,6 +9,7 @@
 // インクルードファイル
 //*****************************************************************************
 #include "StageObjectList.h"
+#include "MeshCylinderRenderComponent.h"
 #include "Manager.h"
 #include "TransformComponent.h"
 #include "ParticleEmitterComponent.h"
@@ -1442,6 +1443,32 @@ void CPointCircleBlock::OnTriggerEnter(CGameObject* other)
 
 	// 得点済みにする
 	m_IsScored = true;
+
+	auto scene = CManager::Instance()->GetSceneManager()->GetScene();
+	auto scoreTransform = GetComponent<CTransformComponent>();
+	if (scene && scoreTransform)
+	{
+		auto rippleObject = scene->CreateObject();
+		if (rippleObject)
+		{
+			auto rippleTransform = rippleObject->AddComponent<CTransformComponent>();
+			auto ripple = rippleObject->AddComponent<CMeshCylinderRenderComponent>();
+			if (rippleTransform && ripple)
+			{
+				rippleTransform->Position = scoreTransform->Position;
+				rippleTransform->Rotation = scoreTransform->Rotation;
+				rippleTransform->UseQuaternion = false;
+				if (FAILED(ripple->StartRipple(D3DXCOLOR(1.0f, 0.9f, 0.35f, 0.9f), 60.0f, 0.8f)))
+				{
+					rippleObject->Destroy();
+				}
+			}
+			else
+			{
+				rippleObject->Destroy();
+			}
+		}
+	}
 
 	// 得点加算
 	AddScore(m_Point);
