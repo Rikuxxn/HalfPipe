@@ -7,6 +7,8 @@
 #ifndef _SceneTexture_H_// このマクロ定義がされていなかったら
 #define _SceneTexture_H_// 2重インクルード防止のマクロ定義
 
+#include <d3d9.h>
+
 //*****************************************************************************
 // インクルードファイル
 //*****************************************************************************
@@ -38,6 +40,8 @@ public:
 
 private:
     std::unique_ptr<CRenderTarget> m_RenderTarget;
+    D3DVIEWPORT9 m_BackupViewport{};
+    bool m_HasBackupViewport = false;
 };
 
 #endif
