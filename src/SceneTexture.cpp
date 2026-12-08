@@ -44,17 +44,18 @@ CSceneTexture::~CSceneTexture()
 //=============================================================================
 HRESULT CSceneTexture::Init(void)
 {
-    // レンダーターゲットの生成
-    m_RenderTarget = std::make_unique<CRenderTarget>();
+    auto renderer = CManager::Instance()->GetRenderer();
+    if (!renderer)
+    {
+        return E_FAIL;
+    }
 
-    // レンダーターゲット生成
-    m_RenderTarget->Create(
-        2048,
-        2048,
+    m_RenderTarget = std::make_unique<CRenderTarget>();
+    return m_RenderTarget->Create(
+        renderer->GetBackBufferWidth(),
+        renderer->GetBackBufferHeight(),
         D3DFMT_A8B8G8R8,
         D3DFMT_D24S8);
-
-    return S_OK;
 }
 
 //=============================================================================
@@ -62,8 +63,16 @@ HRESULT CSceneTexture::Init(void)
 //=============================================================================
 void CSceneTexture::Begin(void)
 {
-    // 描画開始
-    m_RenderTarget->Begin();
+    auto device = CManager::Instance()->GetRenderer()->GetDevice();
+    m_HasBackupViewport = SUCCEEDED(device->GetViewport(&m_BackupViewport));
+    m_RenderTarget->Begin(D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, D3DCOLOR_XRGB(0, 0, 0));
+
+    D3DVIEWPORT9 viewport{};
+    viewport.Width = CManager::Instance()->GetRenderer()->GetBackBufferWidth();
+    viewport.Height = CManager::Instance()->GetRenderer()->GetBackBufferHeight();
+    viewport.MinZ = 0.0f;
+    viewport.MaxZ = 1.0f;
+    device->SetViewport(&viewport);
 }
 
 //=============================================================================
@@ -71,7 +80,13 @@ void CSceneTexture::Begin(void)
 //=============================================================================
 void CSceneTexture::End(void)
 {
+    auto device = CManager::Instance()->GetRenderer()->GetDevice();
     m_RenderTarget->End();
+    if (m_HasBackupViewport)
+    {
+        device->SetViewport(&m_BackupViewport);
+        m_HasBackupViewport = false;
+    }
 }
 
 //=============================================================================

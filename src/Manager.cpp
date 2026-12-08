@@ -569,6 +569,10 @@ void CManager::Draw(void)
 	// シーンマネージャーの描画
 	m_pSceneManager->Draw3D();
 	sceneTextrue->End();
+	// DoF用の深度RTは保持し、2D描画中はMRTから外す。
+	device->SetRenderTarget(1, nullptr);
+	auto sceneRT = m_pRenderer->GetSceneRT();
+	sceneRT.Set();
 
 	m_pSceneManager->Draw2D();
 
