@@ -2,25 +2,25 @@
   "animationName": "Timing",
   "animations": [
     {
-      "to": 0.35,
+      "to": 0.5,
       "property": "ScaleX",
       "delay": 0.0,
       "playbackMode": "Once",
       "easing": "EaseOutExpo",
       "loopCount": 1,
-      "from": 0.0,
-      "duration": 0.45,
+      "from": 0.8,
+      "duration": 0.55,
       "name": "ScaleX"
     },
     {
-      "to": 0.22,
+      "to": 0.32,
       "property": "ScaleY",
       "delay": 0.0,
       "playbackMode": "Once",
       "easing": "EaseOutExpo",
       "loopCount": 1,
-      "from": 0.0,
-      "duration": 0.45,
+      "from": 0.52,
+      "duration": 0.55,
       "name": "ScaleY"
     }
   ],
@@ -33,7 +33,7 @@
   "transform": {
     "alpha": 1.0,
     "position": [
-      0.14,
+      0.18,
       0.5
     ],
     "scale": [
