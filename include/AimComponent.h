@@ -72,7 +72,7 @@ private:
     void ClampAimPosition(void);
 
 private:
-    static constexpr float NIN_SIZE = 0.4f;
+    static constexpr float NIN_SIZE = 0.2f;
     static constexpr float MAX_SIZE = 0.8f;
 
     CAimTargetComponent*    m_pTarget;          // ÉGÉCÉÄëŒè€
