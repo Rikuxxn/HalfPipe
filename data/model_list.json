@@ -138,5 +138,12 @@
     "name": "Slope",
     "contact_type": "Rigid",
     "filepath": "data/MODELS/slope.x"
+  },
+  {
+    "type": 20,
+    "category": "Model",
+    "name": "Mountains",
+    "contact_type": "Rigid",
+    "filepath": "data/MODELS/mountains.x"
   }
 ]

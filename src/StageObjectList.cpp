@@ -2231,3 +2231,25 @@ void CSlopeBlock::Update(void)
 	// ステージオブジェクトの更新
 	CStageObject::Update();
 }
+
+CMountainsBlock::CMountainsBlock()
+{
+
+}
+
+CMountainsBlock::~CMountainsBlock()
+{
+
+}
+
+HRESULT CMountainsBlock::Init(void)
+{
+
+	return S_OK;
+}
+
+void CMountainsBlock::Update(void)
+{
+	// ステージオブジェクトの更新
+	CStageObject::Update();
+}
