@@ -39,6 +39,7 @@
 #include <UIFactory.h>
 #include <DepthOfField.h>
 #include "ResultState.h"
+#include "TimeSystem.h"
 
 
 
@@ -178,6 +179,7 @@ void CResult::Update(void)
 
 	// ステートマシン更新
 	m_stateMachine.Update();
+	UpdateRankReveal();
 
 	CInputKeyboard* pKeyboard = CManager::Instance()->GetInput()->GetKeyboard();
 	CInputJoypad* pJoypad = CManager::Instance()->GetInput()->GetJoypad();		// ゲームパッドの入力取得
@@ -311,27 +313,81 @@ void CResult::SpawnPlayer(uint8_t playerId, uint8_t rank)
 //=============================================================================
 void CResult::SpawnScore(const PlayerRanking& ranking)
 {
-	// スコアゲームオブジェクトの生成
-	auto scoreObject = CreateObject<CGameObject>();
+    const float rowY = 0.34f + 0.095f * static_cast<float>(ranking.rank - 1);
+    const D3DXVECTOR2 rankPosition(0.14f, rowY);
+    const D3DXVECTOR2 playerIdPosition(0.275f, rowY);
+    const D3DXVECTOR2 scorePosition(0.43f, rowY);
 
-	scoreObject->SetTag("Score");
+    // Rank background
+    auto rankObject = CreateObject<CGameObject>();
+    auto rankUI = rankObject->AddComponent<CUIComponent>();
+    auto rankSprite = rankObject->AddComponent<CSpriteRenderComponent>();
+    rankUI->SetPosition({ rankPosition.x - RANK_REVEAL_OFFSET, rankPosition.y });
+    rankUI->SetScale({ 0.0018f, 0.0010f });
+    rankUI->SetUVFrame(static_cast<int>(ranking.rank - 1), 4);
+    rankSprite->SetLayer(RenderLayer::UI);
+    rankSprite->SetTexture("data/TEXTURE/Rank.png");
 
-	// UIコンポーネント
-	auto ui = scoreObject->AddComponent<CUIComponent>();
+    // Player ID sprite
+    auto playerIdObject = CreateObject<CGameObject>();
+    auto playerIdUI = playerIdObject->AddComponent<CUIComponent>();
+    auto playerIdSprite = playerIdObject->AddComponent<CSpriteRenderComponent>();
+    playerIdUI->SetPosition({ playerIdPosition.x - RANK_REVEAL_OFFSET, playerIdPosition.y });
+    playerIdUI->SetScale({ 0.0008f, 0.0007f });
+    playerIdUI->SetUVFrame(static_cast<int>(ranking.playerId), 4);
+    playerIdSprite->SetLayer(RenderLayer::UI);
+    playerIdSprite->SetTexture("data/TEXTURE/Players.png");
 
-	// スコア描画コンポーネント
-	auto scoreRender = scoreObject->AddComponent<CScoreRenderComponent>();
+    // Score
+    auto scoreObject = CreateObject<CGameObject>();
+    scoreObject->SetTag("Score");
+    auto scoreUI = scoreObject->AddComponent<CUIComponent>();
+    auto scoreRender = scoreObject->AddComponent<CScoreRenderComponent>();
+    scoreUI->SetPosition({ scorePosition.x - RANK_REVEAL_OFFSET, scorePosition.y });
+    scoreUI->SetScale({ 2.0f, 2.0f });
+    scoreRender->SetLayer(RenderLayer::UI);
+    scoreRender->SetTexture("data/TEXTURE/Num_01.png");
+    scoreRender->SetDigitSize(0.02f, 0.04f);
+    scoreRender->SetCountSpeed(150.0f);
+    scoreRender->SetScore(ranking.score);
 
-	ui->SetPosition(m_ScorePositions[ranking.rank - 1]);
-	ui->SetScale({ 2.0f, 2.0f });
-
-	scoreRender->SetLayer(RenderLayer::UI);
-	scoreRender->SetTexture("data/TEXTURE/Num_01.png");
-	scoreRender->SetDigitSize(0.02f, 0.04f);
-	scoreRender->SetCountSpeed(150.0f);
-	scoreRender->SetScore(ranking.score);
+    ResultUIEntry entry;
+    entry.rankObject = rankObject;
+    entry.playerIdObject = playerIdObject;
+    entry.scoreObject = scoreObject;
+    entry.rankPosition = rankPosition;
+    entry.playerIdPosition = playerIdPosition;
+    entry.scorePosition = scorePosition;
+    m_ResultUIEntries.push_back(entry);
 }
 
+void CResult::UpdateRankReveal(void)
+{
+    auto camera = CManager::Instance()->GetCamera();
+    if (!m_IsRankRevealStarted)
+    {
+        if (!camera || !camera->PlayMovieEnd())
+        {
+            return;
+        }
+        m_IsRankRevealStarted = true;
+    }
+
+    m_RankRevealElapsed += CManager::Instance()->GetTimeSystem()->GetDeltaTime();
+    const float t = std::min(m_RankRevealElapsed / RANK_REVEAL_DURATION, 1.0f);
+    const float eased = CEasing::EaseOutCubic(t);
+    const float offset = RANK_REVEAL_OFFSET * (1.0f - eased);
+
+    for (const auto& entry : m_ResultUIEntries)
+    {
+        auto rankUI = entry.rankObject ? entry.rankObject->GetComponent<CUIComponent>() : nullptr;
+        auto playerIdUI = entry.playerIdObject ? entry.playerIdObject->GetComponent<CUIComponent>() : nullptr;
+        auto scoreUI = entry.scoreObject ? entry.scoreObject->GetComponent<CUIComponent>() : nullptr;
+        if (rankUI) rankUI->SetPosition({ entry.rankPosition.x - offset, entry.rankPosition.y });
+        if (playerIdUI) playerIdUI->SetPosition({ entry.playerIdPosition.x - offset, entry.playerIdPosition.y });
+        if (scoreUI) scoreUI->SetPosition({ entry.scorePosition.x - offset, entry.scorePosition.y });
+    }
+}
 //=============================================================================
 // PlayerIDからプレイヤーを検索
 //=============================================================================
