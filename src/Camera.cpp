@@ -112,16 +112,14 @@ void CCamera::Update(void)
 		m_pController->Update(m_BaseTransform);
 	}
 
-	if (m_MovieReturnPending)
-	{
-		auto movie = dynamic_cast<CMovieCamera*>(m_pController.get());
-		if (!movie || movie->IsEnd())
-		{
-			const MODE returnMode = m_MovieReturnMode;
-			m_MovieReturnPending = false;
-			//SetCamMode(returnMode);
-		}
-	}
+    if (m_MovieReturnPending)
+    {
+        auto movie = dynamic_cast<CMovieCamera*>(m_pController.get());
+        if (!movie || movie->IsEnd())
+        {
+            m_MovieReturnPending = false;
+        }
+    }
 
 	// 基本状態をコピー
 	m_FinalTransform = m_BaseTransform;
@@ -272,16 +270,8 @@ bool CCamera::PlayMovie(const char* filename)
 
 bool CCamera::PlayMovieEnd(void)
 {
-	const MODE returnMode = m_Mode;
-
 	auto movie = dynamic_cast<CMovieCamera*>(m_pController.get());
-	if (!movie)
-	{
-		SetCamMode(returnMode);
-		return false;
-	}
-
-	return movie->IsEnd();
+	return movie && movie->IsEnd();
 }
 
 void CCamera::StopMovie(void)

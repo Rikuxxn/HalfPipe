@@ -52,7 +52,9 @@ CGame::CGame() :
 	m_pPointUI		(nullptr),
 	m_nReadyCount	(0),
 	m_fCount		(3.0f),
-	m_IsGameStart	(false)
+	m_IsGameStart	(false),
+	m_fMovieEndWait(2.0f),
+	m_IsCameraReadyAfterMovie(false)
 {
 	// 値のクリア
 }
@@ -195,7 +197,11 @@ HRESULT CGame::Init(void)
 	// ムービー再生
 	if (pCamera)
 	{
-		pCamera->PlayMovie("data/CameraAnimation/GameStart.json");
+		if (!pCamera->PlayMovie("data/CameraAnimation/GameStart.json"))
+		{
+			pCamera->SetCamMode(CCamera::MODE_THIRD_PERSON);
+			m_IsCameraReadyAfterMovie = true;
+		}
 	}
 
 	return S_OK;
@@ -374,54 +380,47 @@ void CGame::Update(void)
 	//============================================================
 	// 参加プレイヤーがそろったらゲーム開始
 	//============================================================
-	if (!m_IsGameStart)
+	if (!m_IsGameStart && network)
 	{
-		if (network)
+		CCamera* pCamera = CManager::Instance()->GetCamera();
+		if (!m_IsCameraReadyAfterMovie && pCamera && pCamera->GetMode() == CCamera::MODE_MOVIE && pCamera->PlayMovieEnd())
 		{
-			// 現在参加しているプレイヤー数
-			int playerCount = static_cast<int>(network->GetActivePlayerIds().size());
+			m_fMovieEndWait -= dt;
+			if (m_fMovieEndWait <= 0.0f)
+			{
+				pCamera->SetCamMode(CCamera::MODE_THIRD_PERSON);
+				m_IsCameraReadyAfterMovie = true;
+				m_fCount = 3.0f;
+			}
+		}
 
-			// 参加人数と生成済み人数が一致したら
-			// 参加人数がそろい、ムービー終了後に開始カウントを進める
-			CCamera* movieCamera = CManager::Instance()->GetCamera();
+		if (m_IsCameraReadyAfterMovie)
+		{
+			const int playerCount = static_cast<int>(network->GetActivePlayerIds().size());
 			const bool participantsArePresent = playerCount > 0 && m_nReadyCount == playerCount;
-			const bool movieHasFinished = movieCamera && movieCamera->PlayMovieEnd();
-			if (participantsArePresent && movieHasFinished)
+			if (participantsArePresent)
 			{
 				m_fCount -= dt;
-
 				if (m_fCount <= 0.0f)
 				{
 					m_fCount = 3.0f;
 					m_IsGameStart = true;
-
-					// ローカルプレイヤーの自動移動を開始
 					auto players = FindGameObjects<CPlayer>();
-
 					for (auto player : players)
 					{
-						if (!player || !player->IsLocalPlayer())
+						if (player && player->IsLocalPlayer())
 						{
-							continue;
+							player->SetIsAutoMove(true);
 						}
-
-						player->SetIsAutoMove(true);
 					}
-
-					// カメラの取得
-					CCamera* pCamera = CManager::Instance()->GetCamera();
-
-					pCamera->SetCamMode(CCamera::MODE_THIRD_PERSON);
 				}
 			}
 			else
 			{
-				// 人数がそろっていなければカウントを戻す
 				m_fCount = 3.0f;
 			}
 		}
 	}
-
 	//============================================================
 	// Client：Serverから受信したPlayer状態を反映
 	//============================================================

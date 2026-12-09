@@ -54,6 +54,10 @@ void CMovieCamera::Update(CameraTransform& transform)
     // 再生していない時は飛ばす
     if (!m_IsPlaying)
     {
+        if (m_IsEnd)
+        {
+            return;
+        }
 #ifdef _DEBUG
         // 再生していない間はエディターカメラとして自由に操作できるようにする
         if (m_pEditorController)
