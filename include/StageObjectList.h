@@ -714,4 +714,30 @@ public:
 private:
 };
 
+//*****************************************************************************
+// 斜面ブロッククラス
+//*****************************************************************************
+class CMountainsBlock : public CStageObject
+{
+public:
+    CMountainsBlock();
+    ~CMountainsBlock();
+
+    HRESULT Init(void) override;
+    void Update(void) override;
+
+    StageObjectType GetType(void) const override
+    {
+        return StageObjectType::Mountains;
+    }
+
+    ColliderShape GetColliderShape(void) const override
+    {
+        return ColliderShape::Box;
+    }
+
+private:
+};
+
+
 #endif

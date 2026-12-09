@@ -51,6 +51,7 @@ public:
         Lodge,      // ロッジ
         Trees,      // 木々
         Slope,      // 斜面
+        Mountains,  // 山々
 
         Max
     };
