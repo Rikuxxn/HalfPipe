@@ -314,16 +314,16 @@ void CResult::SpawnPlayer(uint8_t playerId, uint8_t rank)
 void CResult::SpawnScore(const PlayerRanking& ranking)
 {
     const float rowY = 0.34f + 0.095f * static_cast<float>(ranking.rank - 1);
-    const D3DXVECTOR2 rankPosition(0.14f, rowY);
-	const D3DXVECTOR2 playerIdPosition(0.1f, rowY);
-	const D3DXVECTOR2 scorePosition(0.25f, rowY);
+    const D3DXVECTOR2 rankPosition(0.2f, rowY);
+	const D3DXVECTOR2 playerIdPosition(0.15f, rowY);
+	const D3DXVECTOR2 scorePosition(0.32f, rowY);
 
     // Rank background
     auto rankObject = CreateObject<CGameObject>();
     auto rankUI = rankObject->AddComponent<CUIComponent>();
     auto rankSprite = rankObject->AddComponent<CSpriteRenderComponent>();
     rankUI->SetPosition({ rankPosition.x - RANK_REVEAL_OFFSET, rankPosition.y });
-    rankUI->SetScale({ 0.004f, 0.0009f });
+    rankUI->SetScale({ 0.0037f, 0.0009f });
     rankUI->SetUVFrame(static_cast<int>(ranking.rank - 1), 4);
     rankSprite->SetLayer(RenderLayer::UI);
     rankSprite->SetTexture("data/TEXTURE/Rank.png");
@@ -333,7 +333,7 @@ void CResult::SpawnScore(const PlayerRanking& ranking)
     auto playerIdUI = playerIdObject->AddComponent<CUIComponent>();
     auto playerIdSprite = playerIdObject->AddComponent<CSpriteRenderComponent>();
     playerIdUI->SetPosition({ playerIdPosition.x - RANK_REVEAL_OFFSET, playerIdPosition.y });
-    playerIdUI->SetScale({ 0.00076f, 0.0007f });
+    playerIdUI->SetScale({ 0.0005f, 0.00065f });
     playerIdUI->SetUVFrame(static_cast<int>(ranking.playerId), 4);
     playerIdSprite->SetLayer(RenderLayer::UI);
     playerIdSprite->SetTexture("data/TEXTURE/Players.png");
