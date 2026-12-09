@@ -16,12 +16,20 @@
 #include "Manager.h"
 #include "TimeSystem.h"
 #include "MathUtility.h"
+#include "SceneManager.h"
+#include "Scene.h"
+#include <ParticleEmitterComponent.h>
+#include <ParticleVelocityModule.h>
+#include <ParticleGravityModule.h>
+#include <ParticleSizeModule.h>
+#include <ParticleColorModule.h>
 
 
 //=============================================================================
 // コンストラクタ
 //=============================================================================
 CBall::CBall() : 
+    m_ParticleObject (nullptr),
     m_LifeTime      (6.0f),     // ボールの寿命（秒）
     m_ElapsedTime   (0.0f),     // 経過時間
 	m_IsThrown      (false),    // ボールを投げたか
@@ -106,6 +114,82 @@ HRESULT CBall::Init(void)
 
     m_IsThrown = false;
 
+    // シーンの取得
+    auto scene = CManager::Instance()->GetSceneManager()->GetScene();
+
+    // パーティクルオブジェクトの生成
+    m_ParticleObject = scene->CreateObject();
+
+    m_ParticleObject->SetTag("Particle3D_Ball");
+
+    // パーティクルの位置
+    auto particle3DTransform = m_ParticleObject->AddComponent<CTransformComponent>();
+
+    particle3DTransform->Position = transform->Position;
+
+    //=====================================
+    // パーティクル設定
+    //=====================================
+
+    auto emitter = m_ParticleObject->AddComponent<CParticleEmitterComponent>();
+
+    emitter->SetLayer(RenderLayer::Particle3D);
+
+    emitter->Space = ParticleSpace::Space3D;
+
+    emitter->SetTexture("data/TEXTURE/smoke.jpg");
+
+    emitter->SetShader("data/Shader/Instancing/ParticleInstancing.fx");
+
+    emitter->SetPlay(true);
+
+    // 発生設定
+    emitter->EmitMode = ParticleEmitMode::Loop;
+    emitter->SpawnShape = ParticleSpawnShape::Point;
+    emitter->EmitRate = 1;
+
+    // 寿命
+    emitter->LifeTimeMin = 20;
+    emitter->LifeTimeMax = 40;
+
+    // サイズ
+    emitter->SizeMin = 10;
+    emitter->SizeMax = 30;
+
+    // 色
+    emitter->col = { 0.2f, 0.2f, 0.7f, 1.0f };
+
+
+    //=====================================
+    // モジュール設定
+    //=====================================
+
+    // 初速度
+    auto velocity = emitter->AddModule<CParticleVelocityModule>();
+
+    velocity->VelocityMin = { -0.3f, 0.5f, -0.3f };
+    velocity->VelocityMax = { 0.3f, 2.0f,  0.3f };
+
+
+    // 重力・移動
+    auto gravity = emitter->AddModule<CParticleGravityModule>();
+
+    gravity->Gravity = { 0.0f, 0.03f, 0.0f };
+
+
+    // サイズ変化
+    auto particleSize = emitter->AddModule<CParticleSizeModule>();
+
+    particleSize->StartSize = 10.0f;
+    particleSize->EndSize = 30.0f;
+
+
+    // 色変化
+    auto color = emitter->AddModule<CParticleColorModule>();
+
+    color->StartColor = { 0.3f, 0.6f, 0.9f, 0.9f };
+    color->EndColor = { 0.3f, 0.6f, 0.9f, 0.0f };
+
 	return S_OK;
 }
 
@@ -157,6 +241,23 @@ void CBall::Update(void)
 
         // スプラインだったかを記録
         m_isPrevSprain = isSprain;
+    }
+
+    if (m_ParticleObject)
+    {
+        if (!transform || !m_ParticleObject)
+        {
+            return;
+        }
+
+        auto particleTransform = m_ParticleObject->GetComponent<CTransformComponent>();
+
+        if (!particleTransform)
+        {
+            return;
+        }
+
+        particleTransform->Position = transform->Position;
     }
 
     float dt = CManager::Instance()->GetTimeSystem()->GetDeltaTime();

@@ -41,6 +41,7 @@ private:
     // 最後のスプライン位置
     D3DXVECTOR3 m_SprainEnd;
 
+    CGameObject* m_ParticleObject;// パーティクル
 
     // ボールの寿命（秒）
     float m_LifeTime;
