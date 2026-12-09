@@ -690,9 +690,6 @@
     <ClInclude Include="include\Tutorial.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="include\TutorialState.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
     <ClInclude Include="include\Tutorial.h">
       <Filter>ヘッダー ファイル\Scenes</Filter>
     </ClInclude>
@@ -734,6 +731,12 @@
     </ClInclude>
     <ClInclude Include="include\HandTrailComponent.h">
       <Filter>ヘッダー ファイル\Component\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="include\ResultState.h">
+      <Filter>ヘッダー ファイル\State</Filter>
+    </ClInclude>
+    <ClInclude Include="include\TutorialState.h">
+      <Filter>ヘッダー ファイル\State</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -1094,9 +1097,6 @@
     <ClCompile Include="src\Tutorial.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="src\TutorialState.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
     <ClCompile Include="src\Tutorial.cpp">
       <Filter>ソース ファイル\Scenes</Filter>
     </ClCompile>
@@ -1138,6 +1138,12 @@
     </ClCompile>
     <ClCompile Include="src\HandTrailComponent.cpp">
       <Filter>ソース ファイル\Component\Render</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ResultState.cpp">
+      <Filter>ソース ファイル\State</Filter>
+    </ClCompile>
+    <ClCompile Include="src\TutorialState.cpp">
+      <Filter>ソース ファイル\State</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

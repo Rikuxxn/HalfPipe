@@ -11,6 +11,7 @@
 // インクルードファイル
 //*****************************************************************************
 #include "Scene.h"
+#include "State.h"
 
 //*****************************************************************************
 // 前方宣言
@@ -56,11 +57,28 @@ private:
 	void SpawnScore(const PlayerRanking& ranking);
 
 	void CalculateRanking(void);
+	void UpdateRankReveal(void);
+
+	struct ResultUIEntry
+	{
+		CGameObject* rankObject = nullptr;
+		CGameObject* playerIdObject = nullptr;
+		CGameObject* scoreObject = nullptr;
+		D3DXVECTOR2 rankPosition = { 0.0f, 0.0f };
+		D3DXVECTOR2 playerIdPosition = { 0.0f, 0.0f };
+		D3DXVECTOR2 scorePosition = { 0.0f, 0.0f };
+	};
 
 private:
 	std::unique_ptr<CSky>	m_pSky;
 
 	std::vector<PlayerRanking> m_Rankings;
+
+	std::vector<ResultUIEntry> m_ResultUIEntries;
+	bool m_IsRankRevealStarted = false;
+	float m_RankRevealElapsed = 0.0f;
+	static constexpr float RANK_REVEAL_DURATION = 0.8f;
+	static constexpr float RANK_REVEAL_OFFSET = 0.70f;
 
 	// 順位ごとのプレイヤー配置位置
 	D3DXVECTOR3 m_RankPositions[4] =
@@ -79,6 +97,9 @@ private:
 		{	0.64f,	0.48f }, // 3位
 		{	0.74f,	0.55f }  // 4位
 	};
+
+	// ステートを管理するクラスのインスタンス
+	StateMachine<CResult> m_stateMachine;
 };
 
 #endif
