@@ -735,6 +735,9 @@
     <ClInclude Include="include\HandTrailComponent.h">
       <Filter>ヘッダー ファイル\Component\Render</Filter>
     </ClInclude>
+    <ClInclude Include="include\ResultState.h">
+      <Filter>ヘッダー ファイル\State</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="imgui\imgui.cpp">
@@ -1138,6 +1141,9 @@
     </ClCompile>
     <ClCompile Include="src\HandTrailComponent.cpp">
       <Filter>ソース ファイル\Component\Render</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ResultState.cpp">
+      <Filter>ソース ファイル\State</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

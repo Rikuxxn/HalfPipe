@@ -38,6 +38,7 @@
 #include "UIAnimationManager.h"
 #include <UIFactory.h>
 #include <DepthOfField.h>
+#include "ResultState.h"
 
 
 
@@ -137,6 +138,12 @@ HRESULT CResult::Init(void)
 
 	//sound->PlayBGM(CSoundManager::SOUND_LABEL_RESULTBGM);
 
+	// インスタンスのポインタを渡す
+	m_stateMachine.Start(this);
+
+	// 初期状態のステートをセット
+	m_stateMachine.ChangeState<CResultWaitState>();
+
 	return S_OK;
 }
 //=============================================================================
@@ -168,6 +175,9 @@ void CResult::Update(void)
 {
 	// シーンの更新処理
 	CScene::Update();
+
+	// ステートマシン更新
+	m_stateMachine.Update();
 
 	CInputKeyboard* pKeyboard = CManager::Instance()->GetInput()->GetKeyboard();
 	CInputJoypad* pJoypad = CManager::Instance()->GetInput()->GetJoypad();		// ゲームパッドの入力取得

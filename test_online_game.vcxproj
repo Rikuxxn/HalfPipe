@@ -263,6 +263,7 @@
     <ClInclude Include="include\RenderTargetManager.h" />
     <ClInclude Include="include\RenderTargetMulti.h" />
     <ClInclude Include="include\Result.h" />
+    <ClInclude Include="include\ResultState.h" />
     <ClInclude Include="include\RigidBodyComponent.h" />
     <ClInclude Include="include\Scene.h" />
     <ClInclude Include="include\SceneManager.h" />
@@ -404,6 +405,7 @@
     <ClCompile Include="src\RenderTargetManager.cpp" />
     <ClCompile Include="src\RenderTargetMulti.cpp" />
     <ClCompile Include="src\Result.cpp" />
+    <ClCompile Include="src\ResultState.cpp" />
     <ClCompile Include="src\RigidBodyComponent.cpp" />
     <ClCompile Include="src\Scene.cpp" />
     <ClCompile Include="src\SceneManager.cpp" />
