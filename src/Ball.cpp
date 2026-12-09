@@ -267,6 +267,7 @@ void CBall::Update(void)
     if (m_LifeTime <= 0.0f)
     {
         this->Destroy();
+        m_ParticleObject->Destroy();
     }
 }
 
