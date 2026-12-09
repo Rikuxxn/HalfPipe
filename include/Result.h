@@ -78,7 +78,7 @@ private:
 	bool m_IsRankRevealStarted = false;
 	float m_RankRevealElapsed = 0.0f;
 	static constexpr float RANK_REVEAL_DURATION = 0.8f;
-	static constexpr float RANK_REVEAL_OFFSET = 0.70f;
+	static constexpr float RANK_REVEAL_OFFSET = 0.30f;
 
 	// 順位ごとのプレイヤー配置位置
 	D3DXVECTOR3 m_RankPositions[4] =

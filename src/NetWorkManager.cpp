@@ -797,7 +797,7 @@ void CNetworkManager::SendPlayerInput(float moveX, float moveY, float moveZ)
 	if (!m_ServerPeer) 
 	{ 
 		return; 
-	} 
+	}
 	
 	if (!m_IsConnected) 
 	{ 

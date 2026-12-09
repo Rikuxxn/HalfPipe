@@ -190,6 +190,15 @@ HRESULT CTitle::Init(void)
 #else
 	// カメラの初期位置を設定しておく
 	pCamera->SetCamMode(CCamera::MODE_FIXED);
+
+	// カメラの取得
+	CCamera* pCamera = CManager::Instance()->GetCamera();
+
+	// カメラの設定
+	pCamera->SetPosV({ -505.0f, -1035.0f, 4408.0f });
+	pCamera->SetPosR({ -7.0f, -835.0f, 4000.0f });
+	pCamera->SetRot({ 0.0f, -0.88f, 0.0f });
+
 #endif
 
 	// BGM再生
