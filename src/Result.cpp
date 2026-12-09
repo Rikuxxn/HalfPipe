@@ -358,6 +358,7 @@ void CResult::SpawnScore(const PlayerRanking& ranking)
     entry.rankPosition = rankPosition;
     entry.playerIdPosition = playerIdPosition;
     entry.scorePosition = scorePosition;
+	entry.delay = static_cast<float>(ranking.rank - 1) * RANK_REVEAL_STAGGER;
     m_ResultUIEntries.push_back(entry);
 }
 
@@ -374,12 +375,14 @@ void CResult::UpdateRankReveal(void)
     }
 
     m_RankRevealElapsed += CManager::Instance()->GetTimeSystem()->GetDeltaTime();
-    const float t = std::min(m_RankRevealElapsed / RANK_REVEAL_DURATION, 1.0f);
-    const float eased = CEasing::EaseOutCubic(t);
-    const float offset = RANK_REVEAL_OFFSET * (1.0f - eased);
 
     for (const auto& entry : m_ResultUIEntries)
     {
+        const float localTime = std::max(0.0f, m_RankRevealElapsed - entry.delay);
+        const float t = std::min(localTime / RANK_REVEAL_DURATION, 1.0f);
+        const float eased = CEasing::EaseOutCubic(t);
+        const float offset = RANK_REVEAL_OFFSET * (1.0f - eased);
+
         auto rankUI = entry.rankObject ? entry.rankObject->GetComponent<CUIComponent>() : nullptr;
         auto playerIdUI = entry.playerIdObject ? entry.playerIdObject->GetComponent<CUIComponent>() : nullptr;
         auto scoreUI = entry.scoreObject ? entry.scoreObject->GetComponent<CUIComponent>() : nullptr;

@@ -67,6 +67,7 @@ private:
 		D3DXVECTOR2 rankPosition = { 0.0f, 0.0f };
 		D3DXVECTOR2 playerIdPosition = { 0.0f, 0.0f };
 		D3DXVECTOR2 scorePosition = { 0.0f, 0.0f };
+		float delay = 0.0f;
 	};
 
 private:
@@ -77,6 +78,7 @@ private:
 	std::vector<ResultUIEntry> m_ResultUIEntries;
 	bool m_IsRankRevealStarted = false;
 	float m_RankRevealElapsed = 0.0f;
+	static constexpr float RANK_REVEAL_STAGGER = 0.18f;
 	static constexpr float RANK_REVEAL_DURATION = 0.8f;
 	static constexpr float RANK_REVEAL_OFFSET = 0.4f;
 
