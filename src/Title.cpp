@@ -191,9 +191,6 @@ HRESULT CTitle::Init(void)
 	// カメラの初期位置を設定しておく
 	pCamera->SetCamMode(CCamera::MODE_FIXED);
 
-	// カメラの取得
-	CCamera* pCamera = CManager::Instance()->GetCamera();
-
 	// カメラの設定
 	pCamera->SetPosV({ -505.0f, -1035.0f, 4408.0f });
 	pCamera->SetPosR({ -7.0f, -835.0f, 4000.0f });
