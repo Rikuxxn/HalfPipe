@@ -27,6 +27,7 @@ enum class RenderLayer
     Effect,
     Particle3D,
     Particle2D,
+    PostEffect,
     UI,
     Pause,
     Fade,
