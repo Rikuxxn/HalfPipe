@@ -433,3 +433,27 @@ void CMuteState::OnUpdate(CPlayer* pPlayer)
 	auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
 	if (autoMove && !autoMove->IsJump()) m_pMachine->ChangeState<CPlayerMoveState>();
 }
+
+//=============================================================================
+// 拍手状態の開始処理
+//=============================================================================
+void CClapsState::OnStart(CPlayer* pPlayer)
+{
+	if (auto character = pPlayer->GetComponent<CCharacterComponent>()) character->PlayMotion(2, 1);
+}
+
+//=============================================================================
+// 落ち込み状態の開始処理
+//=============================================================================
+void CLoserState::OnStart(CPlayer* pPlayer)
+{
+	if (auto character = pPlayer->GetComponent<CCharacterComponent>()) character->PlayMotion(3, 1);
+}
+
+//=============================================================================
+// 喜び状態の開始処理
+//=============================================================================
+void CWinState::OnStart(CPlayer* pPlayer)
+{
+	if (auto character = pPlayer->GetComponent<CCharacterComponent>()) character->PlayMotion(4, 1);
+}

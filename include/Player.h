@@ -32,6 +32,8 @@ public:
     void    SetIsAutoMove   (bool flag);
     void    PlayJumpEffect(void);
 
+    StateMachine<CPlayer>& GetStateMachine(void) { return m_stateMachine; }
+
 #ifdef _DEBUG
     // Imguiのデバッグ描画
     void DrawDebugGUI(void) override;

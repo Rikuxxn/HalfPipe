@@ -163,4 +163,37 @@ public:
 	void OnExit(CPlayer* /*pPlayer*/) override {}
 };
 
+//*****************************************************************************
+// îèéËèÛë‘
+//*****************************************************************************
+class CClapsState : public StateBase<CPlayer>
+{
+public:
+	void OnStart(CPlayer* pPlayer) override;
+	void OnUpdate(CPlayer* /*pPlayer*/) override {}
+	void OnExit(CPlayer* /*pPlayer*/) override {}
+};
+
+//*****************************************************************************
+// óéÇøçûÇ›èÛë‘
+//*****************************************************************************
+class CLoserState : public StateBase<CPlayer>
+{
+public:
+	void OnStart(CPlayer* pPlayer) override;
+	void OnUpdate(CPlayer* /*pPlayer*/) override {}
+	void OnExit(CPlayer* /*pPlayer*/) override {}
+};
+
+//*****************************************************************************
+// äÏÇ—èÛë‘
+//*****************************************************************************
+class CWinState : public StateBase<CPlayer>
+{
+public:
+	void OnStart(CPlayer* pPlayer) override;
+	void OnUpdate(CPlayer* /*pPlayer*/) override {}
+	void OnExit(CPlayer* /*pPlayer*/) override {}
+};
+
 #endif

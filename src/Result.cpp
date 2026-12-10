@@ -40,6 +40,7 @@
 #include <DepthOfField.h>
 #include "ResultState.h"
 #include "TimeSystem.h"
+#include "PlayerState.h"
 
 
 
@@ -256,7 +257,7 @@ void CResult::SpawnPlayer(uint8_t playerId, uint8_t rank)
 	auto transform = player->AddComponent<CTransformComponent>();
 
 	transform->Position = m_RankPositions[rank - 1];
-	transform->Rotation = { 0.0f, D3DXToRadian(180.0f), 0.0f };
+	transform->Rotation = m_RankRotations[rank - 1];
 
 	// キャラクター
 	auto character = player->AddComponent<CCharacterComponent>();
@@ -265,20 +266,37 @@ void CResult::SpawnPlayer(uint8_t playerId, uint8_t rank)
 	switch (playerId)
 	{
 	case 0:
-		character->Load("data/MOTION/motion_player.txt");
+		character->Load("data/MOTION/motion_player_result.txt");
 		break;
 	case 1:
-		character->Load("data/MOTION/motion_player_blue.txt");
+		character->Load("data/MOTION/motion_player_result_blue.txt");
 		break;
 	case 2:
-		character->Load("data/MOTION/motion_player_green.txt");
+		character->Load("data/MOTION/motion_player_result_green.txt");
 		break;
 	case 3:
-		character->Load("data/MOTION/motion_player_yellow.txt");
+		character->Load("data/MOTION/motion_player_result_yellow.txt");
 		break;
 	}
 
 	player->ResultInit();
+
+	// 順位によって状態を変える
+	switch (rank - 1)
+	{
+	case 0:
+		player->GetStateMachine().ChangeState<CWinState>();
+		break;
+	case 1:
+		player->GetStateMachine().ChangeState<CClapsState>();
+		break;
+	case 2:
+		player->GetStateMachine().ChangeState<CClapsState>();
+		break;
+	case 3:
+		player->GetStateMachine().ChangeState<CLoserState>();
+		break;
+	}
 
 	auto rigid = player->AddComponent<CRigidBodyComponent>();
 

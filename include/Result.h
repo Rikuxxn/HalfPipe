@@ -91,13 +91,13 @@ private:
 		{  -130.0f, -1260.0f, 4181.0f }  // 4位
 	};
 
-	// 順位ごとのスコア配置位置
-	D3DXVECTOR2 m_ScorePositions[4] =
+	// 順位ごとの向き
+	D3DXVECTOR3 m_RankRotations[4] =
 	{
-		{	0.56f,	0.33f }, // 1位
-		{	0.44f,	0.43f }, // 2位
-		{	0.64f,	0.48f }, // 3位
-		{	0.74f,	0.55f }  // 4位
+		{ 0.0f, D3DXToRadian(180.0f), 0.0f }, // 1位
+		{ 0.0f, D3DXToRadian(180.0f), 0.0f }, // 2位
+		{ 0.0f, D3DXToRadian(180.0f), 0.0f }, // 3位
+		{ 0.0f, D3DXToRadian(-45.0f), 0.0f }  // 4位
 	};
 
 	// ステートを管理するクラスのインスタンス
