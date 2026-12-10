@@ -330,6 +330,24 @@ void CGame::Update(void)
 	// シーンの更新処理
 	CScene::Update();
 
+	//============================================================
+	// 切断したプレイヤーを削除
+	//============================================================
+	if (network)
+	{
+		uint8_t playerId = 255;
+
+		while (network->ConsumePlayerLeft(playerId))
+		{
+			CPlayer* player = FindPlayerById(playerId);
+
+			if (player)
+			{
+				player->Destroy();
+			}
+		}
+	}
+
 	if (network)
 	{
 		CNetworkManager::PointCircleScoredInfo info{};
