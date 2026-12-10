@@ -124,8 +124,8 @@ private:
 
     // 準備UI
     CGameObject* m_pReadyUI;
-
-    CGameObject* m_ParticleObject;// パーティクル
+    CGameObject* m_ParticleObject;
+    CGameObject* m_pModelParticleObject = nullptr;
 
     D3DXVECTOR3 m_rotDest;          // 目標の向き
     bool        m_bIsMoving;	    // 移動入力フラグ

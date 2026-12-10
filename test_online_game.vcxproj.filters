@@ -738,8 +738,14 @@
     <ClInclude Include="include\TutorialState.h">
       <Filter>ヘッダー ファイル\State</Filter>
     </ClInclude>
-    <ClInclude Include="include\ParticleRenderer3DModel.h">
-      <Filter>ヘッダー ファイル\Particle</Filter>
+    <ClInclude Include="include\Game2.h">
+      <Filter>ヘッダー ファイル\Scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Game3.h">
+      <Filter>ヘッダー ファイル\Scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="include\ModelParticleEmitterComponent.h">
+      <Filter>ヘッダー ファイル\Component\Particle</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -1148,8 +1154,14 @@
     <ClCompile Include="src\TutorialState.cpp">
       <Filter>ソース ファイル\State</Filter>
     </ClCompile>
-    <ClCompile Include="src\ParticleRenderer3DModel.cpp">
-      <Filter>ソース ファイル\Particle</Filter>
+    <ClCompile Include="src\Game2.cpp">
+      <Filter>ソース ファイル\Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Game3.cpp">
+      <Filter>ソース ファイル\Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ModelParticleEmitterComponent.cpp">
+      <Filter>ソース ファイル\Component\Particle</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

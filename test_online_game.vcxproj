@@ -207,6 +207,8 @@
     <ClInclude Include="include\FirstPersonCamera.h" />
     <ClInclude Include="include\FixedCamera.h" />
     <ClInclude Include="include\Game.h" />
+    <ClInclude Include="include\Game2.h" />
+    <ClInclude Include="include\Game3.h" />
     <ClInclude Include="include\GameObject.h" />
     <ClInclude Include="include\GameTime.h" />
     <ClInclude Include="include\GhostObjectComponent.h" />
@@ -233,6 +235,7 @@
     <ClInclude Include="include\MeshResource.h" />
     <ClInclude Include="include\ModelInstancingRenderer.h" />
     <ClInclude Include="include\ModelManager.h" />
+    <ClInclude Include="include\ModelParticleEmitterComponent.h" />
     <ClInclude Include="include\Motion.h" />
     <ClInclude Include="include\MovieCamera.h" />
     <ClInclude Include="include\NetWorkManager.h" />
@@ -245,7 +248,6 @@
     <ClInclude Include="include\ParticleRenderer.h" />
     <ClInclude Include="include\ParticleRenderer2D.h" />
     <ClInclude Include="include\ParticleRenderer3D.h" />
-    <ClInclude Include="include\ParticleRenderer3DModel.h" />
     <ClInclude Include="include\ParticleSizeModule.h" />
     <ClInclude Include="include\ParticleSystem.h" />
     <ClInclude Include="include\ParticleVelocityModule.h" />
@@ -355,6 +357,8 @@
     <ClCompile Include="src\FirstPersonCamera.cpp" />
     <ClCompile Include="src\FixedCamera.cpp" />
     <ClCompile Include="src\Game.cpp" />
+    <ClCompile Include="src\Game2.cpp" />
+    <ClCompile Include="src\Game3.cpp" />
     <ClCompile Include="src\GameObject.cpp" />
     <ClCompile Include="src\GameTime.cpp" />
     <ClCompile Include="src\GhostObjectComponent.cpp" />
@@ -380,6 +384,7 @@
     <ClCompile Include="src\MeshResource.cpp" />
     <ClCompile Include="src\ModelInstancingRenderer.cpp" />
     <ClCompile Include="src\ModelManager.cpp" />
+    <ClCompile Include="src\ModelParticleEmitterComponent.cpp" />
     <ClCompile Include="src\Motion.cpp" />
     <ClCompile Include="src\MovieCamera.cpp" />
     <ClCompile Include="src\NetWorkManager.cpp" />
@@ -387,7 +392,6 @@
     <ClCompile Include="src\ParticleRenderer.cpp" />
     <ClCompile Include="src\ParticleRenderer2D.cpp" />
     <ClCompile Include="src\ParticleRenderer3D.cpp" />
-    <ClCompile Include="src\ParticleRenderer3DModel.cpp" />
     <ClCompile Include="src\ParticleSystem.cpp" />
     <ClCompile Include="src\PauseItemComponent.cpp" />
     <ClCompile Include="src\PauseManager.cpp" />
