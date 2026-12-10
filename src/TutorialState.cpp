@@ -33,24 +33,27 @@
 //=============================================================================
 // 待機状態の開始処理
 //=============================================================================
-void CTutorialWaitState::OnStart(CTutorial* /*pTutorial*/)
+void CTutorialWaitState::OnStart(CTutorial* pTutorial)
 {
-	m_fTime = 3.0f;
+	m_fTime = 4.0f;
 
-	//m_Text = scene->CreateObject();
+	auto tutorial = pTutorial->GetTutorialNameUI();
 
-	//auto uiText = m_Text->AddComponent<CUIComponent>();
-	//auto uiSprite = m_Text->AddComponent<CSpriteRenderComponent>();
+	auto sprite = tutorial->GetComponent<CSpriteRenderComponent>();
 
-	//auto& uiTransform = uiText->GetTransform();
-	//uiTransform.Position = { 0.5f,0.5f };
-	//uiTransform.Scale = { 1.1f,1.1f };
+	if (!sprite)
+	{
+		return;
+	}
 
-	//auto text = m_Text->AddComponent<CUITextComponent>();
-
-	//text->SetText("<orange>チュートリアルを始めます</orange>");
-	//text->ShowAll();
-	//text->SetTypingSpeed(0.05f);
+	sprite->SetIsVisible(true);
+	
+	if (auto animation = tutorial->GetComponent<CUIAnimationComponent>())
+	{
+		animation->PlayAnimation("SlideIn");
+		animation->PlayAnimation("FadeIn");
+		animation->PlayAnimation("FadeOut");
+	}
 }
 //=============================================================================
 // 待機状態の更新処理

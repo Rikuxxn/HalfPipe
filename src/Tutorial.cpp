@@ -52,6 +52,7 @@ CTutorial::CTutorial() :
 	m_pPointUI		(nullptr),
 	m_pTutorialUI	(nullptr),
 	m_pScoreUI		(nullptr),
+	m_pTutorial		(nullptr),
 	m_nReadyCount	(0),
 	m_fCount		(3.0f),
 	m_IsGameStart	(false),
@@ -149,13 +150,13 @@ HRESULT CTutorial::Init(void)
 		score->SetScore(0);
 	}
 
+	// UIアニメーションデータの読み込み
+	auto uiManager = CManager::Instance()->GetUIAnimationManager();
+
 	//-----------------------------------------------------
 	// JSONに保存したUI (「点」 UI)
 	//-----------------------------------------------------
 	{
-		// UIアニメーションデータの読み込み
-		auto uiManager = CManager::Instance()->GetUIAnimationManager();
-
 		if (uiManager)
 		{
 			uiManager->Load("data/UIAnimation/Point.json");
@@ -180,9 +181,6 @@ HRESULT CTutorial::Init(void)
 	// JSONに保存したUI (Back UI)
 	//-----------------------------------------------------
 	{
-		// UIアニメーションデータの読み込み
-		auto uiManager = CManager::Instance()->GetUIAnimationManager();
-
 		if (uiManager)
 		{
 			uiManager->Load("data/UIAnimation/TutorialBack.json");
@@ -217,9 +215,6 @@ HRESULT CTutorial::Init(void)
 	// JSONに保存したUI (Tutorial UI)
 	//-----------------------------------------------------
 	{
-		// UIアニメーションデータの読み込み
-		auto uiManager = CManager::Instance()->GetUIAnimationManager();
-
 		if (uiManager)
 		{
 			uiManager->Load("data/UIAnimation/TutorialUI.json");
@@ -255,6 +250,36 @@ HRESULT CTutorial::Init(void)
 		{
 			anim->Stop();
 			//anim->PlayAnimation("FadeIn");
+		}
+	}
+
+	// 「チュートリアル」 UI
+	{
+		if (uiManager)
+		{
+			uiManager->Load("data/UIAnimation/Tutorial.json");
+		}
+
+		// 登録済みのUIデータを取得
+		UIAnimationData* trickData = uiManager->GetData("Tutorial");
+
+		// UI生成
+		m_pTutorial = CUIFactory::Create(this, *trickData);
+
+		auto tutorialSprite = m_pTutorial->GetComponent<CSpriteRenderComponent>();
+
+		if (tutorialSprite)
+		{
+			tutorialSprite->SetIsVisible(false);
+		}
+
+		// UIアニメーションコンポーネントの取得
+		auto animTutorial = m_pTutorialUI->GetComponent<CUIAnimationComponent>();
+
+		// アニメーション再生
+		if (animTutorial)
+		{
+			animTutorial->Stop();
 		}
 	}
 

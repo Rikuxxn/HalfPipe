@@ -46,6 +46,7 @@ public:
 	CGameObject* GetTutorialUI(void) { return m_pTutorialUI; }
 	CGameObject* GetBackUI(void) { return m_pBackUI; }
 	CGameObject* GetScoreUI(void) { return m_pScoreUI; }
+	CGameObject* GetTutorialNameUI(void) { return m_pTutorial; }
 
 private:
 	std::unique_ptr<CSky> m_pSky;
@@ -61,6 +62,9 @@ private:
 
 	// スコアUI
 	CGameObject* m_pScoreUI;
+
+	// 「チュートリアル」UI
+	CGameObject* m_pTutorial;
 
 	int m_nReadyCount;		// 準備カウント
 	float m_fCount;			// 画面遷移カウント
