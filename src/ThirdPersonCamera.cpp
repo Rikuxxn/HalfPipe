@@ -119,7 +119,7 @@ void CThirdPersonCamera::Update(CameraTransform& transform)
 			D3DXVec3Normalize(&m_JumpCameraDirection, &m_JumpCameraDirection);
 		}
 		moveDirection = m_JumpCameraDirection;
-		m_JumpCameraTime += autoMove->GetSplineDelta();
+		m_JumpCameraTime += autoMove->GetSplineDelta() * deltaTime * 60.0f;
 
 		D3DXVECTOR3 rightDirection(moveDirection.z, 0.0f, -moveDirection.x);
 		D3DXVec3Normalize(&rightDirection, &rightDirection);
