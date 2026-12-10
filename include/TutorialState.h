@@ -26,7 +26,7 @@ class CTutorialWaitState :public StateBase<CTutorial>
 {
 public:
 
-	void OnStart(CTutorial* /*pTutorial*/) override;
+	void OnStart(CTutorial* pTutorial) override;
 	void OnUpdate(CTutorial* /*pTutorial*/) override;
 	void OnExit(CTutorial* /*pTutorial*/) override;
 
