@@ -451,7 +451,7 @@ HRESULT CPlayer::TutorialInit(void)
 		auto throwCmp = AddComponent<CThrowComponent>();
 
 		// Ž©“®ˆÚ“®ƒ|ƒCƒ“ƒg‚Ì“Ç‚Ýž‚Ý
-		autoMove->LoadMovePoint("data/MovePointInfo02.json");
+		autoMove->LoadMovePoint("data/MovePointInfo03.json");
 
 		// Å‰‚ÍŽ©“®ˆÚ“®’âŽ~
 		autoMove->StopAutoMove();
@@ -621,7 +621,7 @@ HRESULT CPlayer::TutorialInit(void)
 			modelEmitter->LifeTimeMax = 35.0f;
 			modelEmitter->SizeMin = 0.25f;
 			modelEmitter->SizeMax = 0.4f;
-			modelEmitter->Color = { 0.7f, 0.9f, 1.0f, 1.0f };
+			modelEmitter->Color = { 1.0f, 0.0f, 0.0f, 1.0f };
 
 			auto modelVelocity = modelEmitter->AddModule<CParticleVelocityModule>();
 			modelVelocity->VelocityMin = { -1.5f, 0.5f, -1.5f };
@@ -636,7 +636,7 @@ HRESULT CPlayer::TutorialInit(void)
 
 			auto modelColor = modelEmitter->AddModule<CParticleColorModule>();
 			modelColor->StartColor = { 0.7f, 0.9f, 1.0f, 1.0f };
-			modelColor->EndColor = { 0.7f, 0.9f, 1.0f, 0.0f };
+			modelColor->EndColor = { 1.0f, 0.0f, 0.0f, 0.0f };
 		}
 	}
 
