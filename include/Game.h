@@ -78,6 +78,7 @@ private:
 	bool m_IsGameStart;
 	float m_fMovieEndWait = 2.0f;
 	bool m_IsCameraReadyAfterMovie = false;
+	bool m_IsOtherPlayersVisible = false;
 };
 
 #endif

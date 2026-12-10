@@ -348,6 +348,26 @@ void CGame::Update(void)
 	// シーンの更新処理
 	CScene::Update();
 
+	if (m_IsCameraReadyAfterMovie && !m_IsOtherPlayersVisible)
+	{
+		auto players = FindGameObjects<CPlayer>();
+		for (auto player : players)
+		{
+			if (!player || player->IsLocalPlayer())
+			{
+				continue;
+			}
+
+			auto character = player->GetComponent<CCharacterComponent>();
+			if (character)
+			{
+				character->SetAlpha(0.45f);
+			}
+		}
+
+		m_IsOtherPlayersVisible = true;
+	}
+
 	if (network)
 	{
 		CNetworkManager::PointCircleScoredInfo info{};
@@ -631,7 +651,7 @@ void CGame::SpawnPlayer(uint8_t playerId)
 
 	if (!isLocal)
 	{
-		character->SetAlpha(0.45f);
+		character->SetAlpha(0.0f);
 	}
 
 	player->Init();
