@@ -888,8 +888,8 @@ void CNetworkManager::SendJoinRequest(D3DXVECTOR3 pos,D3DXVECTOR3 rot)
 	packet.spawnZ = pos.z;
 
 	packet.spawnRotX = rot.x;
-	packet.spawnRotY = rot.x;
-	packet.spawnRotZ = rot.x;
+	packet.spawnRotY = rot.y;
+	packet.spawnRotZ = rot.z;
 
 	ENetPacket* enetPacket =
 		enet_packet_create(
