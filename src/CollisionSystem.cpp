@@ -209,36 +209,36 @@ void CCollisionSystem::UpdateCollisionEvents(const HitMap& currentHits)
 		}
 	}
 
-	//---------------------------------
-	// Exit
-	//---------------------------------
+	////---------------------------------
+	//// Exit
+	////---------------------------------
 
-	for (auto& pair : m_PreviousHits)
-	{
-		CGameObject* owner = pair.first;
+	//for (auto& pair : m_PreviousHits)
+	//{
+	//	CGameObject* owner = pair.first;
 
-		if (!owner || owner->IsDestroy())
-		{
-			continue;
-		}
+	//	if (!owner || owner->IsDestroy())
+	//	{
+	//		continue;
+	//	}
 
-		for (auto other : pair.second)
-		{
-			if (!other || other->IsDestroy())
-			{
-				continue;
-			}
+	//	for (auto other : pair.second)
+	//	{
+	//		if (!other || other->IsDestroy())
+	//		{
+	//			continue;
+	//		}
 
-			auto currentItr = currentHits.find(owner);
+	//		auto currentItr = currentHits.find(owner);
 
-			if (currentItr == currentHits.end() ||
-				currentItr->second.find(other)
-				== currentItr->second.end())
-			{
-				owner->OnCollisionExit(other);
-			}
-		}
-	}
+	//		if (currentItr == currentHits.end() ||
+	//			currentItr->second.find(other)
+	//			== currentItr->second.end())
+	//		{
+	//			owner->OnCollisionExit(other);
+	//		}
+	//	}
+	//}
 }
 
 //=============================================================================
@@ -283,33 +283,33 @@ void CCollisionSystem::UpdateTriggerEvents(const HitMap& currentHits)
 		}
 	}
 
-	//---------------------------------
-	// Exit
-	//---------------------------------
+	////---------------------------------
+	//// Exit
+	////---------------------------------
 
-	for (auto& pair : m_PreviousTriggerHits)
-	{
-		CGameObject* owner = pair.first;
+	//for (auto& pair : m_PreviousTriggerHits)
+	//{
+	//	CGameObject* owner = pair.first;
 
-		if (!owner || owner->IsDestroy())
-		{
-			continue;
-		}
+	//	if (!owner || owner->IsDestroy())
+	//	{
+	//		continue;
+	//	}
 
-		for (auto other : pair.second)
-		{
-			if (!other || other->IsDestroy())
-			{
-				continue;
-			}
+	//	for (auto other : pair.second)
+	//	{
+	//		if (!other || other->IsDestroy())
+	//		{
+	//			continue;
+	//		}
 
-			auto currentItr = currentHits.find(owner);
+	//		auto currentItr = currentHits.find(owner);
 
-			if (currentItr == currentHits.end() ||
-				currentItr->second.find(other) == currentItr->second.end())
-			{
-				owner->OnTriggerExit(other);
-			}
-		}
-	}
+	//		if (currentItr == currentHits.end() ||
+	//			currentItr->second.find(other) == currentItr->second.end())
+	//		{
+	//			owner->OnTriggerExit(other);
+	//		}
+	//	}
+	//}
 }
