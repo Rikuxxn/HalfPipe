@@ -219,6 +219,9 @@ HRESULT CConnect::Init(void)
 	color->StartColor = { 1, 1, 1, 1 };
 	color->EndColor = { 1, 1, 1, 0 };
 
+	// 一回サーバーから切断する
+	CManager::Instance()->GetNetworkManager()->Disconnect();
+
 	//=====================================
 	// サーバーへ接続
 	//=====================================
