@@ -255,7 +255,7 @@ private:
 
     bool m_Jump;
 
-    static constexpr float DELTA_JUMP = 0.008f;
+    static constexpr float DELTA_JUMP = 0.006f;
 
     CJumpTiming::TIMING m_Timing;
 
