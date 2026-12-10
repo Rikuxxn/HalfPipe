@@ -186,7 +186,7 @@ void CResult::Update(void)
 	CInputJoypad* pJoypad = CManager::Instance()->GetInput()->GetJoypad();		// ゲームパッドの入力取得
 	CFade* pFade = CManager::Instance()->GetFade();
 
-	if (pFade->GetFade() == CFade::FADE_NONE && 
+	if (pFade->GetFade() == CFade::FADE_NONE && m_IsRankRevealStarted &&
 		(pKeyboard->GetTrigger(DIK_RETURN) || pJoypad->GetTrigger(CInputJoypad::JOYKEY_A)))
 	{
 		// タイトル画面に移行
