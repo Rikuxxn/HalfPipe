@@ -278,6 +278,17 @@ void CTitle::Update(void)
 	if (m_GameStartedWarningState != 0)
 	{
 		m_GameStartedWarningTimer += deltaTime;
+		m_ServerStatusPollTimer += deltaTime;
+		if (m_ServerStatusPollTimer >= 2.0f)
+		{
+			m_ServerStatusPollTimer = 0.0f;
+			if (network && !network->IsServerGameInProgress())
+			{
+				m_ConnectAfterWarning = true;
+				m_GameStartedWarningState = 2;
+				m_GameStartedWarningTimer = 0.0f;
+			}
+		}
 		if (warningUI)
 		{
 			if (m_GameStartedWarningState == 1)
@@ -301,6 +312,12 @@ void CTitle::Update(void)
 					if (warningSprite) warningSprite->SetIsVisible(false);
 					m_GameStartedWarningState = 0;
 					m_GameStartedWarningTimer = 0.0f;
+					m_ServerStatusPollTimer = 0.0f;
+					if (m_ConnectAfterWarning)
+					{
+						m_ConnectAfterWarning = false;
+						pFade->StartFadeOut(Mode::Connect);
+					}
 				}
 			}
 		}
@@ -322,6 +339,8 @@ void CTitle::Update(void)
 	{
 		m_GameStartedWarningState = 1;
 		m_GameStartedWarningTimer = 0.0f;
+		m_ServerStatusPollTimer = 0.0f;
+		m_ConnectAfterWarning = false;
 		if (warningUI) warningUI->SetAlpha(0.0f);
 		if (warningSprite) warningSprite->SetIsVisible(true);
 		return;

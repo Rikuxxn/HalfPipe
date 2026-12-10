@@ -457,6 +457,7 @@ void CNetworkManager::Disconnect(void)
     m_IsJoined = false;
     m_IsGameReady = false;
     m_IsGameFinish = false;
+    m_IsGameInProgress = false;
 	m_IsTutorialSkipped = false;
 
     m_LocalPlayerId = 255;
@@ -826,6 +827,7 @@ void CNetworkManager::OnDisconnect(ENetPeer* peer)
 	m_IsJoined = false;
 	m_IsGameReady = false;
 	m_IsGameFinish = false;
+	m_IsGameInProgress = false;
 	m_IsTutorialSkipped = false;
 
 	// ローカルプレイヤーIDを初期化
