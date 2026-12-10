@@ -16,7 +16,6 @@
 #include "ShaderManager.h"
 #include "ParticleRenderer2D.h"
 #include "ParticleRenderer3D.h"
-#include "ParticleRenderer3DModel.h"
 
 
 //=============================================================================
@@ -99,7 +98,7 @@ void CParticleEmitterComponent::Draw(void)
             GetTexture(),
             GetShader());
     }
-    else if(Space == ParticleSpace::Space3D)
+    else
     {
         // 3Dパーティクルの描画
         auto particleRenderer3D = CManager::Instance()->GetParticleRenderer3D();
@@ -110,20 +109,6 @@ void CParticleEmitterComponent::Draw(void)
         }
 
         particleRenderer3D->Draw(
-            m_Particles,
-            GetTexture(),
-            GetShader());
-    }
-    else if (Space == ParticleSpace::Space3DModel)
-    {
-        auto particleRenderer3DModel = CManager::Instance()->GetParticleRenderer3DModel();
-
-        if (particleRenderer3DModel == nullptr)
-        {
-            return;
-        }
-
-        particleRenderer3DModel->Draw(
             m_Particles,
             GetTexture(),
             GetShader());

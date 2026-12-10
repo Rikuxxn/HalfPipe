@@ -24,7 +24,6 @@ class CFade;
 class CDebugRenderer;
 class CParticleRenderer2D;
 class CParticleRenderer3D;
-class CParticleRenderer3DModel;
 class CShaderManager;
 class CTimeSystem;
 class CStageManager;
@@ -61,7 +60,6 @@ private:
 	std::unique_ptr<CDebugRenderer>						 m_pDebugRenderer;
 	std::unique_ptr<CParticleRenderer2D>				 m_pParticleRenderer2D;
 	std::unique_ptr<CParticleRenderer3D>				 m_pParticleRenderer3D;
-	std::unique_ptr<CParticleRenderer3DModel>			 m_pParticleRenderer3DModel;
 	std::unique_ptr<CShaderManager>						 m_pShaderManager;
 	std::unique_ptr<CTimeSystem>						 m_pTimeSystem;
 	std::unique_ptr<CStageManager>						 m_pStageManager;
@@ -119,7 +117,6 @@ public:
 	CDebugRenderer*			  GetDebugRenderer			(void);
 	CParticleRenderer2D*	  GetParticleRenderer2D		(void);
 	CParticleRenderer3D*	  GetParticleRenderer3D		(void);
-	CParticleRenderer3DModel* GetParticleRenderer3DModel(void);
 	CShaderManager*			  GetShaderManager			(void);
 	CTimeSystem*			  GetTimeSystem				(void);
 	CStageManager*			  GetStageManager			(void);

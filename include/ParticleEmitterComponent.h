@@ -41,8 +41,7 @@ enum class ParticleSpawnShape
 enum class ParticleSpace
 {
     Space2D,
-    Space3D,
-    Space3DModel
+    Space3D
 };
 
 //*****************************************************************************
