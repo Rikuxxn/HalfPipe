@@ -23,6 +23,7 @@
 #include "Sound.h"
 #include "ParticleRenderer2D.h"
 #include "ParticleRenderer3D.h"
+#include "ParticleRenderer3DModel.h"
 #include "ShaderManager.h"
 #include "imguimaneger.h"
 #include "TimeSystem.h"
@@ -147,6 +148,15 @@ HRESULT CManager::Init(HINSTANCE hInstance, HWND hWnd)
 
 	// パーティクルレンダラー3Dの初期化処理
 	if (FAILED(m_pParticleRenderer3D->Init()))
+	{
+		return E_FAIL;
+	}
+
+	// パーティクルレンダラー3Dモデルの生成
+	m_pParticleRenderer3DModel = std::make_unique<CParticleRenderer3DModel>();
+
+	// パーティクルレンダラー3Dの初期化処理
+	if (FAILED(m_pParticleRenderer3DModel->Init()))
 	{
 		return E_FAIL;
 	}
@@ -658,6 +668,12 @@ CParticleRenderer2D* CManager::GetParticleRenderer2D(void)
 CParticleRenderer3D* CManager::GetParticleRenderer3D(void)
 {
 	return m_pParticleRenderer3D.get();
+}
+
+// 3Dモデルパーティクルレンダラーの取得
+CParticleRenderer3DModel* CManager::GetParticleRenderer3DModel(void)
+{
+	return m_pParticleRenderer3DModel.get();
 }
 
 // シェーダーマネージャーの取得
