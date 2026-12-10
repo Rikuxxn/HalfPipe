@@ -58,6 +58,7 @@ public:
 	// LANì‡ÇÃServerÇíTÇµÇƒê⁄ë±
 	//============================================================ 
 	bool FindLANServer(uint16_t port);
+	bool IsServerGameInProgress(void) const;
 
 	//============================================================ 
 	// çXêV 
@@ -76,6 +77,8 @@ public:
 	bool	IsConnected				(void) const { return m_IsConnected; }
 	bool	IsGameReady				(void) const { return m_IsGameReady; }
 	bool	IsGameFinish			(void) const { return m_IsGameFinish; }
+	bool	IsGameInProgress		(void) const { return m_IsGameInProgress; }
+	void SetGameInProgress(bool active) { m_IsGameInProgress = active; }
 	bool	ConsumePlayerLeft		(uint8_t& playerId);
 	uint8_t GetLocalPlayerId		(void) const { return m_LocalPlayerId; } 
 
@@ -138,6 +141,7 @@ private:
 	bool						m_IsJoined;
 	bool						m_IsGameReady;
 	bool						m_IsGameFinish;
+	bool						m_IsGameInProgress = false;
 	bool						m_IsTutorialSkipped;
 	bool						m_HasPlayerLeft;
 	bool						m_PlayerReady[Network::MAX_PLAYERS] = {};

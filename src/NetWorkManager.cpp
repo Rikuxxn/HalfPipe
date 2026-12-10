@@ -91,7 +91,8 @@ void CNetworkManager::Uninit(void)
 // 接続
 //=============================================================================
 bool CNetworkManager::Connect(const char* addressString, uint16_t port)
-{ 
+{
+	m_IsGameInProgress = false;
 	if (m_Host)
 	{
 		return false;
@@ -344,6 +345,67 @@ bool CNetworkManager::FindLANServer(uint16_t port)
 //=============================================================================
 // サーバーから切断
 //=============================================================================
+
+bool CNetworkManager::IsServerGameInProgress(void) const
+{
+	SOCKET socketHandle = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+	if (socketHandle == INVALID_SOCKET)
+	{
+		return false;
+	}
+
+	BOOL broadcastEnable = TRUE;
+	setsockopt(
+		socketHandle,
+		SOL_SOCKET,
+		SO_BROADCAST,
+		reinterpret_cast<const char*>(&broadcastEnable),
+		sizeof(broadcastEnable));
+
+	DWORD timeout = 300;
+	setsockopt(
+		socketHandle,
+		SOL_SOCKET,
+		SO_RCVTIMEO,
+		reinterpret_cast<const char*>(&timeout),
+		sizeof(timeout));
+
+	sockaddr_in broadcastAddress{};
+	broadcastAddress.sin_family = AF_INET;
+	broadcastAddress.sin_port = htons(22335);
+	broadcastAddress.sin_addr.s_addr = htonl(INADDR_BROADCAST);
+
+	const char* request = "RIKU_GAME_STATUS";
+	const int sendResult = sendto(
+		socketHandle,
+		request,
+		static_cast<int>(strlen(request)),
+		0,
+		reinterpret_cast<sockaddr*>(&broadcastAddress),
+		sizeof(broadcastAddress));
+
+	char response[64]{};
+	int addressSize = sizeof(sockaddr_in);
+	sockaddr_in serverAddress{};
+	const int receiveResult = sendResult == SOCKET_ERROR
+		? SOCKET_ERROR
+		: recvfrom(
+			socketHandle,
+			response,
+			static_cast<int>(sizeof(response) - 1),
+			0,
+			reinterpret_cast<sockaddr*>(&serverAddress),
+			&addressSize);
+
+	closesocket(socketHandle);
+	if (receiveResult == SOCKET_ERROR)
+	{
+		return false;
+	}
+
+	response[receiveResult] = '\0';
+	return strcmp(response, "RIKU_GAME_SERVER_BUSY") == 0;
+}
 void CNetworkManager::Disconnect(void)
 {
     if (m_Host)
@@ -653,6 +715,7 @@ void CNetworkManager::OnReceive( ENetPeer* peer, ENetPacket* packet)
 
 		// ゲーム開始通知を受信
 		m_IsGameReady = true;
+		m_IsGameInProgress = true;
 
 		std::printf("[Network] ゲーム開始\n");
 	}
@@ -665,6 +728,7 @@ void CNetworkManager::OnReceive( ENetPeer* peer, ENetPacket* packet)
 
 		// ゲーム終了通知を受信
 		m_IsGameFinish = true;
+		m_IsGameInProgress = false;
 
 		std::printf("[Network] ゲーム終了\n");
 	}
@@ -989,6 +1053,7 @@ bool CNetworkManager::ConsumePlayerLeft(uint8_t& playerId)
 //=============================================================================
 void CNetworkManager::ResetGameSession(void)
 {
+	m_IsGameInProgress = false;
 	// ゲーム状態
 	m_IsGameReady = false;
 	m_IsGameFinish = false;

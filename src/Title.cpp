@@ -9,6 +9,7 @@
 // インクルードファイル
 //*****************************************************************************
 #include "Title.h"
+#include <algorithm>
 #include "Input.h"
 #include "Manager.h"
 #include "Parameter.h"
@@ -45,6 +46,7 @@
 #include "UIAnimationComponent.h"
 #include "TimeSystem.h"
 #include "NetWorkManager.h"
+#include "UIComponent.h"
 #include "DepthOfField.h"
 
 
@@ -179,6 +181,16 @@ HRESULT CTitle::Init(void)
 	}
 
 	// 一回サーバーから切断する
+	m_pGameStartedWarningUI = CreateObject<CGameObject>();
+	m_pGameStartedWarningUI->SetTag("GameStartedWarningUI");
+	auto warningUI = m_pGameStartedWarningUI->AddComponent<CUIComponent>();
+	warningUI->SetPosition({ 0.5f, 0.5f });
+	warningUI->SetScale({ 0.0020f, 0.0011f });
+	warningUI->SetAlpha(0.0f);
+	auto warningSprite = m_pGameStartedWarningUI->AddComponent<CSpriteRenderComponent>();
+	warningSprite->SetLayer(RenderLayer::UI);
+	warningSprite->SetTexture("data/TEXTURE/Add_2.png");
+	warningSprite->SetIsVisible(false);
 	CManager::Instance()->GetNetworkManager()->Disconnect();
 
 	// カメラの取得
@@ -258,24 +270,67 @@ void CTitle::Update(void)
 //	}
 //#endif
 
-#ifdef _DEBUG
-	if (pFade->GetFade() == CFade::FADE_NONE && 
-		(pKeyboard->GetTrigger(DIK_RETURN) || pJoypad->GetTrigger(CInputJoypad::JOYKEY_A)))
-	{
-		// 決定SE
-		CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::ENTER);
+	auto network = CManager::Instance()->GetNetworkManager();
+	auto warningUI = m_pGameStartedWarningUI ? m_pGameStartedWarningUI->GetComponent<CUIComponent>() : nullptr;
+	auto warningSprite = m_pGameStartedWarningUI ? m_pGameStartedWarningUI->GetComponent<CSpriteRenderComponent>() : nullptr;
+	const float deltaTime = CManager::Instance()->GetTimeSystem()->GetDeltaTime();
 
-		// 接続画面に移行
-		pFade->StartFadeOut(Mode::Connect);
-	}
-#else
-	if (pFade->GetFade() == CFade::FADE_NONE &&
-		(pJoypad->GetAnyTrigger() || pKeyboard->GetAnyKeyTrigger()))
+	if (m_GameStartedWarningState != 0)
 	{
-		// 接続画面に移行
-		pFade->StartFadeOut(Mode::Connect);
+		m_GameStartedWarningTimer += deltaTime;
+		if (warningUI)
+		{
+			if (m_GameStartedWarningState == 1)
+			{
+				const float t = std::min(m_GameStartedWarningTimer / WARNING_FADE_DURATION, 1.0f);
+				warningUI->SetAlpha(CEasing::EaseOutCubic(t));
+				if (m_GameStartedWarningTimer >= WARNING_INPUT_DELAY &&
+					(pKeyboard->GetAnyKeyTrigger() || pJoypad->GetAnyTrigger()))
+				{
+					m_GameStartedWarningState = 2;
+					m_GameStartedWarningTimer = 0.0f;
+				}
+			}
+			else
+			{
+				const float t = std::min(m_GameStartedWarningTimer / WARNING_FADE_DURATION, 1.0f);
+				warningUI->SetAlpha(1.0f - CEasing::EaseInCubic(t));
+				if (t >= 1.0f)
+				{
+					warningUI->SetAlpha(0.0f);
+					if (warningSprite) warningSprite->SetIsVisible(false);
+					m_GameStartedWarningState = 0;
+					m_GameStartedWarningTimer = 0.0f;
+				}
+			}
+		}
+		return;
 	}
+
+#ifdef _DEBUG
+	const bool startPressed = pKeyboard->GetTrigger(DIK_RETURN) || pJoypad->GetTrigger(CInputJoypad::JOYKEY_A);
+#else
+	const bool startPressed = pJoypad->GetAnyTrigger() || pKeyboard->GetAnyKeyTrigger();
 #endif
+
+	if (pFade->GetFade() != CFade::FADE_NONE || !startPressed)
+	{
+		return;
+	}
+
+	if (network && (network->IsGameInProgress() || network->IsServerGameInProgress()))
+	{
+		m_GameStartedWarningState = 1;
+		m_GameStartedWarningTimer = 0.0f;
+		if (warningUI) warningUI->SetAlpha(0.0f);
+		if (warningSprite) warningSprite->SetIsVisible(true);
+		return;
+	}
+
+#ifdef _DEBUG
+	CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::ENTER);
+#endif
+	pFade->StartFadeOut(Mode::Connect);
 }
 
 //=============================================================================

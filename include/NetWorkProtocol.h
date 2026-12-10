@@ -48,6 +48,7 @@ namespace Network
 	enum class JoinRejectReason : uint8_t
 	{
 		ServerFull = 0,
+		GameInProgress,
 		AlreadyJoined
 	};
 

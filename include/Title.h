@@ -42,6 +42,12 @@ private:
 
 	// TitleLogo UI
 	CGameObject* m_pTitleLogoUI;
+
+	CGameObject* m_pGameStartedWarningUI = nullptr;
+	int m_GameStartedWarningState = 0;
+	float m_GameStartedWarningTimer = 0.0f;
+	static constexpr float WARNING_FADE_DURATION = 0.3f;
+	static constexpr float WARNING_INPUT_DELAY = 1.0f;
 };
 
 #endif
