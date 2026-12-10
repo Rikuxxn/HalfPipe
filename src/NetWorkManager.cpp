@@ -887,9 +887,9 @@ void CNetworkManager::SendJoinRequest(D3DXVECTOR3 pos,D3DXVECTOR3 rot)
 	packet.spawnY = pos.y;
 	packet.spawnZ = pos.z;
 
-	packet.spawnRotX = D3DXToRadian(rot.x);
-	packet.spawnRotY = D3DXToRadian(rot.y);
-	packet.spawnRotZ = D3DXToRadian(rot.z);
+	packet.spawnRotX = rot.x;
+	packet.spawnRotY = rot.x;
+	packet.spawnRotZ = rot.x;
 
 	ENetPacket* enetPacket =
 		enet_packet_create(
