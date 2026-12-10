@@ -105,8 +105,8 @@ HRESULT CGame::Init(void)
 	m_pSky = std::make_unique<CSky>();
 	m_pSky->Init();
 
-	auto DoF = std::make_unique<CDepthOfField>();
-	DoF->Init();
+	//auto DoF = std::make_unique<CDepthOfField>();
+	//DoF->Init();
 
 	// ジャンプタイミングUIの生成
 	auto jump = CreateObject<CJumpTiming>();
