@@ -380,6 +380,24 @@ void CTutorial::Update(void)
 	//		}
 	//	}
 	//}
+	
+	//============================================================
+	// 切断したプレイヤーを削除
+	//============================================================
+	if (network)
+	{
+		uint8_t playerId = 255;
+
+		while (network->ConsumePlayerLeft(playerId))
+		{
+			CPlayer* player = FindPlayerById(playerId);
+
+			if (player)
+			{
+				player->Destroy();
+			}
+		}
+	}
 
 	//============================================================
 	// 参加プレイヤー全員がスキップ待ちになったらゲーム開始

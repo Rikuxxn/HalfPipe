@@ -245,6 +245,7 @@
     <ClInclude Include="include\ParticleRenderer.h" />
     <ClInclude Include="include\ParticleRenderer2D.h" />
     <ClInclude Include="include\ParticleRenderer3D.h" />
+    <ClInclude Include="include\ParticleRenderer3DModel.h" />
     <ClInclude Include="include\ParticleSizeModule.h" />
     <ClInclude Include="include\ParticleSystem.h" />
     <ClInclude Include="include\ParticleVelocityModule.h" />
@@ -386,6 +387,7 @@
     <ClCompile Include="src\ParticleRenderer.cpp" />
     <ClCompile Include="src\ParticleRenderer2D.cpp" />
     <ClCompile Include="src\ParticleRenderer3D.cpp" />
+    <ClCompile Include="src\ParticleRenderer3DModel.cpp" />
     <ClCompile Include="src\ParticleSystem.cpp" />
     <ClCompile Include="src\PauseItemComponent.cpp" />
     <ClCompile Include="src\PauseManager.cpp" />

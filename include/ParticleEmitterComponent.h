@@ -42,6 +42,7 @@ enum class ParticleSpace
 {
     Space2D,
     Space3D,
+    Space3DModel
 };
 
 //*****************************************************************************

@@ -738,6 +738,9 @@
     <ClInclude Include="include\TutorialState.h">
       <Filter>ヘッダー ファイル\State</Filter>
     </ClInclude>
+    <ClInclude Include="include\ParticleRenderer3DModel.h">
+      <Filter>ヘッダー ファイル\Particle</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="imgui\imgui.cpp">
@@ -1144,6 +1147,9 @@
     </ClCompile>
     <ClCompile Include="src\TutorialState.cpp">
       <Filter>ソース ファイル\State</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ParticleRenderer3DModel.cpp">
+      <Filter>ソース ファイル\Particle</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
