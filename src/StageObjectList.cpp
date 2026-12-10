@@ -1435,14 +1435,14 @@ void CPointCircleBlock::OnTriggerEnter(CGameObject* other)
 		return;
 	}
 
-	// すでに得点済みなら処理しない
-	if (m_IsScored)
-	{
-		return;
-	}
+	//// すでに得点済みなら処理しない
+	//if (m_IsScored)
+	//{
+	//	return;
+	//}
 
-	// 得点済みにする
-	m_IsScored = true;
+	//// 得点済みにする
+	//m_IsScored = true;
 
 	auto scene = CManager::Instance()->GetSceneManager()->GetScene();
 	auto scoreTransform = GetComponent<CTransformComponent>();
