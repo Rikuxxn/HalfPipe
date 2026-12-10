@@ -594,7 +594,7 @@ void CConnect::SpawnPlayer(uint8_t playerId)
 
 	transform->Position = GetSpawnPosition(playerId);
 
-	transform->Rotation = { 0.0f, D3DXToRadian(180.0f), 0.0f };
+	transform->SetRotation({ 0.0f, D3DXToRadian(180.0f), 0.0f });
 
 	// キャラクター
 	auto character = player->AddComponent<CCharacterComponent>();

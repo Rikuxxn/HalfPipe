@@ -606,7 +606,7 @@ void CTutorial::SpawnPlayer(uint8_t playerId)
 		-1998.0f
 	};
 
-	transform->Rotation = { 0.0f, D3DXToRadian(180.0f), 0.0f };
+	transform->SetRotation({ 0.0f, D3DXToRadian(180.0f), 0.0f });
 
 	// キャラクター
 	auto character = player->AddComponent<CCharacterComponent>();

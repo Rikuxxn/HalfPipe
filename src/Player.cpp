@@ -801,10 +801,20 @@ void CPlayer::Update(void)
 			{
 				m_NetworkSendTimer = 0.0f;
 
+				D3DXQUATERNION networkQuaternion = transform->Quaternion;
+				if (!transform->UseQuaternion)
+				{
+					D3DXQuaternionRotationYawPitchRoll(
+						&networkQuaternion,
+						transform->Rotation.y,
+						transform->Rotation.x,
+						transform->Rotation.z
+					);
+				}
 				network->SendPlayerTransform(
 					transform->Position,
 					transform->Rotation,
-					transform->Quaternion
+					networkQuaternion
 				);
 			}
 		}
@@ -1477,7 +1487,17 @@ void CPlayer::SendPlayerTransform(void)
 		return;
 	}
 
-	network->SendPlayerTransform(transform->Position, transform->Rotation, transform->Quaternion);
+	D3DXQUATERNION networkQuaternion = transform->Quaternion;
+	if (!transform->UseQuaternion)
+	{
+		D3DXQuaternionRotationYawPitchRoll(
+			&networkQuaternion,
+			transform->Rotation.y,
+			transform->Rotation.x,
+			transform->Rotation.z
+		);
+	}
+	network->SendPlayerTransform(transform->Position, transform->Rotation, networkQuaternion);
 }
 
 //=============================================================================
