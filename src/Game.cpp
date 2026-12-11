@@ -341,6 +341,10 @@ void CGame::Update(void)
 			if (player)
 			{
 				player->Destroy();
+				if (m_nReadyCount > 0)
+				{
+					--m_nReadyCount;
+				}
 			}
 		}
 	}

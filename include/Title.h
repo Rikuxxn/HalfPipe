@@ -46,8 +46,6 @@ private:
 	CGameObject* m_pGameStartedWarningUI = nullptr;
 	int m_GameStartedWarningState = 0;
 	float m_GameStartedWarningTimer = 0.0f;
-	float m_ServerStatusPollTimer = 0.0f;
-	bool m_ConnectAfterWarning = false;
 	static constexpr float WARNING_FADE_DURATION = 0.3f;
 	static constexpr float WARNING_INPUT_DELAY = 1.0f;
 };

@@ -420,6 +420,23 @@ void CConnect::Update(void)
 		}
 	}
 
+	if (network)
+	{
+		for (uint8_t playerId : network->GetActivePlayerIds())
+		{
+			if (playerId == network->GetLocalPlayerId())
+			{
+				continue;
+			}
+
+			CPlayer* player = FindPlayerById(playerId);
+			if (player)
+			{
+				player->SetReady(network->IsPlayerReady(playerId));
+			}
+		}
+	}
+
 	if (!network)
 	{
 		return;

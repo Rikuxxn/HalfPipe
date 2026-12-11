@@ -753,6 +753,8 @@ void CNetworkManager::OnReceive( ENetPeer* peer, ENetPacket* packet)
 	
 		// ó‘ÔƒLƒƒƒbƒVƒ…‚ğ–³Œø‰»
 		m_HasPlayerState[playerId] = false;
+		m_PlayerReady[playerId] = false;
+		m_PlayerSkipWaiting[playerId] = false;
 	
 		char debugMsg[256];
 
