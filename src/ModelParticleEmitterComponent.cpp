@@ -18,6 +18,8 @@
 #include "Random.h"
 #include "MathConstants.h"
 
+using namespace MathConst;
+
 
 //=============================================================================
 // コンストラクタ
@@ -223,19 +225,19 @@ D3DXVECTOR3 CModelParticleEmitterComponent::SpawnPosition(void) const
 		return { 0.0f, 0.0f, 0.0f };
 	case ParticleSpawnShape::Box:
 		return {
-			CRandom::RandF(-BoxSize.x * 0.5f, BoxSize.x * 0.5f),
-			CRandom::RandF(-BoxSize.y * 0.5f, BoxSize.y * 0.5f),
-			CRandom::RandF(-BoxSize.z * 0.5f, BoxSize.z * 0.5f)
+			CRandom::RandF(-BoxSize.x * HALF, BoxSize.x * HALF),
+			CRandom::RandF(-BoxSize.y * HALF, BoxSize.y * HALF),
+			CRandom::RandF(-BoxSize.z * HALF, BoxSize.z * HALF)
 		};
 	case ParticleSpawnShape::Circle:
 	{
-		const float angle = CRandom::RandF(0.0f, D3DX_PI * 2.0f);
+		const float angle = CRandom::RandF(0.0f, D3DX_PI * F_DOUBLE);
 		const float radius = CRandom::RandF(0.0f, Radius);
 		return { cosf(angle) * radius, 0.0f, sinf(angle) * radius };
 	}
 	case ParticleSpawnShape::Sphere:
 	{
-		const float theta = CRandom::RandF(0.0f, D3DX_PI * 2.0f);
+		const float theta = CRandom::RandF(0.0f, D3DX_PI * F_DOUBLE);
 		const float phi = CRandom::RandF(0.0f, D3DX_PI);
 		const float radius = CRandom::RandF(0.0f, Radius);
 		return {
