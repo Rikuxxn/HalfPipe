@@ -871,7 +871,7 @@ void CPlayer::Update(void)
 	//============================================================
 	if (m_IsLocalPlayer)
 	{
-		if (network && network->IsConnected())
+		if (network && network->IsConnected() && network->IsJoined())
 		{
 			// ˆê’èŠÔŠu‚ÅˆÊ’u‚ğ‘—M
 			m_NetworkSendTimer += dt;

@@ -474,7 +474,17 @@ void CNetworkManager::Disconnect(void)
 		m_PlayerSkipWaiting[i] = false;
     }
 
-    OutputDebugStringA("[Network] サーバーから切断しました\n");
+    m_ActivePlayerIds.clear();
+	m_HasPlayerLeft = false;
+	m_LeftPlayerId = 255;
+	 m_PlayerScores.clear();
+	m_IsPlayerScoresReceived = false;
+	 while (!m_PlayerReadyQueue.empty()) m_PlayerReadyQueue.pop();
+	while (!m_PlayerLeftQueue.empty()) m_PlayerLeftQueue.pop();
+	 while (!m_PlayerSkipQueue.empty()) m_PlayerSkipQueue.pop();
+	 while (!m_PointCircleScoredQueue.empty()) m_PointCircleScoredQueue.pop();
+
+	OutputDebugStringA("[Network] サーバーから切断しました\n");
 }
 
 //=============================================================================
@@ -579,44 +589,36 @@ void CNetworkManager::OnReceive( ENetPeer* peer, ENetPacket* packet)
 			return;
 		}
 
-		// 今回のスナップショットに含まれるプレイヤーだけ有効にする
 		std::memset(m_HasPlayerState, 0, sizeof(m_HasPlayerState));
-
-		// 参加プレイヤー一覧を更新
 		m_ActivePlayerIds.clear();
 
 		for (uint8_t i = 0; i < snapshot.playerCount; ++i)
 		{
 			const Network::PlayerState& state = snapshot.players[i];
-
 			if (state.playerId >= Network::MAX_PLAYERS)
 			{
 				continue;
 			}
-
 			m_PlayerStates[state.playerId] = state;
 			m_HasPlayerState[state.playerId] = true;
-
-			// 参加プレイヤーIDを追加
 			m_ActivePlayerIds.push_back(state.playerId);
 		}
 	}
 	else if (header.type == Network::PacketType::JoinAccepted)
 	{
-		if (packet->dataLength <sizeof(Network::JoinAcceptedPacket))
+		if (packet->dataLength < sizeof(Network::JoinAcceptedPacket))
 		{
 			return;
 		}
 
 		Network::JoinAcceptedPacket response{};
-
-		std::memcpy(
-			&response,
-			packet->data,
-			sizeof(response)
-		);
-
+		std::memcpy(&response, packet->data, sizeof(response));
 		if (response.playerId >= Network::MAX_PLAYERS)
+		{
+			return;
+		}
+
+		if (m_LocalPlayerId >= Network::MAX_PLAYERS || m_LocalPlayerId != response.playerId)
 		{
 			return;
 		}
@@ -624,8 +626,10 @@ void CNetworkManager::OnReceive( ENetPeer* peer, ENetPacket* packet)
 		m_LocalPlayerId = response.playerId;
 		m_IsJoined = true;
 
-		OutputDebugStringA("[Network] ゲームへの参加が確定しました\n");
+		OutputDebugStringA("[Network] Join accepted\n");
 	}
+
+
 	else if (header.type == Network::PacketType::JoinRejected)
 	{
 		if (packet->dataLength < sizeof(Network::JoinRejectedPacket))
@@ -755,6 +759,9 @@ void CNetworkManager::OnReceive( ENetPeer* peer, ENetPacket* packet)
 		m_HasPlayerState[playerId] = false;
 		m_PlayerReady[playerId] = false;
 		m_PlayerSkipWaiting[playerId] = false;
+		m_ActivePlayerIds.erase(
+			std::remove(m_ActivePlayerIds.begin(), m_ActivePlayerIds.end(), playerId),
+			m_ActivePlayerIds.end());
 	
 		char debugMsg[256];
 
@@ -767,6 +774,7 @@ void CNetworkManager::OnReceive( ENetPeer* peer, ENetPacket* packet)
 
 		// ゲーム側でプレイヤーを削除できるように記録する
 		m_LeftPlayerId = playerId;
+		m_PlayerLeftQueue.push(playerId);
 		m_HasPlayerLeft = true;
 	}
 	else if (header.type == Network::PacketType::PointCircleScored)
@@ -847,12 +855,15 @@ void CNetworkManager::OnDisconnect(ENetPeer* peer)
 
 	// 参加プレイヤー情報を初期化
 	m_ActivePlayerIds.clear();
+	while (!m_PlayerLeftQueue.empty()) m_PlayerLeftQueue.pop();
+	m_HasPlayerLeft = false;
+	m_LeftPlayerId = 255;
 
 	// 受信キューを初期化
-	while (!m_PlayerReadyQueue.empty())
-	{
-		m_PlayerReadyQueue.pop();
-	}
+	while (!m_PlayerReadyQueue.empty()) m_PlayerReadyQueue.pop();
+	while (!m_PlayerSkipQueue.empty()) m_PlayerSkipQueue.pop();
+	while (!m_PointCircleScoredQueue.empty()) m_PointCircleScoredQueue.pop();
+	m_IsPlayerScoresReceived = false;
 
 	OutputDebugStringA("[Network] サーバーから切断されました\n");
 }
@@ -1039,16 +1050,13 @@ bool CNetworkManager::GetPlayerState(uint8_t playerId, Network::PlayerState& out
 //=============================================================================
 bool CNetworkManager::ConsumePlayerLeft(uint8_t& playerId)
 {
-	if (!m_HasPlayerLeft)
+	if (m_PlayerLeftQueue.empty())
 	{
 		return false;
 	}
 
-	playerId = m_LeftPlayerId;
-
-	m_LeftPlayerId = 255;
-	m_HasPlayerLeft = false;
-
+	playerId = m_PlayerLeftQueue.front();
+	m_PlayerLeftQueue.pop();
 	return true;
 }
 

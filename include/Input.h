@@ -50,6 +50,7 @@ public:
 	bool GetPress(int nKey);
 	bool GetTrigger(int nKey);
 	bool GetAnyKeyTrigger(void);
+	bool GetAnyKeyPress(void);
 	bool GetRelease(int nKey);
 	bool GetRepeat(int nKey);
 private:

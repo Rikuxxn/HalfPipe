@@ -87,6 +87,9 @@ CTitle::~CTitle()
 //=============================================================================
 HRESULT CTitle::Init(void)
 {
+	m_TitleInputArmed = false;
+	m_GameStartedWarningState = 0;
+	m_GameStartedWarningTimer = 0.0f;
 	// マウスカーソルを表示する
 	CManager::Instance()->GetInput()->GetMouse()->SetCursorVisibility(true);
 
@@ -253,6 +256,16 @@ void CTitle::Update(void)
 	CFade* pFade = CManager::Instance()->GetFade();
 	CInputKeyboard* pKeyboard = CManager::Instance()->GetInput()->GetKeyboard();
 	CInputJoypad* pJoypad = CManager::Instance()->GetInput()->GetJoypad();
+
+	if (!m_TitleInputArmed)
+	{
+		if (pKeyboard->GetAnyKeyPress() || pJoypad->GetAnyPress())
+		{
+			return;
+		}
+		m_TitleInputArmed = true;
+		return;
+	}
 
 //	// カメラの取得
 //	CCamera* pCamera = CManager::Instance()->GetCamera();
