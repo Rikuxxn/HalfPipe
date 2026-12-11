@@ -32,6 +32,8 @@ public:
         Connect,
         Tutorial,
         Game,
+        Game2,
+        Game3,
         Result,
         Max
     };

@@ -14,6 +14,8 @@
 #include "Connect.h"
 #include "Tutorial.h"
 #include "Game.h"
+#include "Game2.h"
+#include "Game3.h"
 #include "Result.h"
 #include "RenderComponent.h"
 #include "LightComponent.h"
@@ -58,6 +60,14 @@ std::unique_ptr<CScene>CScene::Create(Mode mode)
 
     case Mode::Game:
         scene = new CGame();
+        break;
+
+    case Mode::Game2:
+        scene = new CGame2();
+        break;
+
+    case Mode::Game3:
+        scene = new CGame3();
         break;
 
     case Mode::Result:
