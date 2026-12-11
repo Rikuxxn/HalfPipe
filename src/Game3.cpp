@@ -194,16 +194,6 @@ HRESULT CGame3::Init(void)
 	pCamera->SetCamMode(CCamera::MODE_THIRD_PERSON);
 #endif
 
-	// ムービー再生
-	if (pCamera)
-	{
-		if (!pCamera->PlayMovie("data/CameraAnimation/GameStart.json"))
-		{
-			pCamera->SetCamMode(CCamera::MODE_THIRD_PERSON);
-			m_IsCameraReadyAfterMovie = true;
-		}
-	}
-
 	return S_OK;
 }
 //=============================================================================
@@ -420,45 +410,32 @@ void CGame3::Update(void)
 	//============================================================
 	if (!m_IsGameStart && network)
 	{
-		CCamera* pCamera = CManager::Instance()->GetCamera();
-		if (!m_IsCameraReadyAfterMovie && pCamera && pCamera->GetMode() == CCamera::MODE_MOVIE && pCamera->PlayMovieEnd())
+		const int playerCount = static_cast<int>(network->GetActivePlayerIds().size());
+		const bool participantsArePresent = playerCount > 0 && m_nReadyCount == playerCount;
+		if (participantsArePresent)
 		{
-			m_fMovieEndWait -= dt;
-			if (m_fMovieEndWait <= 0.0f)
-			{
-				pCamera->SetCamMode(CCamera::MODE_THIRD_PERSON);
-				m_IsCameraReadyAfterMovie = true;
-				m_fCount = 3.0f;
-			}
-		}
+			m_fCount -= dt;
 
-		if (m_IsCameraReadyAfterMovie)
-		{
-			const int playerCount = static_cast<int>(network->GetActivePlayerIds().size());
-			const bool participantsArePresent = playerCount > 0 && m_nReadyCount == playerCount;
-			if (participantsArePresent)
+			if (m_fCount <= 0.0f)
 			{
-				m_fCount -= dt;
-				if (m_fCount <= 0.0f)
+				m_fCount = 3.0f;
+				m_IsGameStart = true;
+				auto players = FindGameObjects<CPlayer>();
+				for (auto player : players)
 				{
-					m_fCount = 3.0f;
-					m_IsGameStart = true;
-					auto players = FindGameObjects<CPlayer>();
-					for (auto player : players)
+					if (player && player->IsLocalPlayer())
 					{
-						if (player && player->IsLocalPlayer())
-						{
-							player->SetIsAutoMove(true);
-						}
+						player->SetIsAutoMove(true);
 					}
 				}
 			}
-			else
-			{
-				m_fCount = 3.0f;
-			}
+		}
+		else
+		{
+			m_fCount = 3.0f;
 		}
 	}
+
 	//============================================================
 	// Client：Serverから受信したPlayer状態を反映
 	//============================================================
