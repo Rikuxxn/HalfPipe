@@ -136,6 +136,7 @@ private:
 	ENetHost*					m_Host;
 	uint8_t						m_LocalPlayerId;
 	uint8_t						m_LeftPlayerId;
+	std::queue<uint8_t> m_PlayerLeftQueue;
 	Network::PlayerState		m_PlayerStates[Network::MAX_PLAYERS];
 	bool						m_HasPlayerState[Network::MAX_PLAYERS];
 	bool						m_IsConnected;

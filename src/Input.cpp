@@ -169,6 +169,23 @@ bool CInputKeyboard::GetTrigger(int nKey)
 //=============================================================================
 // 何かしらのキーが新しく押されたかチェック
 //=============================================================================
+bool CInputKeyboard::GetAnyKeyPress(void)
+{
+	for (int key = 0; key < NUM_KEY_MAX; ++key)
+	{
+		if (key == DIK_F11)
+		{
+			continue;
+		}
+
+		if (m_aKeyState[key] & 0x80)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
 bool CInputKeyboard::GetAnyKeyTrigger(void)
 {
 	for (int nCnt = 0; nCnt < NUM_KEY_MAX; nCnt++)

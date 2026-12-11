@@ -45,6 +45,7 @@ private:
 
 	CGameObject* m_pGameStartedWarningUI = nullptr;
 	int m_GameStartedWarningState = 0;
+	bool m_TitleInputArmed = false;
 	float m_GameStartedWarningTimer = 0.0f;
 	static constexpr float WARNING_FADE_DURATION = 0.3f;
 	static constexpr float WARNING_INPUT_DELAY = 1.0f;
