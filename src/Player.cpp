@@ -286,16 +286,16 @@ HRESULT CPlayer::Init(void)
 			// 速度モジュール
 			auto modelVelocity = modelEmitter->AddModule<CParticleVelocityModule>();
 			modelVelocity->VelocityMin = { -1.5f, 0.5f, -1.5f };
-			modelVelocity->VelocityMax = { 1.5f, 3.0f, 1.5f };
+			modelVelocity->VelocityMax = { 1.5f, 5.0f, 1.5f };
 
 			// 重力モジュール
 			auto modelGravity = modelEmitter->AddModule<CParticleGravityModule>();
-			modelGravity->Gravity = { 0.0f, -0.03f, 0.0f };
+			modelGravity->Gravity = { 0.0f, -0.35f, 0.0f };
 
 			// サイズモジュール
 			auto modelSize = modelEmitter->AddModule<CParticleSizeModule>();
-			modelSize->StartSize = 0.35f;
-			modelSize->EndSize = 0.05f;
+			modelSize->StartSize = 0.8f;
+			modelSize->EndSize = 0.4f;
 
 			// カラーモジュール
 			auto modelColor = modelEmitter->AddModule<CParticleColorModule>();
@@ -630,11 +630,11 @@ HRESULT CPlayer::TutorialInit(void)
 			// 速度モジュール
 			auto modelVelocity = modelEmitter->AddModule<CParticleVelocityModule>();
 			modelVelocity->VelocityMin = { -1.5f, 0.5f, -1.5f };
-			modelVelocity->VelocityMax = { 1.5f, 3.0f, 1.5f };
+			modelVelocity->VelocityMax = { 1.5f, 5.0f, 1.5f };
 
 			// 重力モジュール
 			auto modelGravity = modelEmitter->AddModule<CParticleGravityModule>();
-			modelGravity->Gravity = { 0.0f, -0.2f, 0.0f };
+			modelGravity->Gravity = { 0.0f, -0.35f, 0.0f };
 
 			// サイズモジュール
 			auto modelSize = modelEmitter->AddModule<CParticleSizeModule>();
