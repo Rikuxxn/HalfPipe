@@ -180,17 +180,19 @@ HRESULT CTitle::Init(void)
 		}
 	}
 
-	// 一回サーバーから切断する
+	// ゲーム進行中の時の警告UI
 	m_pGameStartedWarningUI = CreateObject<CGameObject>();
 	m_pGameStartedWarningUI->SetTag("GameStartedWarningUI");
 	auto warningUI = m_pGameStartedWarningUI->AddComponent<CUIComponent>();
 	warningUI->SetPosition({ 0.5f, 0.5f });
-	warningUI->SetScale({ 0.0020f, 0.0011f });
+	warningUI->SetScale({ 0.004f, 0.0015f });
 	warningUI->SetAlpha(0.0f);
 	auto warningSprite = m_pGameStartedWarningUI->AddComponent<CSpriteRenderComponent>();
 	warningSprite->SetLayer(RenderLayer::UI);
-	warningSprite->SetTexture("data/TEXTURE/Add_2.png");
+	warningSprite->SetTexture("data/TEXTURE/Wait.png");
 	warningSprite->SetIsVisible(false);
+
+	// 一回サーバーから切断する
 	CManager::Instance()->GetNetworkManager()->Disconnect();
 
 	// カメラの取得
