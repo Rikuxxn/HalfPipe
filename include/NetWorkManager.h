@@ -102,6 +102,7 @@ public:
 	bool IsAllPlayersReady(void) const;
 	bool IsAllPlayersSkipWaiting(void) const;	// 全員のスキップ待ち確認
 	void SendPlayerReady(bool isReady);
+	void NotifyTutorialStarted(void);
 	void SendPlayerSkipWaiting(bool isWaiting);	// スキップ待ち状態の送信
 	bool PopPlayerReady(PlayerReadyInfo& info);
 	bool PopPlayerSkipWaiting(PlayerSkipInfo& info);

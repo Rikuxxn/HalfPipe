@@ -73,6 +73,7 @@ CTutorial::~CTutorial()
 HRESULT CTutorial::Init(void)
 {
 	CManager::Instance()->GetNetworkManager()->SetGameInProgress(true);
+	CManager::Instance()->GetNetworkManager()->NotifyTutorialStarted();
 	// ステージマネージャの初期化
 	auto stage = CManager::Instance()->GetStageManager();
 	stage->Init();

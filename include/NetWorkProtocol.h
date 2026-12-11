@@ -42,7 +42,8 @@ namespace Network
 		PlayerGoal,
 		GameFinish,
 		PointCircleScored,
-		PlayerLeft
+		PlayerLeft,
+		SessionStarted
 	}; 
 	
 	enum class JoinRejectReason : uint8_t
@@ -136,6 +137,11 @@ namespace Network
 	// サーバー → 全クライアント
 	//============================================================
 	struct GameStartPacket
+	{
+		PacketHeader header;
+	};
+
+	struct SessionStartedPacket
 	{
 		PacketHeader header;
 	};

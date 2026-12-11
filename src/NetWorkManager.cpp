@@ -1192,6 +1192,24 @@ void CNetworkManager::SendPlayerReady(bool isReady)
 //=============================================================================
 // プレイヤーのスキップ状態を送信
 //=============================================================================
+void CNetworkManager::NotifyTutorialStarted(void)
+{
+	if (!m_Host || !m_ServerPeer || !m_IsConnected || !m_IsJoined)
+	{
+		return;
+	}
+
+	Network::SessionStartedPacket packet{};
+	packet.header.type = Network::PacketType::SessionStarted;
+	packet.header.size = sizeof(packet);
+	ENetPacket* sendPacket = enet_packet_create(&packet, sizeof(packet), ENET_PACKET_FLAG_RELIABLE);
+	if (sendPacket)
+	{
+		enet_peer_send(m_ServerPeer, 0, sendPacket);
+		enet_host_flush(m_Host);
+	}
+}
+
 void CNetworkManager::SendPlayerSkipWaiting(bool isWaiting)
 {
 	if (!m_IsConnected || !m_IsJoined)
