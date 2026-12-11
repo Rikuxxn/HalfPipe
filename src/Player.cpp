@@ -634,12 +634,12 @@ HRESULT CPlayer::TutorialInit(void)
 
 			// 重力モジュール
 			auto modelGravity = modelEmitter->AddModule<CParticleGravityModule>();
-			modelGravity->Gravity = { 0.0f, -0.03f, 0.0f };
+			modelGravity->Gravity = { 0.0f, -0.2f, 0.0f };
 
 			// サイズモジュール
 			auto modelSize = modelEmitter->AddModule<CParticleSizeModule>();
-			modelSize->StartSize = 0.45f;
-			modelSize->EndSize = 0.07f;
+			modelSize->StartSize = 0.8f;
+			modelSize->EndSize = 0.1f;
 
 			// カラーモジュール
 			auto modelColor = modelEmitter->AddModule<CParticleColorModule>();
