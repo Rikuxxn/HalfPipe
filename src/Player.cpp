@@ -263,7 +263,8 @@ HRESULT CPlayer::Init(void)
 
 		color->StartColor = { 0.2f, 0.2f, 0.7f, 0.9f };
 		color->EndColor = { 0.2f, 0.2f, 0.7f, 0.0f };
-		// ジャンプ時にプレイヤー位置からモデル粒子を出す
+
+		// 移動中にプレイヤー位置からモデル粒子を出す
 		m_pModelParticleObject = scene->CreateObject();
 		m_pModelParticleObject->SetTag("ModelParticle_Player");
 		m_pModelParticleObject->AddComponent<CTransformComponent>();
@@ -282,17 +283,21 @@ HRESULT CPlayer::Init(void)
 			modelEmitter->SizeMax = 0.4f;
 			modelEmitter->Color = { 0.7f, 0.9f, 1.0f, 1.0f };
 
+			// 速度モジュール
 			auto modelVelocity = modelEmitter->AddModule<CParticleVelocityModule>();
 			modelVelocity->VelocityMin = { -1.5f, 0.5f, -1.5f };
 			modelVelocity->VelocityMax = { 1.5f, 3.0f, 1.5f };
 
+			// 重力モジュール
 			auto modelGravity = modelEmitter->AddModule<CParticleGravityModule>();
 			modelGravity->Gravity = { 0.0f, -0.03f, 0.0f };
 
+			// サイズモジュール
 			auto modelSize = modelEmitter->AddModule<CParticleSizeModule>();
 			modelSize->StartSize = 0.35f;
 			modelSize->EndSize = 0.05f;
 
+			// カラーモジュール
 			auto modelColor = modelEmitter->AddModule<CParticleColorModule>();
 			modelColor->StartColor = { 0.7f, 0.9f, 1.0f, 1.0f };
 			modelColor->EndColor = { 0.7f, 0.9f, 1.0f, 0.0f };
@@ -603,13 +608,12 @@ HRESULT CPlayer::TutorialInit(void)
 		color->StartColor = { 0.2f, 0.2f, 0.7f, 0.9f };
 		color->EndColor = { 0.2f, 0.2f, 0.7f, 0.0f };
 
-		// ジャンプ時にプレイヤー位置からモデル粒子を出す
+		// 移動中にプレイヤー位置からモデル粒子を出す
 		m_pModelParticleObject = scene->CreateObject();
 		m_pModelParticleObject->SetTag("ModelParticle_Player");
 		m_pModelParticleObject->AddComponent<CTransformComponent>();
 
 		auto modelEmitter = m_pModelParticleObject->AddComponent<CModelParticleEmitterComponent>();
-
 		if (FAILED(modelEmitter->LoadModel("data/MODELS/effectModel00.x")))
 		{
 			m_pModelParticleObject->Destroy();
@@ -621,22 +625,26 @@ HRESULT CPlayer::TutorialInit(void)
 			modelEmitter->LifeTimeMax = 35.0f;
 			modelEmitter->SizeMin = 0.25f;
 			modelEmitter->SizeMax = 0.4f;
-			modelEmitter->Color = { 1.0f, 0.0f, 0.0f, 1.0f };
+			modelEmitter->Color = { 0.7f, 0.9f, 1.0f, 1.0f };
 
+			// 速度モジュール
 			auto modelVelocity = modelEmitter->AddModule<CParticleVelocityModule>();
 			modelVelocity->VelocityMin = { -1.5f, 0.5f, -1.5f };
 			modelVelocity->VelocityMax = { 1.5f, 3.0f, 1.5f };
 
+			// 重力モジュール
 			auto modelGravity = modelEmitter->AddModule<CParticleGravityModule>();
 			modelGravity->Gravity = { 0.0f, -0.03f, 0.0f };
 
+			// サイズモジュール
 			auto modelSize = modelEmitter->AddModule<CParticleSizeModule>();
-			modelSize->StartSize = 0.35f;
-			modelSize->EndSize = 0.05f;
+			modelSize->StartSize = 0.45f;
+			modelSize->EndSize = 0.07f;
 
+			// カラーモジュール
 			auto modelColor = modelEmitter->AddModule<CParticleColorModule>();
 			modelColor->StartColor = { 0.7f, 0.9f, 1.0f, 1.0f };
-			modelColor->EndColor = { 1.0f, 0.0f, 0.0f, 0.0f };
+			modelColor->EndColor = { 0.7f, 0.9f, 1.0f, 0.0f };
 		}
 	}
 
@@ -1061,18 +1069,6 @@ void CPlayer::Update(void)
 	// 溜め状態だったら
 	if (m_stateMachine.IsCurrentState<CPlayerChargeState>())
 	{
-		// 生成後は粒子が自分で移動するため、プレイヤーへの追従は行わない
-		if (m_pModelParticleObject)
-		{
-			auto modelTransform = m_pModelParticleObject->GetComponent<CTransformComponent>();
-			auto modelEmitter = m_pModelParticleObject->GetComponent<CModelParticleEmitterComponent>();
-			if (modelTransform && modelEmitter)
-			{
-				modelTransform->Position = transform->Position;
-				modelEmitter->EmitBurst(4);
-			}
-		}
-
 		// 再生
 		if (fire)
 		{
@@ -1084,6 +1080,23 @@ void CPlayer::Update(void)
 		if (fire)
 		{
 			fire->SetPlay(false);
+		}
+	}
+
+	// 移動中にモデルパーティクルを生成
+	if (m_stateMachine.IsCurrentState<CPlayerChargeState>() ||
+		m_stateMachine.IsCurrentState<CPlayerMoveState>() && autoMove->IsAutoMove())
+	{
+		// 生成後は粒子が自分で移動するため、プレイヤーへの追従は行わない
+		if (m_pModelParticleObject)
+		{
+			auto modelTransform = m_pModelParticleObject->GetComponent<CTransformComponent>();
+			auto modelEmitter = m_pModelParticleObject->GetComponent<CModelParticleEmitterComponent>();
+			if (modelTransform && modelEmitter)
+			{
+				modelTransform->Position = transform->Position;
+				modelEmitter->EmitBurst(4);
+			}
 		}
 	}
 }
