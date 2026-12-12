@@ -24,6 +24,8 @@
 class CRoundRankingUI
 {
 public:
+
+	// 初期化処理
 	void Initialize(
 		CScene* scene,
 		const std::vector<Network::PlayerScoreInfo>& previousScores,
@@ -111,6 +113,7 @@ public:
 		}
 	}
 
+	// 更新処理
 	void Update(float deltaTime)
 	{
 		if (m_Entries.empty())
@@ -124,6 +127,7 @@ public:
 		if (!m_ScoresAdded && m_Elapsed >= revealStart)
 		{
 			m_ScoresAdded = true;
+
 			for (auto& entry : m_Entries)
 			{
 				if (entry.scoreRender)
@@ -144,9 +148,11 @@ public:
 			const float stagger = static_cast<float>(entry.currentRank - 1) * RANK_REVEAL_STAGGER;
 			const float rowReveal = std::min(std::max((m_Elapsed - stagger) / REVEAL_DURATION, 0.0f), 1.0f);
 			const float rowEase = 1.0f - (1.0f - rowReveal) * (1.0f - rowReveal) * (1.0f - rowReveal);
+
 			if (entry.rankUI) entry.rankUI->SetPosition({ RANK_X - REVEAL_OFFSET * (1.0f - rowEase), y });
 			if (entry.playerUI) entry.playerUI->SetPosition({ PLAYER_ID_X - REVEAL_OFFSET * (1.0f - rowEase), y });
 			if (entry.scoreUI) entry.scoreUI->SetPosition({ SCORE_X - REVEAL_OFFSET * (1.0f - rowEase), y });
+			
 			if (entry.rankUI && t >= 0.5f)
 			{
 				entry.rankUI->SetUVFrame(static_cast<int>(entry.currentRank - 1), 4);
@@ -156,16 +162,33 @@ public:
 
 	bool IsPresentationComplete(void) const
 	{
-		if (m_Elapsed < m_RevealDuration || !m_ScoresAdded) return false;
-		if (m_AnimateFromPrevious && m_Elapsed < m_RevealDuration + HOLD_PREVIOUS_DURATION + SWAP_DURATION) return false;
+		if (m_Elapsed < m_RevealDuration || !m_ScoresAdded)
+		{
+			return false;
+		}
+
+		if (m_AnimateFromPrevious && 
+			m_Elapsed < m_RevealDuration + HOLD_PREVIOUS_DURATION + SWAP_DURATION)
+		{
+			return false;
+		}
+
 		for (const auto& entry : m_Entries)
 		{
-			if (entry.scoreRender && entry.scoreRender->GetScore() < entry.currentScore) return false;
+			if (entry.scoreRender && 
+				entry.scoreRender->GetScore() < entry.currentScore)
+			{
+				return false;
+			}
+
 		}
+
 		return true;
 	}
 
 private:
+
+	// プレイヤーのランク情報
 	struct RankedPlayer
 	{
 		uint8_t playerId = 255;
@@ -173,6 +196,7 @@ private:
 		uint8_t rank = 0;
 	};
 
+	// エンティティ
 	struct Entry
 	{
 		uint8_t playerId;
@@ -188,6 +212,7 @@ private:
 		CScoreRenderComponent* scoreRender;
 	};
 
+	// ランキングの構築
 	static std::vector<RankedPlayer> BuildRanking(
 		const std::vector<Network::PlayerScoreInfo>& scores)
 	{
@@ -201,7 +226,11 @@ private:
 		std::stable_sort(ranking.begin(), ranking.end(),
 			[](const RankedPlayer& a, const RankedPlayer& b)
 			{
-				if (a.score != b.score) return a.score > b.score;
+				if (a.score != b.score)
+				{
+					return a.score > b.score;
+				}
+
 				return a.playerId < b.playerId;
 			});
 
@@ -209,6 +238,7 @@ private:
 		{
 			ranking[i].rank = static_cast<uint8_t>(i + 1);
 		}
+
 		return ranking;
 	}
 
