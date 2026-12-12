@@ -30,6 +30,7 @@ public:
     bool HasScored(void) const { return m_HasScored; }
 
     void SetScored(bool scored) { m_HasScored = scored; }
+    int RegisterScore(int point) { if (point <= m_ScoredPoints) return 0; int added = point - m_ScoredPoints; m_ScoredPoints = point; m_HasScored = true; return added; }
 
 private:
     // 最初のスプライン位置
@@ -52,6 +53,7 @@ private:
     bool m_IsThrown;
 
     bool m_HasScored;
+    int m_ScoredPoints = 0;
 
     bool m_Sprain;
 

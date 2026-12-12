@@ -1434,6 +1434,19 @@ void CPointCircleBlock::OnTriggerEnter(CGameObject* other)
 	{
 		return;
 	}
+	auto ball = dynamic_cast<CBall*>(other);
+	if (!ball)
+	{
+		return;
+	}
+
+	// A ball can only award the highest-value circle it touches.
+	const int awardedPoint = ball->RegisterScore(m_Point);
+	if (awardedPoint <= 0)
+	{
+		return;
+	}
+
 
 	//// すでに得点済みなら処理しない
 	//if (m_IsScored)
@@ -1471,7 +1484,7 @@ void CPointCircleBlock::OnTriggerEnter(CGameObject* other)
 	}
 
 	// 得点加算
-	AddScore(m_Point);
+	AddScore(awardedPoint);
 
 	// ネットワーク取得
 	auto network = CManager::Instance()->GetNetworkManager();
@@ -1481,7 +1494,7 @@ void CPointCircleBlock::OnTriggerEnter(CGameObject* other)
 		if (network && network->IsConnected())
 		{
 			// サーバーに得点を通知
-			network->SendAddScore(m_Point);
+			network->SendAddScore(awardedPoint);
 		}
 	}
 

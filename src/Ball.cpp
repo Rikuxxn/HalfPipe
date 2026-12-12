@@ -283,6 +283,8 @@ void CBall::Throw(const D3DXVECTOR3& AimPos, const D3DXVECTOR3& PlayerPos)
     {
         return;
     }
+    m_HasScored = false;
+    m_ScoredPoints = 0;
     m_PlayerPosition = PlayerPos;
     m_AimPosition = AimPos;
     D3DXVECTOR3 dirA = m_PlayerPosition - m_AimPosition;
