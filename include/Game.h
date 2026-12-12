@@ -82,6 +82,8 @@ private:
 	bool m_IsOtherPlayersVisible = false;
     CRoundRankingUI m_RoundRankingUI;
     bool m_IsRoundTransition = false;
+    bool m_IsRoundUIStarted = false;
+    bool m_IsRoundUIComplete = false;
     float m_RoundTransitionTimer = 3.0f;
 };
 

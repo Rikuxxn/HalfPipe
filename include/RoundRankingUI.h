@@ -1,5 +1,14 @@
-#pragma once
+//=============================================================================
+//
+// ラウンドランキングUI処理 [RoundRankingUI.h]
+// Author : RIKU TANEKAWA
+//
+//=============================================================================
 
+//*****************************************************************************
+// インクルードファイル
+//*****************************************************************************
+#pragma once
 #include "Scene.h"
 #include "GameObject.h"
 #include "UIComponent.h"
@@ -9,6 +18,9 @@
 #include <algorithm>
 #include <vector>
 
+//*****************************************************************************
+// ラウンドランキングUIクラス
+//*****************************************************************************
 class CRoundRankingUI
 {
 public:
@@ -21,7 +33,8 @@ public:
 		m_Entries.clear();
 		m_Elapsed = 0.0f;
 		m_AnimateFromPrevious = animateFromPrevious && !previousScores.empty();
-		m_TransitionStarted = false;
+		m_ScoresAdded = false;
+		m_RevealDuration = 0.5f;
 
 		if (!scene)
 		{
@@ -43,15 +56,18 @@ public:
 				: ranking.rank;
 			const int startScore = m_AnimateFromPrevious && hasPrevious
 				? previousIt->score
-				: ranking.score;
+				: 0;
 
 			const float startY = RowY(startRank);
 			const float targetY = RowY(ranking.rank);
+			const float startX = RANK_X - REVEAL_OFFSET;
+			const float startPlayerX = PLAYER_ID_X - REVEAL_OFFSET;
+			const float startScoreX = SCORE_X - REVEAL_OFFSET;
 
 			auto rankObject = scene->CreateObject<CGameObject>();
 			auto rankUI = rankObject->AddComponent<CUIComponent>();
 			auto rankSprite = rankObject->AddComponent<CSpriteRenderComponent>();
-			rankUI->SetPosition({ RANK_X, startY });
+			rankUI->SetPosition({ startX, startY });
 			rankUI->SetScale({ 0.0037f, 0.0009f });
 			rankUI->SetUVFrame(static_cast<int>(startRank - 1), 4);
 			rankSprite->SetLayer(RenderLayer::UI);
@@ -60,7 +76,7 @@ public:
 			auto playerObject = scene->CreateObject<CGameObject>();
 			auto playerUI = playerObject->AddComponent<CUIComponent>();
 			auto playerSprite = playerObject->AddComponent<CSpriteRenderComponent>();
-			playerUI->SetPosition({ PLAYER_ID_X, startY });
+			playerUI->SetPosition({ startPlayerX, startY });
 			playerUI->SetScale({ 0.0005f, 0.00065f });
 			playerUI->SetUVFrame(static_cast<int>(ranking.playerId), 4);
 			playerSprite->SetLayer(RenderLayer::UI);
@@ -70,13 +86,14 @@ public:
 			scoreObject->SetTag("RoundScore");
 			auto scoreUI = scoreObject->AddComponent<CUIComponent>();
 			auto scoreRender = scoreObject->AddComponent<CScoreRenderComponent>();
-			scoreUI->SetPosition({ SCORE_X, startY });
+			scoreUI->SetPosition({ startScoreX, startY });
 			scoreUI->SetScale({ 2.0f, 2.0f });
 			scoreRender->SetLayer(RenderLayer::UI);
 			scoreRender->SetTexture("data/TEXTURE/Num_01.png");
 			scoreRender->SetDigitSize(0.015f, 0.03f);
-			scoreRender->SetCountSpeed(250.0f);
+			scoreRender->SetCountSpeed(550.0f);
 			scoreRender->SetScore(startScore);
+			m_RevealDuration = std::max(m_RevealDuration, RANK_REVEAL_STAGGER * static_cast<float>(current.size() - 1) + REVEAL_DURATION);
 
 			m_Entries.push_back({
 				ranking.playerId,
@@ -102,44 +119,50 @@ public:
 		}
 
 		m_Elapsed += deltaTime;
-		if (!m_AnimateFromPrevious)
-		{
-			return;
-		}
+		const float revealStart = m_AnimateFromPrevious ? m_RevealDuration + HOLD_PREVIOUS_DURATION : m_RevealDuration;
 
-		if (!m_TransitionStarted && m_Elapsed >= HOLD_PREVIOUS_DURATION)
+		if (!m_ScoresAdded && m_Elapsed >= revealStart)
 		{
-			m_TransitionStarted = true;
+			m_ScoresAdded = true;
 			for (auto& entry : m_Entries)
 			{
 				if (entry.scoreRender)
 				{
-					entry.scoreRender->SetScore(entry.currentScore);
+					entry.scoreRender->AddScore(entry.currentScore - entry.previousScore);
 				}
 			}
 		}
 
-		if (!m_TransitionStarted)
-		{
-			return;
-		}
-
-		const float t = std::min(
-			(m_Elapsed - HOLD_PREVIOUS_DURATION) / SWAP_DURATION,
-			1.0f);
+		const float t = m_AnimateFromPrevious
+			? std::min(std::max((m_Elapsed - revealStart) / SWAP_DURATION, 0.0f), 1.0f)
+			: 1.0f;
 		const float eased = 1.0f - (1.0f - t) * (1.0f - t) * (1.0f - t);
-
+		const float revealT = std::min(m_Elapsed / m_RevealDuration, 1.0f);
 		for (auto& entry : m_Entries)
 		{
 			const float y = entry.startY + (entry.targetY - entry.startY) * eased;
-			if (entry.rankUI) entry.rankUI->SetPosition({ RANK_X, y });
-			if (entry.playerUI) entry.playerUI->SetPosition({ PLAYER_ID_X, y });
-			if (entry.scoreUI) entry.scoreUI->SetPosition({ SCORE_X, y });
+			const float stagger = static_cast<float>(entry.currentRank - 1) * RANK_REVEAL_STAGGER;
+			const float rowReveal = std::min(std::max((m_Elapsed - stagger) / REVEAL_DURATION, 0.0f), 1.0f);
+			const float rowEase = 1.0f - (1.0f - rowReveal) * (1.0f - rowReveal) * (1.0f - rowReveal);
+			if (entry.rankUI) entry.rankUI->SetPosition({ RANK_X - REVEAL_OFFSET * (1.0f - rowEase), y });
+			if (entry.playerUI) entry.playerUI->SetPosition({ PLAYER_ID_X - REVEAL_OFFSET * (1.0f - rowEase), y });
+			if (entry.scoreUI) entry.scoreUI->SetPosition({ SCORE_X - REVEAL_OFFSET * (1.0f - rowEase), y });
 			if (entry.rankUI && t >= 0.5f)
 			{
 				entry.rankUI->SetUVFrame(static_cast<int>(entry.currentRank - 1), 4);
 			}
 		}
+	}
+
+	bool IsPresentationComplete(void) const
+	{
+		if (m_Elapsed < m_RevealDuration || !m_ScoresAdded) return false;
+		if (m_AnimateFromPrevious && m_Elapsed < m_RevealDuration + HOLD_PREVIOUS_DURATION + SWAP_DURATION) return false;
+		for (const auto& entry : m_Entries)
+		{
+			if (entry.scoreRender && entry.scoreRender->GetScore() < entry.currentScore) return false;
+		}
+		return true;
 	}
 
 private:
@@ -199,9 +222,13 @@ private:
 	static constexpr float SCORE_X = 0.32f;
 	static constexpr float HOLD_PREVIOUS_DURATION = 0.75f;
 	static constexpr float SWAP_DURATION = 0.75f;
+	static constexpr float REVEAL_OFFSET = 0.25f;
+	static constexpr float REVEAL_DURATION = 0.55f;
+	static constexpr float RANK_REVEAL_STAGGER = 0.12f;
 
 	std::vector<Entry> m_Entries;
 	float m_Elapsed = 0.0f;
 	bool m_AnimateFromPrevious = false;
-	bool m_TransitionStarted = false;
+	bool m_ScoresAdded = false;
+	float m_RevealDuration = 0.55f;
 };

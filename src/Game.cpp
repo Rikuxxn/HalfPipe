@@ -407,9 +407,14 @@ void CGame::Update(void)
 	float dt = CManager::Instance()->GetTimeSystem()->GetDeltaTime();
 
 	if (network && network->IsRoundFinish() && !m_IsRoundTransition) {
-        network->ResetRoundFinish(); m_IsRoundTransition = true; m_RoundTransitionTimer = 3.0f;
-        m_RoundRankingUI.Initialize(this, network->GetPreviousPlayerScores(), network->GetPlayerScores(), false); }
-    if (m_IsRoundTransition) { m_RoundRankingUI.Update(dt); m_RoundTransitionTimer -= dt; if (pFade->GetFade() == CFade::FADE_NONE && m_RoundTransitionTimer <= 0.0f) pFade->StartFadeOut(Mode::Game2); return; }
+        network->ResetRoundFinish(); m_IsRoundTransition = true; m_IsRoundUIStarted = false; m_IsRoundUIComplete = false; m_RoundTransitionTimer = 2.0f; }
+    if (m_IsRoundTransition) {
+        if (!m_IsRoundUIStarted) { m_RoundTransitionTimer -= dt; if (m_RoundTransitionTimer <= 0.0f) { m_RoundRankingUI.Initialize(this, network->GetPreviousPlayerScores(), network->GetPlayerScores(), false); m_IsRoundUIStarted = true; } return; }
+        m_RoundRankingUI.Update(dt);
+        if (!m_IsRoundUIComplete && m_RoundRankingUI.IsPresentationComplete()) { m_IsRoundUIComplete = true; m_RoundTransitionTimer = 3.0f; }
+        else if (m_IsRoundUIComplete) { m_RoundTransitionTimer -= dt; if (pFade->GetFade() == CFade::FADE_NONE && m_RoundTransitionTimer <= 0.0f) { pFade->StartFadeOut(Mode::Game2); m_IsRoundTransition = false; } }
+        return;
+    }
     if (network && network->IsGameFinish())
 	{
 		m_fCount -= dt;
