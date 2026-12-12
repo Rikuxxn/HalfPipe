@@ -67,7 +67,8 @@ private:
 
 	float m_fCount;			// 画面遷移カウント
 
-	bool m_JoinRequestSent; // 参加要求を送ったか
+	bool m_JoinRequestSent;
+	bool m_JoinInputRequested = false;
 	bool m_PlayerSpawned;	// プレイヤーを生成したか
 };
 

@@ -940,21 +940,21 @@ void CNetworkManager::SendPlayerTransform(const D3DXVECTOR3& position, const D3D
 //=============================================================================
 // 参加要求送信
 //=============================================================================
-void CNetworkManager::SendJoinRequest(D3DXVECTOR3 pos,D3DXVECTOR3 rot)
+bool CNetworkManager::SendJoinRequest(D3DXVECTOR3 pos,D3DXVECTOR3 rot)
 {
 	if (!m_Host || !m_ServerPeer)
 	{
-		return;
+		return false;
 	}
 
 	if (!m_IsConnected || m_IsJoined)
 	{
-		return;
+		return false;
 	}
 
 	if (m_LocalPlayerId >= Network::MAX_PLAYERS)
 	{
-		return;
+		return false;
 	}
 
 	Network::JoinRequestPacket packet{};
@@ -979,7 +979,7 @@ void CNetworkManager::SendJoinRequest(D3DXVECTOR3 pos,D3DXVECTOR3 rot)
 
 	if (!enetPacket)
 	{
-		return;
+		return false;
 	}
 
 	if (enet_peer_send(
@@ -988,12 +988,13 @@ void CNetworkManager::SendJoinRequest(D3DXVECTOR3 pos,D3DXVECTOR3 rot)
 		enetPacket) != 0)
 	{
 		enet_packet_destroy(enetPacket);
-		return;
+		return false;
 	}
 
 	enet_host_flush(m_Host);
 
 	OutputDebugStringA("[Network] 参加要求を送信しました\n");
+	return true;
 }
 
 //=============================================================================

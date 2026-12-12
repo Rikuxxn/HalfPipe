@@ -313,6 +313,13 @@ void CConnect::Update(void)
 		pFade->StartFadeOut(Mode::Title);
 	}
 
+	if (!m_JoinRequestSent && network && !network->IsJoined() &&
+		(pKeyboard->GetTrigger(DIK_RETURN) ||
+			pJoypad->GetTrigger(CInputJoypad::JOYKEY_A)))
+	{
+		m_JoinInputRequested = true;
+	}
+
 	if (m_PlayerSpawned && m_pJoinUI)
 	{
 		auto spriteUI = m_pJoinUI->GetComponent<CSpriteRenderComponent>();
@@ -517,17 +524,19 @@ void CConnect::Update(void)
 	}
 
 	// ŽQ‰Á—v‹‚Í1‰ñ‚¾‚¯‘—M
-	if (!m_JoinRequestSent)
+	if (!m_JoinRequestSent && network && !network->IsJoined())
 	{
-		if (pKeyboard->GetTrigger(DIK_RETURN) ||
-			pJoypad->GetTrigger(CInputJoypad::JOYKEY_A))
+		if (m_JoinInputRequested && network->IsConnected() &&
+			network->GetLocalPlayerId() < Network::MAX_PLAYERS)
 		{
 			D3DXVECTOR3 spawnPos = GetSpawnPosition(network->GetLocalPlayerId());
 			D3DXVECTOR3 spawnRot = GetSpawnRotation();
 
-			network->SendJoinRequest(spawnPos, spawnRot);
-
-			m_JoinRequestSent = true;
+			if (network->SendJoinRequest(spawnPos, spawnRot))
+			{
+				m_JoinRequestSent = true;
+				m_JoinInputRequested = false;
+			}
 		}
 	}
 }
