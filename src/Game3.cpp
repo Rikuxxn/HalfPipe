@@ -137,6 +137,7 @@ HRESULT CGame3::Init(void)
 	// ÉXÉRÉAÇÃê∂ê¨
 	{
 		auto scoreObject = CreateObject<CGameObject>();
+        auto network = CManager::Instance()->GetNetworkManager();
 
 		scoreObject->SetTag("Score");
 
@@ -153,7 +154,7 @@ HRESULT CGame3::Init(void)
 		score->SetTexture("data/TEXTURE/Num_01.png");
 		score->SetDigitSize(0.02f, 0.04f);
 		score->SetCountSpeed(150.0f);
-		score->SetScore(0);
+		score->SetScore(network ? network->GetPlayerScore(network->GetLocalPlayerId()) : 0);
 	}
 
 	//-----------------------------------------------------

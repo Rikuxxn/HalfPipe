@@ -78,6 +78,7 @@ void CNetworkManager::Uninit(void)
 	m_IsJoined = false;
 	m_IsGameReady = false;
 	m_IsGameFinish = false;
+	 m_IsRoundFinish = false;
 	m_IsTutorialSkipped = false;
 	m_LocalPlayerId = 255;
 
@@ -457,6 +458,7 @@ void CNetworkManager::Disconnect(void)
     m_IsJoined = false;
     m_IsGameReady = false;
     m_IsGameFinish = false;
+	 m_IsRoundFinish = false;
     m_IsGameInProgress = false;
 	m_IsTutorialSkipped = false;
 
@@ -724,6 +726,11 @@ void CNetworkManager::OnReceive( ENetPeer* peer, ENetPacket* packet)
 
 		std::printf("[Network] ゲーム開始\n");
 	}
+	else if (header.type == Network::PacketType::RoundFinish)
+	{
+		if (packet->dataLength < sizeof(Network::RoundFinishPacket)) return;
+		m_IsRoundFinish = true;
+	}
 	else if (header.type == Network::PacketType::GameFinish)
 	{
 		if (packet->dataLength < sizeof(Network::GameFinishPacket))
@@ -802,6 +809,7 @@ void CNetworkManager::OnReceive( ENetPeer* peer, ENetPacket* packet)
 		}
 
 		Network::PlayerScorePacket scorePacket{};
+		if (m_IsPlayerScoresReceived) m_PreviousPlayerScores = m_PlayerScores;
 
 		std::memcpy(
 			&scorePacket,
@@ -837,6 +845,7 @@ void CNetworkManager::OnDisconnect(ENetPeer* peer)
 	m_IsJoined = false;
 	m_IsGameReady = false;
 	m_IsGameFinish = false;
+	 m_IsRoundFinish = false;
 	m_IsGameInProgress = false;
 	m_IsTutorialSkipped = false;
 
@@ -1070,6 +1079,7 @@ void CNetworkManager::ResetGameSession(void)
 	// ゲーム状態
 	m_IsGameReady = false;
 	m_IsGameFinish = false;
+	 m_IsRoundFinish = false;
 
 	// ローカルプレイヤーID
 	m_LocalPlayerId = 255;

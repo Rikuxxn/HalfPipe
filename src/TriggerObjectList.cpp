@@ -122,8 +122,9 @@ void CGoalTrigger::OnTriggerEnter(CGameObject* other)
 	}
 
 	player->SetGoal(true);
+    const bool isFinalRace = CManager::Instance()->GetSceneManager()->GetMode() == CScene::Mode::Game3;
 
-	if (player->IsLocalPlayer())
+	if (player->IsLocalPlayer() && isFinalRace)
 	{
 		// 2Dレンダーコンポーネントの取得
 		auto sprite = m_FinishUI->GetComponent<CSpriteRenderComponent>();

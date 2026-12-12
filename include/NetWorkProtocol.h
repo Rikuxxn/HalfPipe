@@ -43,7 +43,8 @@ namespace Network
 		GameFinish,
 		PointCircleScored,
 		PlayerLeft,
-		SessionStarted
+		SessionStarted,
+	RoundFinish
 	}; 
 	
 	enum class JoinRejectReason : uint8_t
@@ -163,6 +164,12 @@ namespace Network
 	struct GameFinishPacket
 	{
 		PacketHeader header;
+	};
+
+	struct RoundFinishPacket
+	{
+		PacketHeader header{};
+		uint8_t completedRound = 0;
 	};
 
 	//============================================================

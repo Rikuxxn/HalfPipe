@@ -137,6 +137,7 @@ HRESULT CGame2::Init(void)
 	// スコアの生成
 	{
 		auto scoreObject = CreateObject<CGameObject>();
+        auto network = CManager::Instance()->GetNetworkManager();
 
 		scoreObject->SetTag("Score");
 
@@ -153,7 +154,7 @@ HRESULT CGame2::Init(void)
 		score->SetTexture("data/TEXTURE/Num_01.png");
 		score->SetDigitSize(0.02f, 0.04f);
 		score->SetCountSpeed(150.0f);
-		score->SetScore(0);
+		score->SetScore(network ? network->GetPlayerScore(network->GetLocalPlayerId()) : 0);
 	}
 
 	//-----------------------------------------------------
@@ -390,7 +391,11 @@ void CGame2::Update(void)
 	// デルタタイムの取得
 	float dt = CManager::Instance()->GetTimeSystem()->GetDeltaTime();
 
-	if (network && network->IsGameFinish())
+	if (network && network->IsRoundFinish() && !m_IsRoundTransition) {
+        network->ResetRoundFinish(); m_IsRoundTransition = true; m_RoundTransitionTimer = 3.0f;
+        m_RoundRankingUI.Initialize(this, network->GetPreviousPlayerScores(), network->GetPlayerScores(), true); }
+    if (m_IsRoundTransition) { m_RoundRankingUI.Update(dt); m_RoundTransitionTimer -= dt; if (pFade->GetFade() == CFade::FADE_NONE && m_RoundTransitionTimer <= 0.0f) pFade->StartFadeOut(Mode::Game3); return; }
+    if (network && network->IsGameFinish())
 	{
 		m_fCount -= dt;
 

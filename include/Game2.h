@@ -11,6 +11,7 @@
 // インクルードファイル
 //*****************************************************************************
 #include "Scene.h"
+#include "RoundRankingUI.h"
 //#include "BlockManager.h"
 //#include "PauseManager.h"
 //#include "RankingManager.h"
@@ -79,6 +80,9 @@ private:
 	float m_fMovieEndWait = 2.0f;
 	bool m_IsCameraReadyAfterMovie = false;
 	bool m_IsOtherPlayersVisible = false;
+    CRoundRankingUI m_RoundRankingUI;
+    bool m_IsRoundTransition = false;
+    float m_RoundTransitionTimer = 3.0f;
 };
 
 #endif

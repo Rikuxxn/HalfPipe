@@ -77,6 +77,16 @@ public:
 	bool	IsConnected				(void) const { return m_IsConnected; }
 	bool	IsGameReady				(void) const { return m_IsGameReady; }
 	bool	IsGameFinish			(void) const { return m_IsGameFinish; }
+	bool IsRoundFinish(void) const { return m_IsRoundFinish; }
+	void ResetRoundFinish(void) { m_IsRoundFinish = false; }
+	int GetPlayerScore(uint8_t playerId) const
+	{
+		for (const auto& score : m_PlayerScores)
+		{
+			if (score.playerId == playerId) return score.score;
+		}
+		return 0;
+	}
 	bool	IsGameInProgress		(void) const { return m_IsGameInProgress; }
 	void SetGameInProgress(bool active) { m_IsGameInProgress = active; }
 	bool	ConsumePlayerLeft		(uint8_t& playerId);
@@ -111,6 +121,8 @@ public:
 	void SendAddScore(int point);
 
 	// スコア情報を取得
+	const std::vector<Network::PlayerScoreInfo>& GetPreviousPlayerScores(void) const { return m_PreviousPlayerScores; }
+	
 	const std::vector<Network::PlayerScoreInfo>& GetPlayerScores(void) const
 	{
 		return m_PlayerScores;
@@ -144,6 +156,7 @@ private:
 	bool						m_IsGameReady;
 	bool						m_IsGameFinish;
 	bool						m_IsGameInProgress = false;
+    bool m_IsRoundFinish = false;
 	bool						m_IsTutorialSkipped;
 	bool						m_HasPlayerLeft;
 	bool						m_PlayerReady[Network::MAX_PLAYERS] = {};
@@ -157,6 +170,8 @@ private:
 
 	// スコア保存用
 	std::vector<Network::PlayerScoreInfo> m_PlayerScores;
+	std::vector<Network::PlayerScoreInfo> m_PreviousPlayerScores;
+	
 	bool m_IsPlayerScoresReceived = false;
 };
 
