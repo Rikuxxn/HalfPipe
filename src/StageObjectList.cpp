@@ -1440,7 +1440,6 @@ void CPointCircleBlock::OnTriggerEnter(CGameObject* other)
 		return;
 	}
 
-	// A ball can only award the highest-value circle it touches.
 	const int awardedPoint = ball->RegisterScore(m_Point);
 	if (awardedPoint <= 0)
 	{
