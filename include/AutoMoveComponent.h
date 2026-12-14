@@ -95,6 +95,9 @@ public:
     // Ž©“®ˆÚ“®ŠJŽn
     void StartAutoMove(int restartpoint = 1)
     {
+        // ŠŠ‘–SE‚ÌÄ¶
+        CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::SNOWBOARD);
+
         m_IsAutoMove = true;
         m_CurrentMovePoint = restartpoint;
     }
