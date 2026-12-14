@@ -20,6 +20,7 @@
 #include "AimComponent.h"
 #include "CharacterComponent.h"
 #include "AutoMoveComponent.h"
+#include "Sound.h"
 
 // –¼‘O‹óŠÔ‚Ìg—p
 using namespace MatrixUtil;
@@ -54,6 +55,9 @@ void CThrowComponent::Throw(void)
 	{
 		return;
 	}
+
+	// “Š±SE‚ÌÄ¶
+	CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::THROW);
 
 	// “Š±”‚ğŒ¸‚ç‚·
 	m_ThrowCount--;

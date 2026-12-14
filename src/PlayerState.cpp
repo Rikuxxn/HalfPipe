@@ -21,6 +21,7 @@
 #include "TransformComponent.h"
 #include "AimTargetComponent.h"
 #include "Sound.h"
+#include "NetWorkManager.h"
 
 
 //=============================================================================
@@ -88,8 +89,14 @@ void CPlayerMoveState::OnStart(CPlayer* pPlayer)
 	// 滑走SEの停止
 	CManager::Instance()->GetSound()->StopByLabel(CSound::SOUND_LABEL::SNOWBOARD);
 
-	// 滑走SEの再生
-	CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::SNOWBOARD);
+	// ネットワークの取得
+	auto network = CManager::Instance()->GetNetworkManager();
+
+	if (!network->IsGameFinish())
+	{
+		// 滑走SEの再生
+		CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::SNOWBOARD);
+	}
 }
 //=============================================================================
 // 移動状態の更新処理

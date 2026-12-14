@@ -451,24 +451,6 @@ void CGame::Update(void)
         return;
     }
 
-    if (network && network->IsGameFinish())
-	{
-		// 滑走SEの停止
-		CManager::Instance()->GetSound()->StopByLabel(CSound::SOUND_LABEL::SNOWBOARD);
-
-		m_fCount -= dt;
-
-		if (pFade->GetFade() == CFade::FADE_NONE && m_fCount <= 0.0f)
-		{
-			m_fCount = 0.0f;
-
-			// リザルト画面に移行
-			pFade->StartFadeOut(Mode::Result);
-		}
-
-		//return;
-	}
-
 	//============================================================
 	// 参加プレイヤーがそろったらゲーム開始
 	//============================================================

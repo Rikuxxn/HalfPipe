@@ -424,9 +424,6 @@ void CGame2::Update(void)
 		}
         else if (m_IsRoundUIComplete) 
 		{
-			// 滑走SEの停止
-			CManager::Instance()->GetSound()->StopByLabel(CSound::SOUND_LABEL::SNOWBOARD);
-
 			m_RoundTransitionTimer -= dt; 
 			
 			if (pFade->GetFade() == CFade::FADE_NONE && m_RoundTransitionTimer <= 0.0f) 
@@ -438,21 +435,6 @@ void CGame2::Update(void)
         
 		return;
     }
-
-    if (network && network->IsGameFinish())
-	{
-		m_fCount -= dt;
-
-		if (pFade->GetFade() == CFade::FADE_NONE && m_fCount <= 0.0f)
-		{
-			m_fCount = 0.0f;
-
-			// リザルト画面に移行
-			pFade->StartFadeOut(Mode::Result);
-		}
-
-		//return;
-	}
 
 	//============================================================
 	// 参加プレイヤーがそろったらゲーム開始

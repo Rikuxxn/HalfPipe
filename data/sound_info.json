@@ -8,6 +8,14 @@
     "comment": "タイトルBGM"
   },
   {
+    "label": "TUTORIAL",
+    "filePath": "data/BGM/tutorial.ogg",
+    "loopCount": -1,
+    "category": "BGM",
+    "baseVolume": 0.4,
+    "comment": "チュートリアルBGM"
+  },
+  {
     "label": "GAME",
     "filePath": "data/BGM/game.ogg",
     "loopCount": -1,
@@ -25,7 +33,7 @@
   },
   {
     "label": "SELECT",
-    "filePath": "data/SE/select.wav",
+    "filePath": "data/SE/menu.wav",
     "loopCount": 0,
     "category": "SE",
     "baseVolume": 1.0,
@@ -46,5 +54,29 @@
     "category": "SE",
     "baseVolume": 1.0,
     "comment": "スノーボードの滑っているときのSE"
+  },
+  {
+    "label": "LANDING",
+    "filePath": "data/SE/Landing.wav",
+    "loopCount": 0,
+    "category": "SE",
+    "baseVolume": 0.6,
+    "comment": "着地SE"
+  },
+  {
+    "label": "THROW",
+    "filePath": "data/SE/throw.wav",
+    "loopCount": 0,
+    "category": "SE",
+    "baseVolume": 0.6,
+    "comment": "投擲SE"
+  },
+  {
+    "label": "GOAL",
+    "filePath": "data/SE/Party_Popper.wav",
+    "loopCount": 0,
+    "category": "SE",
+    "baseVolume": 0.6,
+    "comment": "ゴール時SE"
   }
 ]

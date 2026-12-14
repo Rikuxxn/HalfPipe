@@ -393,8 +393,8 @@ void CGame3::Update(void)
 
 	if (network && network->IsGameFinish())
 	{
-		// ŠŠ‘–SE‚Ì’âŽ~
-		CManager::Instance()->GetSound()->StopByLabel(CSound::SOUND_LABEL::SNOWBOARD);
+		// ƒS[ƒ‹SE‚ÌÄ¶
+		CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::GOAL);
 
 		m_fCount -= dt;
 
