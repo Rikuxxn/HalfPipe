@@ -632,7 +632,7 @@ void CGame3::SpawnPlayer(uint8_t playerId)
 
 	if (!isLocal)
 	{
-		character->SetAlpha(0.0f);
+		character->SetAlpha(0.45f);
 	}
 
 	player->Init();
