@@ -4,8 +4,16 @@
     "filePath": "data/BGM/title.ogg",
     "loopCount": -1,
     "category": "BGM",
-    "baseVolume": 1.0,
+    "baseVolume": 0.5,
     "comment": "タイトルBGM"
+  },
+  {
+    "label": "GAME",
+    "filePath": "data/BGM/game.ogg",
+    "loopCount": -1,
+    "category": "BGM",
+    "baseVolume": 0.5,
+    "comment": "ゲームBGM"
   },
   {
     "label": "RESULT",
@@ -30,5 +38,13 @@
     "category": "SE",
     "baseVolume": 1.0,
     "comment": "決定SE"
+  },
+  {
+    "label": "SNOWBOARD",
+    "filePath": "data/SE/Snowboard.wav",
+    "loopCount": 0,
+    "category": "SE",
+    "baseVolume": 1.0,
+    "comment": "スノーボードの滑っているときのSE"
   }
 ]

@@ -205,8 +205,8 @@ void CGame2::Uninit(void)
 	// シーンの終了処理
 	CScene::Uninit();
 
-	// サウンドを停止
-	CManager::Instance()->GetSound()->Stop();
+	//// サウンドを停止
+	//CManager::Instance()->GetSound()->Stop();
 
 	// ステージマネージャの初期化
 	auto stage = CManager::Instance()->GetStageManager();
@@ -391,15 +391,51 @@ void CGame2::Update(void)
 	// デルタタイムの取得
 	float dt = CManager::Instance()->GetTimeSystem()->GetDeltaTime();
 
-	if (network && network->IsRoundFinish() && !m_IsRoundTransition) {
-        network->ResetRoundFinish(); m_IsRoundTransition = true; m_IsRoundUIStarted = false; m_IsRoundUIComplete = false; m_RoundTransitionTimer = 2.0f; }
-    if (m_IsRoundTransition) {
-        if (!m_IsRoundUIStarted) { m_RoundTransitionTimer -= dt; if (m_RoundTransitionTimer <= 0.0f) { m_RoundRankingUI.Initialize(this, network->GetPreviousPlayerScores(), network->GetPlayerScores(), true); m_IsRoundUIStarted = true; } return; }
+	if (network && network->IsRoundFinish() && !m_IsRoundTransition)
+	{
+        network->ResetRoundFinish(); 
+		m_IsRoundTransition = true; 
+		m_IsRoundUIStarted = false;
+		m_IsRoundUIComplete = false; 
+		m_RoundTransitionTimer = 2.0f; 
+	}
+
+    if (m_IsRoundTransition) 
+	{
+        if (!m_IsRoundUIStarted)
+		{
+			m_RoundTransitionTimer -= dt;
+			
+			if (m_RoundTransitionTimer <= 0.0f) 
+			{
+				m_RoundRankingUI.Initialize(this, network->GetPreviousPlayerScores(), network->GetPlayerScores(), true);
+				m_IsRoundUIStarted = true; 
+			}
+			
+			return; 
+		}
+
         m_RoundRankingUI.Update(dt);
-        if (!m_IsRoundUIComplete && m_RoundRankingUI.IsPresentationComplete()) { m_IsRoundUIComplete = true; m_RoundTransitionTimer = 3.0f; }
-        else if (m_IsRoundUIComplete) { m_RoundTransitionTimer -= dt; if (pFade->GetFade() == CFade::FADE_NONE && m_RoundTransitionTimer <= 0.0f) { pFade->StartFadeOut(Mode::Game3); m_IsRoundTransition = false; } }
-        return;
+        
+		if (!m_IsRoundUIComplete && m_RoundRankingUI.IsPresentationComplete())
+		{
+			m_IsRoundUIComplete = true; 
+			m_RoundTransitionTimer = 3.0f;
+		}
+        else if (m_IsRoundUIComplete) 
+		{
+			m_RoundTransitionTimer -= dt; 
+			
+			if (pFade->GetFade() == CFade::FADE_NONE && m_RoundTransitionTimer <= 0.0f) 
+			{
+				pFade->StartFadeOut(Mode::Game3); 
+				m_IsRoundTransition = false;
+			} 
+		}
+        
+		return;
     }
+
     if (network && network->IsGameFinish())
 	{
 		m_fCount -= dt;
