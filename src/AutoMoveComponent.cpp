@@ -321,6 +321,9 @@ void CAutoMoveComponent::UpdateAutoMove(float deltaTime)
 	//=========================================================
 	if (currentPoint.Type == MovePointType::JumpBranch && m_IsWaitingForJumpPoint)
 	{
+		// •—SE‚ÌÄ¶
+		CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::JUMPWIND);
+
 		m_ReleaseZone = false;
 
 		auto scene = CManager::Instance()->GetSceneManager()->GetScene();

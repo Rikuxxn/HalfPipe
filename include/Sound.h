@@ -97,6 +97,7 @@ public:
 		LANDING,				// 着地SE
 		THROW,					// 投擲SE
 		GOAL,					// ゴール時SE
+		JUMPWIND,				// ジャンプ時の風SE
 		MAX
 	};
 

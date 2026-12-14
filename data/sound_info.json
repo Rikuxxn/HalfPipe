@@ -78,5 +78,13 @@
     "category": "SE",
     "baseVolume": 0.6,
     "comment": "ゴール時SE"
+  },
+  {
+    "label": "JUMPWIND",
+    "filePath": "data/SE/jumpwind.wav",
+    "loopCount": 0,
+    "category": "SE",
+    "baseVolume": 0.6,
+    "comment": "ジャンプ時の風SE"
   }
 ]
