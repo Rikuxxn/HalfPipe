@@ -25,6 +25,7 @@
 #include "Input.h"
 #include "InputManager.h"
 #include "Player.h"
+#include "Sound.h"
 
 
 // 名前空間の使用
@@ -229,6 +230,9 @@ void CAutoMoveComponent::UpdateAutoMove(float deltaTime)
 		// まだ判定を開始していない場合
 		if (!m_JumpStartHandled)
 		{
+			// 着地SEの再生
+			CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::LANDING);
+
 			// シーンの取得
 			auto scene = CManager::Instance()->GetSceneManager()->GetScene();
 

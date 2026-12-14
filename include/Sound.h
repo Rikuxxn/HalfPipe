@@ -93,6 +93,7 @@ public:
 		SELECT,					// ‘I‘ðSE
 		ENTER,					// Œˆ’èSE
 		SNOWBOARD,				// ŠŠ‚Á‚Ä‚¢‚é‚Æ‚«‚ÌSE
+		LANDING,				// ’…’nSE
 		MAX
 	};
 

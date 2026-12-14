@@ -317,6 +317,9 @@ void CConnect::Update(void)
 		(pKeyboard->GetTrigger(DIK_RETURN) ||
 			pJoypad->GetTrigger(CInputJoypad::JOYKEY_A)))
 	{
+		// SEÄ¶
+		CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::ENTER);
+
 		m_JoinInputRequested = true;
 	}
 

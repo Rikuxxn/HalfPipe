@@ -48,6 +48,7 @@
 #include "MeshCylinderRenderComponent.h"
 #include "HandTrailComponent.h"
 #include "ModelParticleEmitterComponent.h"
+#include "Sound.h"
 //#include "FBXManager.h"
 //#include "FBXModelComponent.h"
 
@@ -1131,6 +1132,9 @@ void CPlayer::UpdateConnectReady(void)
 		{
 			network->SendPlayerReady(true);
 		}
+
+		// SE‚ÌÄ¶
+		CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::SELECT);
 	}
 	else if (m_IsReady && m_pReadyUI && !network->IsGameReady() &&
 		(keyboard->GetTrigger(DIK_BACKSPACE) || joypad->GetTrigger(CInputJoypad::JOYKEY_B)))
@@ -1151,6 +1155,9 @@ void CPlayer::UpdateConnectReady(void)
 		{
 			network->SendPlayerReady(false);
 		}
+
+		// SE‚ÌÄ¶
+		CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::SELECT);
 	}
 }
 
@@ -1189,6 +1196,9 @@ void CPlayer::UpdateTutorialSkip(void)
 				{
 					network->SendPlayerSkipWaiting(true);
 				}
+
+				// SE‚ÌÄ¶
+				CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::SELECT);
 			}
 			else
 			{
@@ -1202,6 +1212,9 @@ void CPlayer::UpdateTutorialSkip(void)
 				{
 					network->SendPlayerSkipWaiting(false);
 				}
+
+				// SE‚ÌÄ¶
+				CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::SELECT);
 			}
 		}
 	}
