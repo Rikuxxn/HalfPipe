@@ -20,6 +20,7 @@
 #include <AimComponent.h>
 #include "TransformComponent.h"
 #include "AimTargetComponent.h"
+#include "Sound.h"
 
 
 //=============================================================================
@@ -83,6 +84,12 @@ void CPlayerMoveState::OnStart(CPlayer* pPlayer)
 
 	// 移動モーション
 	character->PlayMotion(1, 20);
+
+	// 滑走SEの停止
+	CManager::Instance()->GetSound()->StopByLabel(CSound::SOUND_LABEL::SNOWBOARD);
+
+	// 滑走SEの再生
+	CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::SNOWBOARD);
 }
 //=============================================================================
 // 移動状態の更新処理
@@ -117,6 +124,9 @@ void CPlayerMoveState::OnUpdate(CPlayer* pPlayer)
 	// ジャンプ中は長押し時間とタイミングで選ばれた技へ移行する。
 	if (autoMove->IsJump())
 	{
+		// 滑走SEの停止
+		CManager::Instance()->GetSound()->StopByLabel(CSound::SOUND_LABEL::SNOWBOARD);
+
 		switch (autoMove->GetSelectedJumpTrick())
 		{
 		case CAutoMoveComponent::JumpTrickType::CrailGrab: m_pMachine->ChangeState<CCrailGrabState>(); break;
@@ -154,6 +164,13 @@ void CPlayerMoveState::OnUpdate(CPlayer* pPlayer)
 	//	m_pMachine->ChangeState<CPlayerStandState>();
 	//}
 }
+//=============================================================================
+// 移動状態の終了処理
+//=============================================================================
+void CPlayerMoveState::OnExit(CPlayer* /*pPlayer*/)
+{
+
+}
 
 //=============================================================================
 // 溜め状態の開始処理
@@ -190,6 +207,9 @@ void CPlayerChargeState::OnUpdate(CPlayer* pPlayer)
 	// ジャンプ中ならクレイルグラブ状態へ移行
 	if (autoMove->IsJump())
 	{
+		// 滑走SEの停止
+		CManager::Instance()->GetSound()->StopByLabel(CSound::SOUND_LABEL::SNOWBOARD);
+
 		m_pMachine->ChangeState<CCrailGrabState>();
 
 		return;

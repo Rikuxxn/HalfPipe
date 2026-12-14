@@ -43,6 +43,7 @@
 #include <StageObjectList.h>
 #include "TutorialState.h"
 #include <DepthOfField.h>
+#include "Sound.h"
 
 
 //=============================================================================
@@ -311,6 +312,9 @@ void CTutorial::Uninit(void)
 {
 	// シーンの終了処理
 	CScene::Uninit();
+
+	// 停止
+	CManager::Instance()->GetSound()->Stop();
 
 	// ステージマネージャの初期化
 	auto stage = CManager::Instance()->GetStageManager();

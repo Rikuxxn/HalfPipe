@@ -87,10 +87,12 @@ public:
 	//*************************************************************************
 	enum class SOUND_LABEL : int
 	{
-		TITLE,                 // タイトルBGM
-		RESULT,                // リザルトBGM
-		SELECT,                // 選択SE
-		ENTER,                 // 決定SE
+		TITLE,					// タイトルBGM
+		GAME,					// ゲームBGM
+		RESULT,					// リザルトBGM
+		SELECT,					// 選択SE
+		ENTER,					// 決定SE
+		SNOWBOARD,				// 滑っているときのSE
 		MAX
 	};
 
