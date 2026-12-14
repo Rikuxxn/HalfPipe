@@ -231,8 +231,8 @@ void CTitle::Uninit(void)
 	// シーンの終了処理
 	CScene::Uninit();
 
-	// サウンドを停止
-	CManager::Instance()->GetSound()->Stop();
+	//// サウンドを停止
+	//CManager::Instance()->GetSound()->Stop();
 
 	// ステージマネージャの初期化
 	auto stage = CManager::Instance()->GetStageManager();
