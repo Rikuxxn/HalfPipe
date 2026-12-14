@@ -88,12 +88,14 @@ public:
 	enum class SOUND_LABEL : int
 	{
 		TITLE,					// タイトルBGM
+		TUTORIAL,				// チュートリアルBGM
 		GAME,					// ゲームBGM
 		RESULT,					// リザルトBGM
 		SELECT,					// 選択SE
 		ENTER,					// 決定SE
 		SNOWBOARD,				// 滑っているときのSE
 		LANDING,				// 着地SE
+		THROW,					// 投擲SE
 		MAX
 	};
 

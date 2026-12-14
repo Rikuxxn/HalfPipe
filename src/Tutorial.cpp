@@ -303,6 +303,12 @@ HRESULT CTutorial::Init(void)
 	pCamera->SetCamMode(CCamera::MODE_THIRD_PERSON);
 #endif
 
+	// BGMÄ¶
+	if (CManager::Instance()->GetSound()->GetPlayingCount(CSound::SOUND_LABEL::TUTORIAL) == 0)
+	{
+		CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::TUTORIAL);
+	}
+
 	return S_OK;
 }
 //=============================================================================

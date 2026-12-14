@@ -8,6 +8,14 @@
     "comment": "タイトルBGM"
   },
   {
+    "label": "TUTORIAL",
+    "filePath": "data/BGM/tutorial.ogg",
+    "loopCount": -1,
+    "category": "BGM",
+    "baseVolume": 0.4,
+    "comment": "チュートリアルBGM"
+  },
+  {
     "label": "GAME",
     "filePath": "data/BGM/game.ogg",
     "loopCount": -1,
@@ -52,7 +60,15 @@
     "filePath": "data/SE/Landing.wav",
     "loopCount": 0,
     "category": "SE",
-    "baseVolume": 1.0,
+    "baseVolume": 0.6,
     "comment": "着地SE"
+  },
+  {
+    "label": "THROW",
+    "filePath": "data/SE/throw.wav",
+    "loopCount": 0,
+    "category": "SE",
+    "baseVolume": 0.6,
+    "comment": "投擲SE"
   }
 ]
