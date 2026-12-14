@@ -24,6 +24,7 @@
 #include "Scene.h"
 #include <Player.h>
 #include "NetWorkManager.h"
+#include "Sound.h"
 
 
 //=============================================================================
