@@ -729,20 +729,53 @@ void CAutoMoveComponent::JumpTiming(void)
 
             if (m_ReleaseZone || m_Jump)
             {
-                // 早い入力から遅い入力へBAD、GOOD、GREAT、PERFECTの順で評価する。
-                if (m_CurrentTime >= 0.15f && m_CurrentTime < 0.40f) m_Timing = CJumpTiming::TIMING_GOOD;
-                else if (m_CurrentTime >= 0.40f && m_CurrentTime < 0.70f) m_Timing = CJumpTiming::TIMING_GREAT;
-                else if (m_CurrentTime >= 0.70f && m_CurrentTime < 0.90f) m_Timing = CJumpTiming::TIMING_PERFECT;
+                // 早い入力から遅い入力へBAD、GOOD、GREAT、PERFECTの順で評価する
+				if (m_CurrentTime >= 0.15f && m_CurrentTime < 0.40f)
+				{
+					m_Timing = CJumpTiming::TIMING_GOOD;
+				}
+				else if (m_CurrentTime >= 0.40f && m_CurrentTime < 0.70f)
+				{
+					m_Timing = CJumpTiming::TIMING_GREAT;
+				}
+				else if (m_CurrentTime >= 0.70f && m_CurrentTime < 0.90f)
+				{
+					m_Timing = CJumpTiming::TIMING_PERFECT;
+				}
 
                 if (m_Timing != CJumpTiming::TIMING_BAD) fPoint = m_CurrentTime;
 
-                // 最初の有効なリリースで技を確定し、連打による上書きを防ぐ。
+                // 最初の有効なリリースで技を確定し、連打による上書きを防ぐ
                 if (!m_HasDisplayedTimingRating)
                 {
-                    if (m_Timing == CJumpTiming::TIMING_BAD) m_SelectedTrick = JumpTrickType::CrailGrab;
-                    else if (m_Timing == CJumpTiming::TIMING_GOOD) m_SelectedTrick = heldDuration < 0.8f ? JumpTrickType::TailGrab : JumpTrickType::Mute;
-                    else if (m_Timing == CJumpTiming::TIMING_GREAT) m_SelectedTrick = heldDuration < 0.8f ? JumpTrickType::Indy : JumpTrickType::Melancholy;
-                    else m_SelectedTrick = heldDuration < 0.8f ? JumpTrickType::IndyPork : JumpTrickType::Tweak;
+					if (m_Timing == CJumpTiming::TIMING_BAD)
+					{
+						// ジャンプタイミングSEの再生
+						CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::JUMP_BAD);
+
+						m_SelectedTrick = JumpTrickType::CrailGrab;
+					}
+					else if (m_Timing == CJumpTiming::TIMING_GOOD)
+					{
+						// ジャンプタイミングSEの再生
+						CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::JUMP_GOOD);
+
+						m_SelectedTrick = heldDuration < 0.8f ? JumpTrickType::TailGrab : JumpTrickType::Mute;
+					}
+					else if (m_Timing == CJumpTiming::TIMING_GREAT)
+					{
+						// ジャンプタイミングSEの再生
+						CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::JUMP_GREAT);
+
+						m_SelectedTrick = heldDuration < 0.8f ? JumpTrickType::Indy : JumpTrickType::Melancholy;
+					}
+					else
+					{
+						// ジャンプタイミングSEの再生
+						CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::JUMP_PERFECT);
+
+						m_SelectedTrick = heldDuration < 0.8f ? JumpTrickType::IndyPork : JumpTrickType::Tweak;
+					}
 
                     auto scene = CManager::Instance()->GetSceneManager()->GetScene();
                     auto rating = scene ? scene->FindGameObject<CJumpTimingRating>("JumpTimingRating") : nullptr;

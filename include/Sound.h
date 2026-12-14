@@ -98,6 +98,10 @@ public:
 		THROW,					// 投擲SE
 		GOAL,					// ゴール時SE
 		JUMPWIND,				// ジャンプ時の風SE
+		JUMP_PERFECT,			// ジャンプタイミングSE
+		JUMP_GREAT,				// ジャンプタイミングSE
+		JUMP_GOOD,				// ジャンプタイミングSE
+		JUMP_BAD,				// ジャンプタイミングSE
 		MAX
 	};
 

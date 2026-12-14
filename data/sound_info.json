@@ -86,5 +86,37 @@
     "category": "SE",
     "baseVolume": 0.6,
     "comment": "ジャンプ時の風SE"
+  },
+  {
+    "label": "JUMP_PERFECT",
+    "filePath": "data/SE/Perfect.wav",
+    "loopCount": 0,
+    "category": "SE",
+    "baseVolume": 0.6,
+    "comment": "ジャンプタイミングSE"
+  },
+  {
+    "label": "JUMP_GREAT",
+    "filePath": "data/SE/Great.wav",
+    "loopCount": 0,
+    "category": "SE",
+    "baseVolume": 0.6,
+    "comment": "ジャンプタイミングSE"
+  },
+  {
+    "label": "JUMP_GOOD",
+    "filePath": "data/SE/Good.wav",
+    "loopCount": 0,
+    "category": "SE",
+    "baseVolume": 0.6,
+    "comment": "ジャンプタイミングSE"
+  },
+  {
+    "label": "JUMP_BAD",
+    "filePath": "data/SE/Bad.wav",
+    "loopCount": 0,
+    "category": "SE",
+    "baseVolume": 0.6,
+    "comment": "ジャンプタイミングSE"
   }
 ]
