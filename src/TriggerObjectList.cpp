@@ -126,6 +126,9 @@ void CGoalTrigger::OnTriggerEnter(CGameObject* other)
 
 	if (player->IsLocalPlayer() && isFinalRace)
 	{
+		// ゴールSEの再生
+		CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::GOAL);
+
 		// 2Dレンダーコンポーネントの取得
 		auto sprite = m_FinishUI->GetComponent<CSpriteRenderComponent>();
 

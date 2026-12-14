@@ -393,9 +393,6 @@ void CGame3::Update(void)
 
 	if (network && network->IsGameFinish())
 	{
-		// ƒS[ƒ‹SE‚ÌÄ¶
-		CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::GOAL);
-
 		m_fCount -= dt;
 
 		if (pFade->GetFade() == CFade::FADE_NONE && m_fCount <= 0.0f)
