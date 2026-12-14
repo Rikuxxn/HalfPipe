@@ -70,5 +70,13 @@
     "category": "SE",
     "baseVolume": 0.6,
     "comment": "投擲SE"
+  },
+  {
+    "label": "GOAL",
+    "filePath": "data/SE/Party_Popper.wav",
+    "loopCount": 0,
+    "category": "SE",
+    "baseVolume": 0.6,
+    "comment": "ゴール時SE"
   }
 ]

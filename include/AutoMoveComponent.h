@@ -13,6 +13,8 @@
 #include "Component.h"
 #include "json.hpp"
 #include "JumpTiming.h"
+#include "Manager.h"
+#include "Sound.h"
 
 
 //*****************************************************************************
@@ -100,6 +102,9 @@ public:
     // Ž©“®ˆÚ“®’âŽ~
     void StopAutoMove(void)
     {
+        // ŠŠ‘–SE‚Ì’âŽ~
+        CManager::Instance()->GetSound()->StopByLabel(CSound::SOUND_LABEL::SNOWBOARD);
+
         m_IsAutoMove = false;
     }
 

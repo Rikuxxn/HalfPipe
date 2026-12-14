@@ -96,6 +96,7 @@ public:
 		SNOWBOARD,				// ŠŠ‚Á‚Ä‚¢‚é‚Æ‚«‚ÌSE
 		LANDING,				// ’…’nSE
 		THROW,					// “Š±SE
+		GOAL,					// ƒS[ƒ‹ŽžSE
 		MAX
 	};
 
