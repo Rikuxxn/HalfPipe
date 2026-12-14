@@ -29,6 +29,7 @@
 #include "TransformComponent.h"
 #include <StageObjectList.h>
 #include <ScoreRenderComponent.h>
+#include "Sound.h"
 
 //=============================================================================
 // 待機状態の開始処理
@@ -290,6 +291,9 @@ void CLandingTimingState::OnStart(CTutorial* pTutorial)
 	}
 
 	autoMove->StopAutoMove();
+
+	// 一時停止する
+	CManager::Instance()->GetSound()->Pause(CSound::SOUND_LABEL::SNOWBOARD);
 }
 //=============================================================================
 // 着地タイミング説明状態の更新処理
@@ -399,6 +403,9 @@ void CAccumulationPracticeState::OnStart(CTutorial* pTutorial)
 	}
 
 	autoMove->StartAutoMove(3);
+
+	// 再開する
+	CManager::Instance()->GetSound()->Resume(CSound::SOUND_LABEL::SNOWBOARD);
 }
 
 //=============================================================================
@@ -559,6 +566,9 @@ void CJumpTimingState::OnStart(CTutorial* pTutorial)
 	}
 
 	autoMove->StopAutoMove();
+
+	// 一時停止する
+	CManager::Instance()->GetSound()->Pause(CSound::SOUND_LABEL::SNOWBOARD);
 }
 
 //=============================================================================
@@ -670,6 +680,9 @@ void CJumpPracticeState::OnStart(CTutorial* pTutorial)
 	}
 
 	autoMove->StartAutoMove(23);
+
+	// 再開する
+	CManager::Instance()->GetSound()->Resume(CSound::SOUND_LABEL::SNOWBOARD);
 }
 
 //=============================================================================
@@ -830,6 +843,9 @@ void CThrowState::OnStart(CTutorial* pTutorial)
 	}
 
 	autoMove->StopAutoMove();
+
+	// 一時停止する
+	CManager::Instance()->GetSound()->Pause(CSound::SOUND_LABEL::SNOWBOARD);
 }
 
 //=============================================================================
@@ -941,6 +957,9 @@ void CThrowPracticeState::OnStart(CTutorial* pTutorial)
 	}
 
 	autoMove->StartAutoMove(40);
+
+	// 再開する
+	CManager::Instance()->GetSound()->Resume(CSound::SOUND_LABEL::SNOWBOARD);
 }
 
 //=============================================================================

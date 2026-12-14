@@ -453,6 +453,9 @@ void CGame::Update(void)
 
     if (network && network->IsGameFinish())
 	{
+		// ŠŠ‘–SE‚Ì’âŽ~
+		CManager::Instance()->GetSound()->StopByLabel(CSound::SOUND_LABEL::SNOWBOARD);
+
 		m_fCount -= dt;
 
 		if (pFade->GetFade() == CFade::FADE_NONE && m_fCount <= 0.0f)

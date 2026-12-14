@@ -1084,8 +1084,8 @@ void CPlayer::Update(void)
 	}
 
 	// 移動中にモデルパーティクルを生成
-	if (m_stateMachine.IsCurrentState<CPlayerChargeState>() ||
-		m_stateMachine.IsCurrentState<CPlayerMoveState>() && autoMove->IsAutoMove())
+	if ((m_stateMachine.IsCurrentState<CPlayerChargeState>() || m_stateMachine.IsCurrentState<CPlayerMoveState>()) && 
+		autoMove->IsAutoMove())
 	{
 		// 生成後は粒子が自分で移動するため、プレイヤーへの追従は行わない
 		if (m_pModelParticleObject)

@@ -42,7 +42,7 @@
   {
     "label": "SNOWBOARD",
     "filePath": "data/SE/Snowboard.wav",
-    "loopCount": 0,
+    "loopCount": -1,
     "category": "SE",
     "baseVolume": 1.0,
     "comment": "スノーボードの滑っているときのSE"

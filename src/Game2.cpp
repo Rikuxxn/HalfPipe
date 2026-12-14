@@ -424,6 +424,9 @@ void CGame2::Update(void)
 		}
         else if (m_IsRoundUIComplete) 
 		{
+			// ŠŠ‘–SE‚Ì’âŽ~
+			CManager::Instance()->GetSound()->StopByLabel(CSound::SOUND_LABEL::SNOWBOARD);
+
 			m_RoundTransitionTimer -= dt; 
 			
 			if (pFade->GetFade() == CFade::FADE_NONE && m_RoundTransitionTimer <= 0.0f) 
