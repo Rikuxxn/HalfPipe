@@ -55,7 +55,8 @@ CGame::CGame() :
 	m_fCount		(3.0f),
 	m_IsGameStart	(false),
 	m_fMovieEndWait(2.0f),
-	m_IsCameraReadyAfterMovie(false)
+	m_IsCameraReadyAfterMovie(false),
+	m_fCanMoveCount (2.0f)
 {
 	// 値のクリア
 }
@@ -518,6 +519,25 @@ void CGame::Update(void)
 			}
 		}
 	}
+
+	if (m_IsGameStart)
+	{
+		m_fCanMoveCount -= dt;
+
+		if (m_fCanMoveCount <= 0.0f)
+		{
+			m_fCanMoveCount = 0.0f;
+			auto players = FindGameObjects<CPlayer>();
+			for (auto player : players)
+			{
+				if (player && player->IsLocalPlayer())
+				{
+					player->SetControlFlag(true);
+				}
+			}
+		}
+	}
+
 	//============================================================
 	// Client：Serverから受信したPlayer状態を反映
 	//============================================================
@@ -667,6 +687,7 @@ void CGame::SpawnPlayer(uint8_t playerId)
 	player->SetTag("Player");
 
 	player->SetPlayerId(playerId);
+	player->SetControlFlag(false);
 
 	const bool isLocal = (playerId == network->GetLocalPlayerId());
 

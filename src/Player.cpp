@@ -1877,6 +1877,24 @@ void CPlayer::FaceNearestAimTarget(CPlayer* pPlayer)
 }
 
 //=============================================================================
+// 操作許可フラグの設定
+//=============================================================================
+void CPlayer::SetControlFlag(bool flag)
+{
+	// 自動移動コンポーネントの取得
+	auto autoMove = GetComponent<CAutoMoveComponent>();
+
+	if (!autoMove)
+	{
+		return;
+	}
+
+	autoMove->SetCanJump(flag);
+
+	m_bControlFlag = flag; 
+}
+
+//=============================================================================
 // 入力判定取得関数
 //=============================================================================
 CPlayer::InputData CPlayer::GatherInput(void)

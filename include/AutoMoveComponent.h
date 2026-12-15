@@ -143,6 +143,9 @@ public:
     // 溜め中か
     bool IsPress(void) const { return m_Press; }
 
+    void SetCanJump(bool flag) { m_canJump = flag; }
+    bool CanJump(void) const { return m_canJump; }
+
     // 進行方向の取得
     D3DXVECTOR3 GetMoveDirection(void) const { return m_MoveDirection; }
 
@@ -262,6 +265,8 @@ private:
     bool m_ReleaseZone;
 
     bool m_Jump;
+
+    bool m_canJump;// ジャンプ可能か
 
     static constexpr float DELTA_JUMP = 0.006f;
 

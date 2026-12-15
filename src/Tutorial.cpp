@@ -599,6 +599,7 @@ void CTutorial::SpawnPlayer(uint8_t playerId)
 	player->SetTag("Player");
 
 	player->SetPlayerId(playerId);
+	player->SetControlFlag(false);
 
 	const bool isLocal = (playerId == network->GetLocalPlayerId());
 

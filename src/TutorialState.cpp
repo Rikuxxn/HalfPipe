@@ -394,6 +394,9 @@ void CAccumulationPracticeState::OnStart(CTutorial* pTutorial)
 		return;
 	}
 
+	// 操作許可
+	pPlayer->SetControlFlag(true);
+
 	// AutoMoveコンポーネントを取得
 	auto autoMove = pPlayer->GetComponent<CAutoMoveComponent>();
 

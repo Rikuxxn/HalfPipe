@@ -75,6 +75,7 @@ private:
 
 	int m_nReadyCount;		// 準備カウント
 	float m_fCount;			// 画面遷移カウント
+	float m_fCanMoveCount;	// 移動可能カウント
 	bool m_IsGameStart;
 	float m_fMovieEndWait = 2.0f;
 	bool m_IsCameraReadyAfterMovie = false;

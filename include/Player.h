@@ -46,7 +46,7 @@ public:
         D3DXVECTOR3 moveDir;	// 前後移動ベクトル
     };
 
-    void SetControlFlag(bool flag) { m_bControlFlag = flag; }
+    void SetControlFlag(bool flag);
 
     InputData GatherInput(void);
 

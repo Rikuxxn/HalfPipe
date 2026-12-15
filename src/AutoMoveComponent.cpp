@@ -63,7 +63,8 @@ CAutoMoveComponent::CAutoMoveComponent() :
     m_TimingResult			(CJumpTiming::TIMING_MAX),  // 確定したタイミング結果
 	m_Timing				(CJumpTiming::TIMING_MAX),	// タイミングの種類
 	 m_SelectedTrick (JumpTrickType::CrailGrab),
-	m_IsFinish				(false)						// 最後まで到達したか
+	m_IsFinish				(false),						// 最後まで到達したか
+	m_canJump				(false)
 {
 
 }
@@ -706,7 +707,8 @@ void CAutoMoveComponent::JumpTiming(void)
     CInputJoypad* pJoypad = CManager::Instance()->GetInput()->GetJoypad();
 
     // チャージ開始は滑走中に限り、開始後はジャンプ中もリリース入力を受け付ける。
-    if (!m_Jump && (pKeyboard->GetTrigger(DIK_SPACE) || pJoypad->GetTrigger(CInputJoypad::JOYKEY_A)))
+    if (!m_Jump && m_canJump &&
+		(pKeyboard->GetTrigger(DIK_SPACE) || pJoypad->GetTrigger(CInputJoypad::JOYKEY_A)))
     {
         m_Press = true;
         m_fPressCount = 0.0f;
