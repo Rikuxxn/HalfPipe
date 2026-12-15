@@ -409,11 +409,22 @@ void CGame::Update(void)
 		}
 	}
 
+	CCamera* pCamera = CManager::Instance()->GetCamera();
+
 	// デルタタイムの取得
 	float dt = CManager::Instance()->GetTimeSystem()->GetDeltaTime();
 
 	if (network && network->IsRoundFinish() && !m_IsRoundTransition) 
 	{
+		// ムービー再生
+		if (pCamera)
+		{
+			if (!pCamera->PlayMovie("data/CameraAnimation/Goal_Game1.json"))
+			{
+				pCamera->SetCamMode(CCamera::MODE_THIRD_PERSON);
+			}
+		}
+
         network->ResetRoundFinish();
 		m_IsRoundTransition = true; 
 		m_IsRoundUIStarted = false; 
@@ -462,7 +473,6 @@ void CGame::Update(void)
 	//============================================================
 	if (!m_IsGameStart && network)
 	{
-		CCamera* pCamera = CManager::Instance()->GetCamera();
 		if (!m_IsCameraReadyAfterMovie && pCamera && pCamera->GetMode() == CCamera::MODE_MOVIE && pCamera->PlayMovieEnd())
 		{
 			m_fMovieEndWait -= dt;
