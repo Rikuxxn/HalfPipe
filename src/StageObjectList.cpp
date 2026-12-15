@@ -1447,7 +1447,6 @@ void CPointCircleBlock::OnTriggerEnter(CGameObject* other)
 		return;
 	}
 
-
 	//// ‚·‚Å‚É“¾“_Ï‚İ‚È‚çˆ—‚µ‚È‚¢
 	//if (m_IsScored)
 	//{

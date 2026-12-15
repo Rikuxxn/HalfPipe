@@ -212,7 +212,7 @@ HRESULT CPlayer::Init(void)
 
 		emitter->Space = ParticleSpace::Space3D;
 
-		emitter->SetTexture("data/TEXTURE/snowDust.png");
+		emitter->SetTexture("data/TEXTURE/smoke.jpg");
 
 		emitter->SetShader("data/Shader/Instancing/ParticleInstancing.fx");
 
