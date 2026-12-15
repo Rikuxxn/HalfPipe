@@ -1457,32 +1457,6 @@ void CPointCircleBlock::OnTriggerEnter(CGameObject* other)
 	//// 得点済みにする
 	//m_IsScored = true;
 
-	auto scene = CManager::Instance()->GetSceneManager()->GetScene();
-	auto scoreTransform = GetComponent<CTransformComponent>();
-	if (scene && scoreTransform)
-	{
-		auto rippleObject = scene->CreateObject();
-		if (rippleObject)
-		{
-			auto rippleTransform = rippleObject->AddComponent<CTransformComponent>();
-			auto ripple = rippleObject->AddComponent<CMeshCylinderRenderComponent>();
-			if (rippleTransform && ripple)
-			{
-				rippleTransform->Position = scoreTransform->Position;
-				rippleTransform->Rotation = scoreTransform->Rotation;
-				rippleTransform->UseQuaternion = false;
-				if (FAILED(ripple->StartRipple(D3DXCOLOR(1.0f, 0.9f, 0.35f, 0.9f), 60.0f, 0.8f)))
-				{
-					rippleObject->Destroy();
-				}
-			}
-			else
-			{
-				rippleObject->Destroy();
-			}
-		}
-	}
-
 	// 得点加算
 	AddScore(awardedPoint);
 
@@ -1501,6 +1475,32 @@ void CPointCircleBlock::OnTriggerEnter(CGameObject* other)
 	// 50点・30点なら削除
 	if (m_Point == 50 || m_Point == 30)
 	{
+		auto scene = CManager::Instance()->GetSceneManager()->GetScene();
+		auto scoreTransform = GetComponent<CTransformComponent>();
+		if (scene && scoreTransform)
+		{
+			auto rippleObject = scene->CreateObject();
+			if (rippleObject)
+			{
+				auto rippleTransform = rippleObject->AddComponent<CTransformComponent>();
+				auto ripple = rippleObject->AddComponent<CMeshCylinderRenderComponent>();
+				if (rippleTransform && ripple)
+				{
+					rippleTransform->Position = scoreTransform->Position;
+					rippleTransform->Rotation = scoreTransform->Rotation;
+					rippleTransform->UseQuaternion = false;
+					if (FAILED(ripple->StartRipple(D3DXCOLOR(1.0f, 0.9f, 0.35f, 0.9f), 60.0f, 0.8f)))
+					{
+						rippleObject->Destroy();
+					}
+				}
+				else
+				{
+					rippleObject->Destroy();
+				}
+			}
+		}
+
 		if (CManager::Instance()->GetSceneManager()->GetMode() != CScene::Mode::Tutorial)
 		{
 			// スコア獲得SEの再生
