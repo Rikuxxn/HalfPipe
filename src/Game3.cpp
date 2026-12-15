@@ -43,6 +43,7 @@
 #include "TimeSystem.h"
 #include <StageObjectList.h>
 #include <DepthOfField.h>
+#include <PlayerState.h>
 
 
 //=============================================================================
@@ -411,6 +412,16 @@ void CGame3::Update(void)
 			{
 				pCamera->SetCamMode(CCamera::MODE_THIRD_PERSON);
 			}
+
+			auto players = FindGameObjects<CPlayer>();
+			for (auto player : players)
+			{
+				if (player && player->IsLocalPlayer())
+				{
+					player->SetControlFlag(false);
+					player->GetStateMachine().ChangeState<CPlayerMoveState>();
+				}
+			}
 		}
 
 		m_fCount -= dt;
@@ -457,7 +468,7 @@ void CGame3::Update(void)
 		}
 	}
 
-	if (m_IsGameStart)
+	if (m_IsGameStart && !network->IsGameFinish())
 	{
 		m_fCanMoveCount -= dt;
 

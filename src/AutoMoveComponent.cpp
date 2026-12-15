@@ -715,6 +715,11 @@ void CAutoMoveComponent::JumpTiming(void)
         m_fPressDuration = 0.0f;
     }
 
+	if (!m_canJump)
+	{
+		m_Press = false;
+	}
+
     if (m_Press)
     {
         m_fPressCount += m_fBasicSpeed * 0.05f;

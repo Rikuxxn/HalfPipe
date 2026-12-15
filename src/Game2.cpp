@@ -43,6 +43,7 @@
 #include "TimeSystem.h"
 #include <StageObjectList.h>
 #include <DepthOfField.h>
+#include <PlayerState.h>
 
 
 //=============================================================================
@@ -410,6 +411,16 @@ void CGame2::Update(void)
 			}
 		}
 
+		auto players = FindGameObjects<CPlayer>();
+		for (auto player : players)
+		{
+			if (player && player->IsLocalPlayer())
+			{
+				player->SetControlFlag(false);
+				player->GetStateMachine().ChangeState<CPlayerMoveState>();
+			}
+		}
+
         network->ResetRoundFinish(); 
 		m_IsRoundTransition = true; 
 		m_IsRoundUIStarted = false;
@@ -484,7 +495,7 @@ void CGame2::Update(void)
 		}
 	}
 
-	if (m_IsGameStart)
+	if (m_IsGameStart && !network->IsRoundFinish())
 	{
 		m_fCanMoveCount -= dt;
 

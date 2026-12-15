@@ -155,8 +155,11 @@ void CPlayerMoveState::OnUpdate(CPlayer* pPlayer)
 		return;
 	}
 
+	// ネットワークの取得
+	auto network = CManager::Instance()->GetNetworkManager();
+
 	// Press中なら溜め状態
-	if (autoMove->IsPress())
+	if (autoMove->IsPress() && (!network->IsGameFinish() || !network->IsRoundFinish()))
 	{
 		m_pMachine->ChangeState<CPlayerChargeState>();
 		return;
@@ -217,14 +220,23 @@ void CPlayerChargeState::OnUpdate(CPlayer* pPlayer)
 	{
 		return;
 	}
+
 	// ネットワークの取得
 	auto network = CManager::Instance()->GetNetworkManager();
 
-	if (network->IsRoundFinish())
+	if (!autoMove->CanJump() && (network->IsGameFinish() || network->IsRoundFinish()))
 	{
-		// 待機状態に戻す
-		m_pMachine->ChangeState<CPlayerStandState>();
+		// 移動状態に戻す
+		m_pMachine->ChangeState<CPlayerMoveState>();
+		return;
 	}
+
+	//if (network->IsRoundFinish())
+	//{
+	//	// 待機状態に戻す
+	//	m_pMachine->ChangeState<CPlayerStandState>();
+	//	return;
+	//}
 
 	// ジャンプ中ならクレイルグラブ状態へ移行
 	if (autoMove->IsJump())
