@@ -126,5 +126,29 @@
     "category": "SE",
     "baseVolume": 0.6,
     "comment": "ジャンプタイミングSE"
+  },
+  {
+    "label": "VOICE",
+    "filePath": "data/SE/voice.wav",
+    "loopCount": 0,
+    "category": "SE",
+    "baseVolume": 0.6,
+    "comment": "点を取った時の歓声SE"
+  },
+  {
+    "label": "JUMP",
+    "filePath": "data/SE/jump.wav",
+    "loopCount": 0,
+    "category": "SE",
+    "baseVolume": 0.6,
+    "comment": "ジャンプ時SE"
+  },
+  {
+    "label": "SCORE_GET",
+    "filePath": "data/SE/score.wav",
+    "loopCount": 0,
+    "category": "SE",
+    "baseVolume": 0.6,
+    "comment": "スコア獲得SE"
   }
 ]

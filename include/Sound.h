@@ -103,6 +103,9 @@ public:
 		JUMP_GREAT,				// ジャンプタイミングSE
 		JUMP_GOOD,				// ジャンプタイミングSE
 		JUMP_BAD,				// ジャンプタイミングSE
+		VOICE,					// 点を取った時の歓声SE
+		JUMP,					// ジャンプ時SE
+		SCORE_GET,				// スコア獲得SE
 		MAX
 	};
 
