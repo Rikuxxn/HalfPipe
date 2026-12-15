@@ -206,6 +206,12 @@ HRESULT CGame::Init(void)
 		}
 	}
 
+	// BGMÄ¶
+	if (CManager::Instance()->GetSound()->GetPlayingCount(CSound::SOUND_LABEL::MOVIE) == 0)
+	{
+		CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::MOVIE);
+	}
+
 	return S_OK;
 }
 //=============================================================================

@@ -89,6 +89,7 @@ public:
 	{
 		TITLE,					// タイトルBGM
 		TUTORIAL,				// チュートリアルBGM
+		MOVIE,					// ムービーBGM
 		GAME,					// ゲームBGM
 		RESULT,					// リザルトBGM
 		SELECT,					// 選択SE

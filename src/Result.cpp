@@ -135,16 +135,18 @@ HRESULT CResult::Init(void)
 	pCamera->SetRot({ 0.0f, 0.0f, 0.0f });
 	pCamera->PlayMovie("data/CameraAnimation/Result.json");
 
-	//// サウンドマネージャーの取得
-	//auto sound = CManager::Instance()->GetSoundManager();
-
-	//sound->PlayBGM(CSoundManager::SOUND_LABEL_RESULTBGM);
 
 	// インスタンスのポインタを渡す
 	m_stateMachine.Start(this);
 
 	// 初期状態のステートをセット
 	m_stateMachine.ChangeState<CResultWaitState>();
+
+	// BGM再生
+	if (CManager::Instance()->GetSound()->GetPlayingCount(CSound::SOUND_LABEL::RESULT) == 0)
+	{
+		CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::RESULT);
+	}
 
 	return S_OK;
 }

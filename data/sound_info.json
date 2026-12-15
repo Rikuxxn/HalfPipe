@@ -16,6 +16,14 @@
     "comment": "チュートリアルBGM"
   },
   {
+    "label": "MOVIE",
+    "filePath": "data/BGM/MovieScene.ogg",
+    "loopCount": 0,
+    "category": "BGM",
+    "baseVolume": 0.5,
+    "comment": "ムービーBGM"
+  },
+  {
     "label": "GAME",
     "filePath": "data/BGM/game.ogg",
     "loopCount": -1,
@@ -25,10 +33,10 @@
   },
   {
     "label": "RESULT",
-    "filePath": "data/BGM/resultBGM.ogg",
+    "filePath": "data/BGM/Result.ogg",
     "loopCount": -1,
     "category": "BGM",
-    "baseVolume": 1.0,
+    "baseVolume": 0.5,
     "comment": "リザルトBGM (SEを鳴らし終わった後に鳴らすループ音)"
   },
   {
