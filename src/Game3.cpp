@@ -54,7 +54,8 @@ CGame3::CGame3() :
 	m_fCount(3.0f),
 	m_IsGameStart(false),
 	m_fMovieEndWait(2.0f),
-	m_IsCameraReadyAfterMovie(false)
+	m_IsCameraReadyAfterMovie(false),
+	m_startMovie (false)
 {
 	// 値のクリア
 }
@@ -393,6 +394,20 @@ void CGame3::Update(void)
 
 	if (network && network->IsGameFinish())
 	{
+		// カメラの取得
+		CCamera* pCamera = CManager::Instance()->GetCamera();
+
+		// ムービー再生
+		if (pCamera && !m_startMovie)
+		{
+			m_startMovie = true;
+
+			if (!pCamera->PlayMovie("data/CameraAnimation/Goal_Game1.json"))
+			{
+				pCamera->SetCamMode(CCamera::MODE_THIRD_PERSON);
+			}
+		}
+
 		m_fCount -= dt;
 
 		if (pFade->GetFade() == CFade::FADE_NONE && m_fCount <= 0.0f)

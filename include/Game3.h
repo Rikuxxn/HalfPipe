@@ -79,6 +79,7 @@ private:
 	float m_fMovieEndWait = 2.0f;
 	bool m_IsCameraReadyAfterMovie = false;
 	bool m_IsOtherPlayersVisible = false;
+	bool m_startMovie;// ムービーを開始したか
 };
 
 #endif
