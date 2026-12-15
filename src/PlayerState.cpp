@@ -128,6 +128,13 @@ void CPlayerMoveState::OnUpdate(CPlayer* pPlayer)
 		return;
 	}
 
+	// 自動移動じゃなかったら
+	if (!autoMove->IsAutoMove())
+	{
+		// 待機状態
+		m_pMachine->ChangeState<CPlayerStandState>();
+	}
+
 	// ジャンプ中は長押し時間とタイミングで選ばれた技へ移行する。
 	if (autoMove->IsJump())
 	{
@@ -209,6 +216,14 @@ void CPlayerChargeState::OnUpdate(CPlayer* pPlayer)
 	if (!autoMove)
 	{
 		return;
+	}
+	// ネットワークの取得
+	auto network = CManager::Instance()->GetNetworkManager();
+
+	if (network->IsRoundFinish())
+	{
+		// 待機状態に戻す
+		m_pMachine->ChangeState<CPlayerStandState>();
 	}
 
 	// ジャンプ中ならクレイルグラブ状態へ移行
