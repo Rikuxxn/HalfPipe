@@ -409,6 +409,7 @@ void CGame::Update(void)
 		}
 	}
 
+	// カメラの取得
 	CCamera* pCamera = CManager::Instance()->GetCamera();
 
 	// デルタタイムの取得
