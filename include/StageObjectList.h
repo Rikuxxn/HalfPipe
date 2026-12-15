@@ -383,6 +383,7 @@ public:
 private:
 
     CBasketBlock* m_Basket; // かごのポインタ
+    CGameObject* m_pModelParticleObject = nullptr;
     uint32_t m_CircleId;    // ID
     int m_Point;            // 得点
     bool m_IsScored;        // 得点済みフラグ

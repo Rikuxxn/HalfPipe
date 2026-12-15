@@ -33,6 +33,11 @@
 #include <GhostObjectComponent.h>
 #include "NetWorkManager.h"
 #include "Sound.h"
+#include <ModelParticleEmitterComponent.h>
+#include <ParticleVelocityModule.h>
+#include <ParticleGravityModule.h>
+#include <ParticleSizeModule.h>
+#include <ParticleColorModule.h>
 
 
 // 名前空間の使用
@@ -861,6 +866,9 @@ CPointCircleBlock* CBasketBlock::CreatePointCircle(
 	// IDの設定
 	obj->SetCircleId(id);
 
+	// 初期化
+	obj->Init();
+
 	// トランスフォームコンポーネントの取得
 	auto transform = obj->AddComponent<CTransformComponent>();
 
@@ -1381,6 +1389,47 @@ CPointCircleBlock::~CPointCircleBlock()
 //=============================================================================
 HRESULT CPointCircleBlock::Init(void)
 {
+	// シーンの取得
+	auto scene = CManager::Instance()->GetSceneManager()->GetScene();
+
+	// 移動中にプレイヤー位置からモデル粒子を出す
+	m_pModelParticleObject = scene->CreateObject();
+	m_pModelParticleObject->SetTag("ModelParticle_Player");
+	m_pModelParticleObject->AddComponent<CTransformComponent>();
+
+	auto modelEmitter = m_pModelParticleObject->AddComponent<CModelParticleEmitterComponent>();
+	if (FAILED(modelEmitter->LoadModel("data/MODELS/effectModel00.x")))
+	{
+		m_pModelParticleObject->Destroy();
+		m_pModelParticleObject = nullptr;
+	}
+	else
+	{
+		modelEmitter->LifeTimeMin = 80.0f;
+		modelEmitter->LifeTimeMax = 100.0f;
+		modelEmitter->SizeMin = 0.25f;
+		modelEmitter->SizeMax = 0.4f;
+		modelEmitter->Color = { 0.7f, 0.9f, 1.0f, 1.0f };
+
+		// 速度モジュール
+		auto modelVelocity = modelEmitter->AddModule<CParticleVelocityModule>();
+		modelVelocity->VelocityMin = { -1.5f, 0.5f, -1.5f };
+		modelVelocity->VelocityMax = { 1.5f, 15.0f, 1.5f };
+
+		// 重力モジュール
+		auto modelGravity = modelEmitter->AddModule<CParticleGravityModule>();
+		modelGravity->Gravity = { 0.0f, -0.35f, 0.0f };
+
+		// サイズモジュール
+		auto modelSize = modelEmitter->AddModule<CParticleSizeModule>();
+		modelSize->StartSize = 4.0f;
+		modelSize->EndSize = 2.0f;
+
+		// カラーモジュール
+		auto modelColor = modelEmitter->AddModule<CParticleColorModule>();
+		modelColor->StartColor = { 0.7f, 0.9f, 1.0f, 1.0f };
+		modelColor->EndColor = { 0.7f, 0.9f, 1.0f, 0.0f };
+	}
 	return S_OK;
 }
 
@@ -1391,7 +1440,6 @@ void CPointCircleBlock::Update(void)
 {
 	// ステージオブジェクトの更新
 	CStageObject::Update();
-
 }
 
 //=============================================================================
@@ -1497,6 +1545,21 @@ void CPointCircleBlock::OnTriggerEnter(CGameObject* other)
 				{
 					rippleObject->Destroy();
 				}
+			}
+		}
+
+		if (m_pModelParticleObject)
+		{
+			//auto scene = CManager::Instance()->GetSceneManager()->GetScene();
+			//auto scoreTransform = GetComponent<CTransformComponent>();
+
+			auto modelTransform = m_pModelParticleObject->GetComponent<CTransformComponent>();
+			auto modelEmitter = m_pModelParticleObject->GetComponent<CModelParticleEmitterComponent>();
+
+			if (modelTransform && modelEmitter)
+			{
+				modelTransform->Position = scoreTransform->Position;
+				modelEmitter->EmitBurst(30);
 			}
 		}
 
