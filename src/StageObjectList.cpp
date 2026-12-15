@@ -1413,12 +1413,12 @@ HRESULT CPointCircleBlock::Init(void)
 
 		// 速度モジュール
 		auto modelVelocity = modelEmitter->AddModule<CParticleVelocityModule>();
-		modelVelocity->VelocityMin = { -1.5f, 0.5f, -1.5f };
-		modelVelocity->VelocityMax = { 1.5f, 15.0f, 1.5f };
+		modelVelocity->VelocityMin = { -2.5f, 10.5f, -2.5f };
+		modelVelocity->VelocityMax = { 2.5f, 30.0f, 2.5f };
 
 		// 重力モジュール
 		auto modelGravity = modelEmitter->AddModule<CParticleGravityModule>();
-		modelGravity->Gravity = { 0.0f, -0.35f, 0.0f };
+		modelGravity->Gravity = { 0.0f, -0.15f, 0.0f };
 
 		// サイズモジュール
 		auto modelSize = modelEmitter->AddModule<CParticleSizeModule>();
