@@ -1533,10 +1533,10 @@ void CPointCircleBlock::OnTriggerEnter(CGameObject* other)
 				auto ripple = rippleObject->AddComponent<CMeshCylinderRenderComponent>();
 				if (rippleTransform && ripple)
 				{
-					rippleTransform->Position = scoreTransform->Position;
+					rippleTransform->Position = { scoreTransform->Position.x,scoreTransform->Position.y + 50.0f,scoreTransform->Position.z };
 					rippleTransform->Rotation = scoreTransform->Rotation;
 					rippleTransform->UseQuaternion = false;
-					if (FAILED(ripple->StartRipple(D3DXCOLOR(1.0f, 0.9f, 0.35f, 0.9f), 60.0f, 0.8f)))
+					if (FAILED(ripple->StartRipple(D3DXCOLOR(1.0f, 0.9f, 0.35f, 1.0f), 300.0f, 3.0f)))
 					{
 						rippleObject->Destroy();
 					}

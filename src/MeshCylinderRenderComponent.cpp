@@ -54,7 +54,7 @@ HRESULT CMeshCylinderRenderComponent::StartRipple(const D3DXCOLOR& color, float 
     }
 
     m_RippleMesh = std::make_shared<CMeshResource>();
-    if (FAILED(m_RippleMesh->CreateRippleRing(4.0f, 12.0f, 48)))
+    if (FAILED(m_RippleMesh->CreateRippleRing(8.0f, 24.0f, 48)))
     {
         m_RippleMesh.reset();
         return E_FAIL;
@@ -73,7 +73,7 @@ HRESULT CMeshCylinderRenderComponent::StartRipple(const D3DXCOLOR& color, float 
     }
     for (UINT i = 0; i < m_RippleMesh->GetVertexCount(); ++i)
     {
-        const float edgeAlpha = (i % 2 == 0) ? 0.6f : 0.0f;
+        const float edgeAlpha = (i % 2 == 0) ? 1.0f : 0.0f;
         vertices[i].col = D3DXCOLOR(m_RippleColor.r, m_RippleColor.g, m_RippleColor.b, m_RippleColor.a * edgeAlpha);
     }
     m_RippleMesh->UnlockVertexBuffer();
@@ -107,8 +107,8 @@ void CMeshCylinderRenderComponent::Update(void)
 
     const float progress = std::min(m_Elapsed / m_Lifetime, 1.0f);
     const float expansion = 1.0f - (1.0f - progress) * (1.0f - progress);
-    const float radius = 12.0f + (m_MaxRadius - 12.0f) * expansion;
-    const float innerRadius = (std::max)(radius - 8.0f, 0.0f);
+    const float radius = 24.0f + (m_MaxRadius - 24.0f) * expansion;
+    const float innerRadius = (std::max)(radius - 15.0f, 0.0f);
     transform->Scale = D3DXVECTOR3(1.0f, 1.0f, 1.0f);
 
     VERTEX_3D* vertices = m_RippleMesh->LockVertexBuffer();
@@ -127,7 +127,7 @@ void CMeshCylinderRenderComponent::Update(void)
         const float currentRadius = (i % 2 == 0) ? innerRadius : radius;
         vertices[i].pos = D3DXVECTOR3(cosf(angle) * currentRadius, 0.0f, sinf(angle) * currentRadius);
 
-        const float edgeAlpha = (i % 2 == 0) ? 0.6f : 0.0f;
+        const float edgeAlpha = (i % 2 == 0) ? 1.0f : 0.0f;
         vertices[i].col = D3DXCOLOR(
             m_RippleColor.r,
             m_RippleColor.g,
