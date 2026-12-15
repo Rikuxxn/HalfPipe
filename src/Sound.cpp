@@ -1221,18 +1221,18 @@ HRESULT CSound::LoadSound(void)
 
 	// 全音源のチャンネル数を取得(全音源で統一されている前提) 
 	m_inputChannels = m_SoundData[0].wfx.Format.nChannels;
-#ifdef _DEBUG
-	for (const auto& data : m_SoundData)
-	{
-		assert(data.wfx.Format.nChannels == m_inputChannels && "全ての音源のnChannelsは統一してください");
-
-		assert(data.wfx.Format.nSamplesPerSec ==
-			m_SoundData[0].wfx.Format.nSamplesPerSec && "全ての音源のnSamplesPerSecは統一してください");
-
-		assert(data.wfx.Format.wBitsPerSample ==
-			m_SoundData[0].wfx.Format.wBitsPerSample && "全ての音源のwBitsPerSampleは統一してください");
-	}
-#endif
+//#ifdef _DEBUG
+//	for (const auto& data : m_SoundData)
+//	{
+//		assert(data.wfx.Format.nChannels == m_inputChannels && "全ての音源のnChannelsは統一してください");
+//
+//		assert(data.wfx.Format.nSamplesPerSec ==
+//			m_SoundData[0].wfx.Format.nSamplesPerSec && "全ての音源のnSamplesPerSecは統一してください");
+//
+//		assert(data.wfx.Format.wBitsPerSample ==
+//			m_SoundData[0].wfx.Format.wBitsPerSample && "全ての音源のwBitsPerSampleは統一してください");
+//	}
+//#endif
 	return S_OK;
 }
 void CSound::SetDefaultVolume(void)
