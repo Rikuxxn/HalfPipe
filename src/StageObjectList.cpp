@@ -32,6 +32,7 @@
 #include "ColorConstants.h"
 #include <GhostObjectComponent.h>
 #include "NetWorkManager.h"
+#include "Sound.h"
 
 
 // 名前空間の使用
@@ -1502,10 +1503,21 @@ void CPointCircleBlock::OnTriggerEnter(CGameObject* other)
 	{
 		if (CManager::Instance()->GetSceneManager()->GetMode() != CScene::Mode::Tutorial)
 		{
+			// スコア獲得SEの再生
+			CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::SCORE_GET);
+
+			// 歓声SEの再生
+			CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::VOICE);
+
 			if (network && m_Basket)
 			{
 				network->SendPointCircleScored(m_Basket->GetBasketId(), m_CircleId);
 			}
+		}
+		else
+		{
+			// スコア獲得SEの再生
+			CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::SCORE_GET);
 		}
 
 		if (m_Basket)
