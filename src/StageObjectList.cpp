@@ -1054,10 +1054,10 @@ void CBasketBlock::RemovePointCircleById(uint32_t circleId)
 //=============================================================================
 void CBasketBlock::RemoveAllPointCircle(void)
 {
-	if (m_PointCircles.size() != m_TexPolys.size())
-	{
-		return;
-	}
+	//if (m_PointCircles.size() != m_TexPolys.size())
+	//{
+	//	return;
+	//}
 
 	for (size_t i = 0; i < m_PointCircles.size(); ++i)
 	{
