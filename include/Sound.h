@@ -107,6 +107,7 @@ public:
 		JUMP,					// ジャンプ時SE
 		SCORE_GET,				// スコア獲得SE
 		SCORE_ADD,				// スコア加算SE
+		CHARGE,					// チャージSE
 		MAX
 	};
 

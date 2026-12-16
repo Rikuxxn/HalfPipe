@@ -28,7 +28,7 @@
     "filePath": "data/BGM/game.ogg",
     "loopCount": -1,
     "category": "BGM",
-    "baseVolume": 0.5,
+    "baseVolume": 0.4,
     "comment": "ゲームBGM"
   },
   {
@@ -158,5 +158,13 @@
     "category": "SE",
     "baseVolume": 0.8,
     "comment": "スコア加算SE"
+  },
+  {
+    "label": "CHARGE",
+    "filePath": "data/SE/charge00.wav",
+    "loopCount": 0,
+    "category": "SE",
+    "baseVolume": 0.8,
+    "comment": "チャージSE"
   }
 ]

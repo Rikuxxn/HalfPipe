@@ -722,6 +722,16 @@ void CAutoMoveComponent::JumpTiming(void)
 
     if (m_Press)
     {
+		// ƒXƒRƒA‰ÁŽZ‚Ì‰¹
+		constexpr int INTERVAL = 15;
+		static int count = 0;
+		++count;
+		if (count > INTERVAL)
+		{
+			CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::CHARGE/*, random::Get(0.8f, 1.0f), random::Get(0.9f, 1.1f)*/);
+			count = 0;
+		}
+
         m_fPressCount += m_fBasicSpeed * 0.05f;
         m_fPressDuration += CManager::Instance()->GetTimeSystem()->GetDeltaTime();
         float fPoint = 0.0f;
