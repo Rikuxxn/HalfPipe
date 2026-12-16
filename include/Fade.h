@@ -25,18 +25,18 @@ public:
 	// 状態
 	typedef enum
 	{
-		FADE_NONE = 0,    // 何もしていない状態
-		FADE_IN,          // フェードイン状態
-		FADE_OUT,         // フェードアウト状態
+		FADE_NONE = 0,
+		FADE_SLIDE_IN,
+		FADE_WAIT_CHANGE,
+		FADE_SLIDE_OUT,
 		FADE_MAX
-	}FadeState;
+	} FadeState;
 
 	CFade();
 	~CFade();
 
 	HRESULT Init(void);
 	void	Update(void);
-	void	Draw(void);
 	void	SpawnUI(int n, const std::string& path);
 	void	UpdateUISlideIn(void);
 	void	UpdateUISlideOut(void);
@@ -50,24 +50,23 @@ private:
 	struct UIEntry
 	{
 		CGameObject* backObject = nullptr;
-		D3DXVECTOR2 backObjectPos = { 0.0f, 0.0f };
-		D3DXVECTOR2 backObjectPosOut = { 0.0f, 0.0f };
+
+		D3DXVECTOR2 startPos = { 0.0f, 0.0f };
+		D3DXVECTOR2 centerPos = { 0.0f, 0.0f };
+		D3DXVECTOR2 endPos = { 0.0f, 0.0f };
+
 		float delay = 0.0f;
 	};
 
 private:
-	static constexpr float	FHD_WIDTH	= 1920.0f;	// 画面の幅
-	static constexpr float	FHD_HEIGHT	= 1080.0f;	// 画面の高さ
-	static constexpr float	FADE_SPEED	= 0.03f;	// フェードスピード
+	static constexpr float SLIDE_START_X = -0.7f;
+	static constexpr float SLIDE_CENTER_X = 0.5f;
+	static constexpr float SLIDE_END_X = 1.7f;
 
-	static constexpr float SLIDEIN_GOAL = 0.5f;
-	static constexpr float SLIDEOUT_GOAL = 1.4f;
-	static constexpr float REVEAL_OFFSET = 1.15f;
-	static constexpr float REVEAL_STAGGER = 0.18f;
-	static constexpr float REVEAL_DURATION = 0.8f;
+	static constexpr float SLIDE_STAGGER = 0.2f;
+	static constexpr float SLIDE_DURATION = 0.8f;
 
 	std::vector<UIEntry> m_UIEntries;
-	ComPtr<IDirect3DVertexBuffer9>	m_pVtxBuff;				// 頂点バッファ
 	FadeState						m_State;				// 状態
 	CScene::Mode					m_NextMode;				// 次のモード
 	float							m_Alpha;

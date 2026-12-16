@@ -573,11 +573,11 @@ void CManager::Draw(void)
 
 	m_pModelInstancingRenderer->EndMain();
 
-	// フェードの描画
-	if (m_pFade)
-	{
-		m_pFade->Draw();
-	}
+	//// フェードの描画
+	//if (m_pFade)
+	//{
+	//	m_pFade->Draw();
+	//}
 
 //#ifdef _DEBUG
 //

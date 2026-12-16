@@ -21,6 +21,10 @@ class CSceneManager
 private:
 
     std::unique_ptr<CScene> m_CurrentScene;
+
+    // フェード専用シーン
+    std::unique_ptr<CScene> m_FadeScene;
+
     CScene::Mode            m_Mode;
 
 public:
@@ -37,6 +41,7 @@ public:
 
     void            SetMode (CScene::Mode mode);
     CScene*         GetScene(void) const { return m_CurrentScene.get(); }
+    CScene*         GetFadeScene(void) { return m_FadeScene.get(); }
     CScene::Mode    GetMode (void) const { return m_Mode; }
 };
 

@@ -34,6 +34,9 @@ CSceneManager::~CSceneManager()
 //=============================================================================
 HRESULT CSceneManager::Init(CScene::Mode mode)
 {
+    // CSceneManager‚Ì‰Šú‰»ˆ—
+    m_FadeScene = std::make_unique<CScene>();
+
     SetMode(mode);
 
     return S_OK;
@@ -49,6 +52,11 @@ void CSceneManager::Uninit(void)
         m_CurrentScene->Uninit();
         m_CurrentScene.reset();
     }
+
+    if (m_FadeScene)
+    {
+        m_FadeScene.reset();
+    }
 }
 
 //=============================================================================
@@ -59,6 +67,11 @@ void CSceneManager::Update(void)
     if (m_CurrentScene)
     {
         m_CurrentScene->Update();
+    }
+
+    if (m_FadeScene)
+    {
+        m_FadeScene->Update();
     }
 }
 
@@ -92,6 +105,11 @@ void CSceneManager::Draw2D(void)
     if (m_CurrentScene)
     {
         m_CurrentScene->Draw2D();
+    }
+
+    if (m_FadeScene)
+    {
+        m_FadeScene->Draw();
     }
 }
 
