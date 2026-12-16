@@ -98,10 +98,9 @@ HRESULT CFade::Init(void)
 	m_State = FADE_IN;
 
 	//// UIê∂ê¨
-	//for (int i = 0; i < 3; i++)
-	//{
-	//	SpawnUI(i);
-	//}
+	//SpawnUI(0, "data/TEXTURE/scenefade_01.png");
+	//SpawnUI(1, "data/TEXTURE/scenefade_02.png");
+	//SpawnUI(2, "data/TEXTURE/scenefade_03.png");
 
 	return S_OK;
 }
@@ -199,12 +198,11 @@ void CFade::Draw(void)
 //=============================================================================
 // UIê∂ê¨
 //=============================================================================
-void CFade::SpawnUI(int n)
+void CFade::SpawnUI(int n, const std::string& path)
 {
-	const float rowY = 0.34f + 0.095f * static_cast<float>(n);
+	const float rowY = 0.1665f + 0.333f * static_cast<float>(n);
 	const D3DXVECTOR2 backPosition(SLIDEIN_GOAL, rowY);
-	const D3DXVECTOR2 backPosition2(SLIDEIN_GOAL, rowY);
-	const D3DXVECTOR2 backPosition3(SLIDEIN_GOAL, rowY);
+	const D3DXVECTOR2 backPositionOut(SLIDEOUT_GOAL, rowY);
 
 	// ÉVÅ[ÉìÇÃéÊìæ
 	auto scene = CManager::Instance()->GetSceneManager()->GetScene();
@@ -219,38 +217,15 @@ void CFade::SpawnUI(int n)
 	auto backUI = backObject->AddComponent<CUIComponent>();
 	auto backSprite = backObject->AddComponent<CSpriteRenderComponent>();
 	backUI->SetPosition({ backPosition.x - REVEAL_OFFSET, backPosition.y });
-	backUI->SetScale({ 0.0037f, 0.0009f });
+	backUI->SetScale({ 0.013f, 0.00333f });
 	//backUI->SetUVFrame(static_cast<int>(ranking.rank - 1), 4);
 	backSprite->SetLayer(RenderLayer::UI);
-	backSprite->SetTexture("data/TEXTURE/scenefade_01.png");
-
-	// back2
-	auto backObject2 = scene->CreateObject<CGameObject>();
-	auto backUI2 = backObject2->AddComponent<CUIComponent>();
-	auto backSprite2 = backObject2->AddComponent<CSpriteRenderComponent>();
-	backUI2->SetPosition({ backPosition2.x - REVEAL_OFFSET, backPosition2.y });
-	backUI2->SetScale({ 0.0037f, 0.0009f });
-	//backUI2->SetUVFrame(static_cast<int>(ranking.playerId), 4);
-	backSprite2->SetLayer(RenderLayer::UI);
-	backSprite2->SetTexture("data/TEXTURE/scenefade_02.png");
-
-	// back3
-	auto backObject3 = scene->CreateObject<CGameObject>();
-	auto backUI3 = backObject3->AddComponent<CUIComponent>();
-	auto backSprite3 = backObject3->AddComponent<CSpriteRenderComponent>();
-	backUI3->SetPosition({ backPosition3.x - REVEAL_OFFSET, backPosition3.y });
-	backUI3->SetScale({ 0.0037f, 0.0009f });
-	//backUI2->SetUVFrame(static_cast<int>(ranking.playerId), 4);
-	backSprite3->SetLayer(RenderLayer::UI);
-	backSprite3->SetTexture("data/TEXTURE/scenefade_03.png");
+	backSprite->SetTexture(path);
 
 	UIEntry entry;
 	entry.backObject = backObject;
-	entry.backObject2 = backObject2;
-	entry.backObject3 = backObject3;
 	entry.backObjectPos = backPosition;
-	entry.backObjectPos2 = backPosition2;
-	entry.backObjectPos3 = backPosition3;
+	entry.backObjectPosOut = backPositionOut;
 	entry.delay = static_cast<float>(n) * REVEAL_STAGGER;
 	m_UIEntries.push_back(entry);
 }
@@ -270,11 +245,7 @@ void CFade::UpdateUISlideIn(void)
 		const float offset = REVEAL_OFFSET * (1.0f - eased);
 
 		auto backUI = entry.backObject ? entry.backObject->GetComponent<CUIComponent>() : nullptr;
-		auto backUI2 = entry.backObject2 ? entry.backObject2->GetComponent<CUIComponent>() : nullptr;
-		auto backUI3 = entry.backObject3 ? entry.backObject3->GetComponent<CUIComponent>() : nullptr;
 		if (backUI) backUI->SetPosition({ entry.backObjectPos.x - offset, entry.backObjectPos.y });
-		if (backUI2) backUI2->SetPosition({ entry.backObjectPos2.x - offset, entry.backObjectPos2.y });
-		if (backUI3) backUI3->SetPosition({ entry.backObjectPos3.x - offset, entry.backObjectPos3.y });
 	}
 }
 
@@ -290,14 +261,10 @@ void CFade::UpdateUISlideOut(void)
 		const float localTime = std::max(0.0f, m_RevealElapsed - entry.delay);
 		const float t = std::min(localTime / REVEAL_DURATION, 1.0f);
 		const float eased = CEasing::EaseOutCubic(t);
-		const float offset = REVEAL_OFFSET * (1.0f - eased);
+		const float offset = SLIDEIN_GOAL * (1.0f - eased);
 
 		auto backUI = entry.backObject ? entry.backObject->GetComponent<CUIComponent>() : nullptr;
-		auto backUI2 = entry.backObject2 ? entry.backObject2->GetComponent<CUIComponent>() : nullptr;
-		auto backUI3 = entry.backObject3 ? entry.backObject3->GetComponent<CUIComponent>() : nullptr;
-		if (backUI) backUI->SetPosition({ entry.backObjectPos.x - offset, entry.backObjectPos.y });
-		if (backUI2) backUI2->SetPosition({ entry.backObjectPos2.x - offset, entry.backObjectPos2.y });
-		if (backUI3) backUI3->SetPosition({ entry.backObjectPos3.x - offset, entry.backObjectPos3.y });
+		if (backUI) backUI->SetPosition({ entry.backObjectPosOut.x - offset, entry.backObjectPos.y });
 	}
 }
 

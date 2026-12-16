@@ -37,7 +37,7 @@ public:
 	HRESULT Init(void);
 	void	Update(void);
 	void	Draw(void);
-	void	SpawnUI(int n);
+	void	SpawnUI(int n, const std::string& path);
 	void	UpdateUISlideIn(void);
 	void	UpdateUISlideOut(void);
 
@@ -50,11 +50,8 @@ private:
 	struct UIEntry
 	{
 		CGameObject* backObject = nullptr;
-		CGameObject* backObject2 = nullptr;
-		CGameObject* backObject3 = nullptr;
 		D3DXVECTOR2 backObjectPos = { 0.0f, 0.0f };
-		D3DXVECTOR2 backObjectPos2 = { 0.0f, 0.0f };
-		D3DXVECTOR2 backObjectPos3 = { 0.0f, 0.0f };
+		D3DXVECTOR2 backObjectPosOut = { 0.0f, 0.0f };
 		float delay = 0.0f;
 	};
 
@@ -63,9 +60,9 @@ private:
 	static constexpr float	FHD_HEIGHT	= 1080.0f;	// 画面の高さ
 	static constexpr float	FADE_SPEED	= 0.03f;	// フェードスピード
 
-	static constexpr float SLIDEIN_GOAL = 0.2f;
+	static constexpr float SLIDEIN_GOAL = 0.5f;
 	static constexpr float SLIDEOUT_GOAL = 1.4f;
-	static constexpr float REVEAL_OFFSET = 0.4f;
+	static constexpr float REVEAL_OFFSET = 1.15f;
 	static constexpr float REVEAL_STAGGER = 0.18f;
 	static constexpr float REVEAL_DURATION = 0.8f;
 
