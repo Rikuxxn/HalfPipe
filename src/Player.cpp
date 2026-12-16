@@ -1047,33 +1047,52 @@ void CPlayer::Update(void)
 	// パーティクル取得
 	auto fire = m_ParticleObject->GetComponent<CParticleEmitterComponent>();
 
-	if (fire)
-	{
-		// カラーモジュール取得
-		auto color = fire->GetModule<CParticleColorModule>();
-
-		// パーティクルの色変更
-		if (autoMove->GetPressCount() > 0.18f)
-		{
-			color->SetColor({ 0.7f, 0.8f, 0.2f, 1.0f });
-		}
-		else if (autoMove->GetPressCount() > 0.09f)
-		{
-			color->SetColor({ 1.0f, 0.2f, 0.2f, 1.0f });
-		}
-		else
-		{
-			color->SetColor({ 0.4f, 0.4f, 0.8f, 1.0f });
-		}
-	}
-
-	// 溜め状態だったら
-	if (m_stateMachine.IsCurrentState<CPlayerChargeState>())
+	if (fire && m_stateMachine.IsCurrentState<CPlayerChargeState>())
 	{
 		// 再生
 		if (fire)
 		{
 			fire->SetPlay(true);
+		}
+
+		// カラーモジュール取得
+		auto color = fire->GetModule<CParticleColorModule>();
+
+		//// スコア加算の音
+		//constexpr int INTERVAL = 20;
+		//static int count = 0;
+		//++count;
+
+		// パーティクルの色変更
+		if (autoMove->GetPressCount() > 0.18f)
+		{
+			//if (count > INTERVAL)
+			//{
+			//	CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::CHARGE/*, random::Get(0.8f, 1.0f), random::Get(0.9f, 1.1f)*/);
+			//	count = 0;
+			//}
+
+			color->SetColor({ 0.7f, 0.8f, 0.2f, 1.0f });
+		}
+		else if (autoMove->GetPressCount() > 0.09f)
+		{
+			//if (count > INTERVAL)
+			//{
+			//	CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::CHARGE2/*, random::Get(0.8f, 1.0f), random::Get(0.9f, 1.1f)*/);
+			//	count = 0;
+			//}
+
+			color->SetColor({ 1.0f, 0.2f, 0.2f, 1.0f });
+		}
+		else
+		{
+			//if (count > INTERVAL)
+			//{
+			//	CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::CHARGE3/*, random::Get(0.8f, 1.0f), random::Get(0.9f, 1.1f)*/);
+			//	count = 0;
+			//}
+
+			color->SetColor({ 0.4f, 0.4f, 0.8f, 1.0f });
 		}
 	}
 	else
