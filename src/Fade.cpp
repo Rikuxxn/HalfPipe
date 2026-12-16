@@ -12,6 +12,10 @@
 #include "Manager.h"
 #include "Renderer.h"
 #include "SceneManager.h"
+#include <UIComponent.h>
+#include <SpriteRenderComponent.h>
+#include "GameObject.h"
+
 
 //=============================================================================
 // コンストラクタ
@@ -91,6 +95,12 @@ HRESULT CFade::Init(void)
 
 	// 最初はフェードイン
 	m_State = FADE_IN;
+
+	//// UI生成
+	//for (int i = 0; i < 3; i++)
+	//{
+	//	SpawnUI(i);
+	//}
 
 	return S_OK;
 }
@@ -184,6 +194,74 @@ void CFade::Draw(void)
 	// ポリゴンの描画
 	pDevice->DrawPrimitive(D3DPT_TRIANGLESTRIP, 0, 2);
 }
+
+//=============================================================================
+// UI生成
+//=============================================================================
+void CFade::SpawnUI(int n)
+{
+	const float rowY = 0.34f + 0.095f * static_cast<float>(n);
+	const D3DXVECTOR2 backPosition(0.2f, rowY);
+	const D3DXVECTOR2 backPosition2(0.2f, rowY);
+	const D3DXVECTOR2 backPosition3(0.2f, rowY);
+
+	// シーンの取得
+	auto scene = CManager::Instance()->GetSceneManager()->GetScene();
+
+	if (!scene)
+	{
+		return;
+	}
+
+	// back1
+	auto backObject = scene->CreateObject<CGameObject>();
+	auto backUI = backObject->AddComponent<CUIComponent>();
+	auto backSprite = backObject->AddComponent<CSpriteRenderComponent>();
+	backUI->SetPosition({ backPosition.x - RANK_REVEAL_OFFSET, backPosition.y });
+	backUI->SetScale({ 0.0037f, 0.0009f });
+	//backUI->SetUVFrame(static_cast<int>(ranking.rank - 1), 4);
+	backSprite->SetLayer(RenderLayer::UI);
+	backSprite->SetTexture("data/TEXTURE/scenefade_01.png");
+
+	// back2
+	auto backObject2 = scene->CreateObject<CGameObject>();
+	auto backUI2 = backObject2->AddComponent<CUIComponent>();
+	auto backSprite2 = backObject2->AddComponent<CSpriteRenderComponent>();
+	backUI2->SetPosition({ backPosition2.x - RANK_REVEAL_OFFSET, backPosition2.y });
+	backUI2->SetScale({ 0.0037f, 0.0009f });
+	//backUI2->SetUVFrame(static_cast<int>(ranking.playerId), 4);
+	backSprite2->SetLayer(RenderLayer::UI);
+	backSprite2->SetTexture("data/TEXTURE/scenefade_02.png");
+
+	// back3
+	auto backObject3 = scene->CreateObject<CGameObject>();
+	auto backUI3 = backObject3->AddComponent<CUIComponent>();
+	auto backSprite3 = backObject3->AddComponent<CSpriteRenderComponent>();
+	backUI3->SetPosition({ backPosition3.x - RANK_REVEAL_OFFSET, backPosition3.y });
+	backUI3->SetScale({ 0.0037f, 0.0009f });
+	//backUI2->SetUVFrame(static_cast<int>(ranking.playerId), 4);
+	backSprite3->SetLayer(RenderLayer::UI);
+	backSprite3->SetTexture("data/TEXTURE/scenefade_03.png");
+
+	UIEntry entry;
+	entry.backObject = backObject;
+	entry.backObject2 = backObject2;
+	entry.backObject3 = backObject3;
+	entry.backObjectPos = backPosition;
+	entry.backObjectPos2 = backPosition2;
+	entry.backObjectPos3 = backPosition3;
+	entry.delay = static_cast<float>(n) * RANK_REVEAL_STAGGER;
+	m_UIEntries.push_back(entry);
+}
+
+//=============================================================================
+// UIアニメーション更新
+//=============================================================================
+void CFade::UpdateUIReveal(void)
+{
+
+}
+
 //=============================================================================
 // フェードアウト開始
 //=============================================================================

@@ -12,6 +12,10 @@
 //*****************************************************************************
 #include "Scene.h"
 
+// 前方宣言
+class CGameObject;
+
+
 //*****************************************************************************
 // フェードクラス
 //*****************************************************************************
@@ -33,16 +37,34 @@ public:
 	HRESULT Init(void);
 	void	Update(void);
 	void	Draw(void);
+	void	SpawnUI(int n);
+	void	UpdateUIReveal(void);
 
 	void StartFadeOut(CScene::Mode next);
 
 	FadeState GetFade(void) { return m_State; }
 
 private:
+
+	struct UIEntry
+	{
+		CGameObject* backObject = nullptr;
+		CGameObject* backObject2 = nullptr;
+		CGameObject* backObject3 = nullptr;
+		D3DXVECTOR2 backObjectPos = { 0.0f, 0.0f };
+		D3DXVECTOR2 backObjectPos2 = { 0.0f, 0.0f };
+		D3DXVECTOR2 backObjectPos3 = { 0.0f, 0.0f };
+		float delay = 0.0f;
+	};
+
+private:
 	static constexpr float	FHD_WIDTH	= 1920.0f;	// 画面の幅
 	static constexpr float	FHD_HEIGHT	= 1080.0f;	// 画面の高さ
 	static constexpr float	FADE_SPEED	= 0.03f;	// フェードスピード
+	static constexpr float RANK_REVEAL_OFFSET = 0.4f;
+	static constexpr float RANK_REVEAL_STAGGER = 0.18f;
 
+	std::vector<UIEntry> m_UIEntries;
 	ComPtr<IDirect3DVertexBuffer9>	m_pVtxBuff;				// 頂点バッファ
 	FadeState						m_State;				// 状態
 	CScene::Mode					m_NextMode;				// 次のモード
