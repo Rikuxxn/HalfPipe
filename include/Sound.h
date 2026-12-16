@@ -108,6 +108,8 @@ public:
 		SCORE_GET,				// スコア獲得SE
 		SCORE_ADD,				// スコア加算SE
 		CHARGE,					// チャージSE
+		CHARGE2,				// チャージSE
+		CHARGE3,				// チャージSE
 		MAX
 	};
 

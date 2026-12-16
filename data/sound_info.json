@@ -166,5 +166,21 @@
     "category": "SE",
     "baseVolume": 0.8,
     "comment": "チャージSE"
+  },
+  {
+    "label": "CHARGE2",
+    "filePath": "data/SE/charge01.wav",
+    "loopCount": 0,
+    "category": "SE",
+    "baseVolume": 0.8,
+    "comment": "チャージSE"
+  },
+  {
+    "label": "CHARGE3",
+    "filePath": "data/SE/charge02.wav",
+    "loopCount": 0,
+    "category": "SE",
+    "baseVolume": 0.8,
+    "comment": "チャージSE"
   }
 ]
