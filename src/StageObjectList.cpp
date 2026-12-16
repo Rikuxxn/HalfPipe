@@ -1054,29 +1054,24 @@ void CBasketBlock::RemovePointCircleById(uint32_t circleId)
 //=============================================================================
 void CBasketBlock::RemoveAllPointCircle(void)
 {
-	//if (m_PointCircles.size() != m_TexPolys.size())
-	//{
-	//	return;
-	//}
-
-	for (size_t i = 0; i < m_PointCircles.size(); ++i)
+	// 得点サークルを全削除
+	for (auto& data : m_PointCircles)
 	{
-		CPointCircleBlock* pointCircle = m_PointCircles[i].Object;
-		CGameObject* texPoly = m_TexPolys[i].Object;
-
-		if (pointCircle)
+		if (data.Object)
 		{
-			pointCircle->Destroy();
-			m_PointCircles[i].Object = nullptr;
+			data.Object->Destroy();
+			data.Object = nullptr;
 		}
+	}
 
-		if (texPoly)
+	// テクスチャ用板ポリを全削除
+	for (auto& data : m_TexPolys)
+	{
+		if (data.Object)
 		{
-			texPoly->Destroy();
-			m_TexPolys[i].Object = nullptr;
+			data.Object->Destroy();
+			data.Object = nullptr;
 		}
-
-		return;
 	}
 }
 
