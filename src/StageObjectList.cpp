@@ -1398,7 +1398,7 @@ HRESULT CPointCircleBlock::Init(void)
 	m_pModelParticleObject->AddComponent<CTransformComponent>();
 
 	auto modelEmitter = m_pModelParticleObject->AddComponent<CModelParticleEmitterComponent>();
-	if (FAILED(modelEmitter->LoadModel("data/MODELS/effectModel00.x")))
+	if (FAILED(modelEmitter->LoadModel("data/MODELS/effect_Colorful.x")))
 	{
 		m_pModelParticleObject->Destroy();
 		m_pModelParticleObject = nullptr;
