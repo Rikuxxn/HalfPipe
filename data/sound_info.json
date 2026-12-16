@@ -97,7 +97,7 @@
   },
   {
     "label": "JUMP_PERFECT",
-    "filePath": "data/SE/Perfect.wav",
+    "filePath": "data/SE/JumpKatana03.wav",
     "loopCount": 0,
     "category": "SE",
     "baseVolume": 0.6,
@@ -105,7 +105,7 @@
   },
   {
     "label": "JUMP_GREAT",
-    "filePath": "data/SE/Great.wav",
+    "filePath": "data/SE/JumpKatana02.wav",
     "loopCount": 0,
     "category": "SE",
     "baseVolume": 0.6,
@@ -113,7 +113,7 @@
   },
   {
     "label": "JUMP_GOOD",
-    "filePath": "data/SE/Good.wav",
+    "filePath": "data/SE/JumpKatana01.wav",
     "loopCount": 0,
     "category": "SE",
     "baseVolume": 0.6,
