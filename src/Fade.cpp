@@ -15,6 +15,7 @@
 #include <UIComponent.h>
 #include <SpriteRenderComponent.h>
 #include "GameObject.h"
+#include "TimeSystem.h"
 
 
 //=============================================================================
@@ -201,9 +202,9 @@ void CFade::Draw(void)
 void CFade::SpawnUI(int n)
 {
 	const float rowY = 0.34f + 0.095f * static_cast<float>(n);
-	const D3DXVECTOR2 backPosition(0.2f, rowY);
-	const D3DXVECTOR2 backPosition2(0.2f, rowY);
-	const D3DXVECTOR2 backPosition3(0.2f, rowY);
+	const D3DXVECTOR2 backPosition(SLIDEIN_GOAL, rowY);
+	const D3DXVECTOR2 backPosition2(SLIDEIN_GOAL, rowY);
+	const D3DXVECTOR2 backPosition3(SLIDEIN_GOAL, rowY);
 
 	// シーンの取得
 	auto scene = CManager::Instance()->GetSceneManager()->GetScene();
@@ -217,7 +218,7 @@ void CFade::SpawnUI(int n)
 	auto backObject = scene->CreateObject<CGameObject>();
 	auto backUI = backObject->AddComponent<CUIComponent>();
 	auto backSprite = backObject->AddComponent<CSpriteRenderComponent>();
-	backUI->SetPosition({ backPosition.x - RANK_REVEAL_OFFSET, backPosition.y });
+	backUI->SetPosition({ backPosition.x - REVEAL_OFFSET, backPosition.y });
 	backUI->SetScale({ 0.0037f, 0.0009f });
 	//backUI->SetUVFrame(static_cast<int>(ranking.rank - 1), 4);
 	backSprite->SetLayer(RenderLayer::UI);
@@ -227,7 +228,7 @@ void CFade::SpawnUI(int n)
 	auto backObject2 = scene->CreateObject<CGameObject>();
 	auto backUI2 = backObject2->AddComponent<CUIComponent>();
 	auto backSprite2 = backObject2->AddComponent<CSpriteRenderComponent>();
-	backUI2->SetPosition({ backPosition2.x - RANK_REVEAL_OFFSET, backPosition2.y });
+	backUI2->SetPosition({ backPosition2.x - REVEAL_OFFSET, backPosition2.y });
 	backUI2->SetScale({ 0.0037f, 0.0009f });
 	//backUI2->SetUVFrame(static_cast<int>(ranking.playerId), 4);
 	backSprite2->SetLayer(RenderLayer::UI);
@@ -237,7 +238,7 @@ void CFade::SpawnUI(int n)
 	auto backObject3 = scene->CreateObject<CGameObject>();
 	auto backUI3 = backObject3->AddComponent<CUIComponent>();
 	auto backSprite3 = backObject3->AddComponent<CSpriteRenderComponent>();
-	backUI3->SetPosition({ backPosition3.x - RANK_REVEAL_OFFSET, backPosition3.y });
+	backUI3->SetPosition({ backPosition3.x - REVEAL_OFFSET, backPosition3.y });
 	backUI3->SetScale({ 0.0037f, 0.0009f });
 	//backUI2->SetUVFrame(static_cast<int>(ranking.playerId), 4);
 	backSprite3->SetLayer(RenderLayer::UI);
@@ -250,16 +251,54 @@ void CFade::SpawnUI(int n)
 	entry.backObjectPos = backPosition;
 	entry.backObjectPos2 = backPosition2;
 	entry.backObjectPos3 = backPosition3;
-	entry.delay = static_cast<float>(n) * RANK_REVEAL_STAGGER;
+	entry.delay = static_cast<float>(n) * REVEAL_STAGGER;
 	m_UIEntries.push_back(entry);
 }
 
 //=============================================================================
-// UIアニメーション更新
+// UIアニメーションスライドイン更新
 //=============================================================================
-void CFade::UpdateUIReveal(void)
+void CFade::UpdateUISlideIn(void)
 {
+	m_RevealElapsed += CManager::Instance()->GetTimeSystem()->GetDeltaTime();
 
+	for (const auto& entry : m_UIEntries)
+	{
+		const float localTime = std::max(0.0f, m_RevealElapsed - entry.delay);
+		const float t = std::min(localTime / REVEAL_DURATION, 1.0f);
+		const float eased = CEasing::EaseOutCubic(t);
+		const float offset = REVEAL_OFFSET * (1.0f - eased);
+
+		auto backUI = entry.backObject ? entry.backObject->GetComponent<CUIComponent>() : nullptr;
+		auto backUI2 = entry.backObject2 ? entry.backObject2->GetComponent<CUIComponent>() : nullptr;
+		auto backUI3 = entry.backObject3 ? entry.backObject3->GetComponent<CUIComponent>() : nullptr;
+		if (backUI) backUI->SetPosition({ entry.backObjectPos.x - offset, entry.backObjectPos.y });
+		if (backUI2) backUI2->SetPosition({ entry.backObjectPos2.x - offset, entry.backObjectPos2.y });
+		if (backUI3) backUI3->SetPosition({ entry.backObjectPos3.x - offset, entry.backObjectPos3.y });
+	}
+}
+
+//=============================================================================
+// UIアニメーションスライドアウト更新
+//=============================================================================
+void CFade::UpdateUISlideOut(void)
+{
+	m_RevealElapsed += CManager::Instance()->GetTimeSystem()->GetDeltaTime();
+
+	for (const auto& entry : m_UIEntries)
+	{
+		const float localTime = std::max(0.0f, m_RevealElapsed - entry.delay);
+		const float t = std::min(localTime / REVEAL_DURATION, 1.0f);
+		const float eased = CEasing::EaseOutCubic(t);
+		const float offset = REVEAL_OFFSET * (1.0f - eased);
+
+		auto backUI = entry.backObject ? entry.backObject->GetComponent<CUIComponent>() : nullptr;
+		auto backUI2 = entry.backObject2 ? entry.backObject2->GetComponent<CUIComponent>() : nullptr;
+		auto backUI3 = entry.backObject3 ? entry.backObject3->GetComponent<CUIComponent>() : nullptr;
+		if (backUI) backUI->SetPosition({ entry.backObjectPos.x - offset, entry.backObjectPos.y });
+		if (backUI2) backUI2->SetPosition({ entry.backObjectPos2.x - offset, entry.backObjectPos2.y });
+		if (backUI3) backUI3->SetPosition({ entry.backObjectPos3.x - offset, entry.backObjectPos3.y });
+	}
 }
 
 //=============================================================================
