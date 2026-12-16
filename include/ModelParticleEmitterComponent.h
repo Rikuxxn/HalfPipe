@@ -69,6 +69,13 @@ public:
 	D3DXCOLOR Color = { 1.0f, 1.0f, 1.0f, 1.0f };
 
 private:
+
+	// ‰e‚ð•`‰æ‚·‚é‚©
+	bool IsShadowCaster(void) override
+	{
+		return false;
+	}
+
 	void Emit(int count);
 	void UpdateParticles(void);
 	D3DXVECTOR3 SpawnPosition(void) const;

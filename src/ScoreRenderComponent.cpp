@@ -16,6 +16,7 @@
 #include "TextureResource.h"
 #include "MathConstants.h"
 #include "TimeSystem.h"
+#include "Sound.h"
 
 
 // 名前空間の使用
@@ -104,6 +105,16 @@ void CScoreRenderComponent::Update(void)
     else
     {
         m_Score += addValue;
+
+        // スコア加算の音
+        constexpr int INTERVAL = 5;
+        static int count = 0;
+        ++count;
+        if (count > INTERVAL)
+        {
+            CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::SCORE_ADD/*, random::Get(0.8f, 1.0f), random::Get(0.9f, 1.1f)*/);
+            count = 0;
+        }
     }
 }
 

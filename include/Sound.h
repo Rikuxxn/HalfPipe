@@ -106,6 +106,7 @@ public:
 		VOICE,					// 点を取った時の歓声SE
 		JUMP,					// ジャンプ時SE
 		SCORE_GET,				// スコア獲得SE
+		SCORE_ADD,				// スコア加算SE
 		MAX
 	};
 
