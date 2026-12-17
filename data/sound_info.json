@@ -161,7 +161,7 @@
   },
   {
     "label": "CHARGE",
-    "filePath": "data/SE/charge00.wav",
+    "filePath": "data/SE/charge.wav",
     "loopCount": 0,
     "category": "SE",
     "baseVolume": 0.8,
