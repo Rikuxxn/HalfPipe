@@ -34,6 +34,8 @@ public:
 	{
 		m_Entries.clear();
 		m_Elapsed = 0.0f;
+		m_SwapElapsed = 0.0f;
+		m_SwapStarted = false;
 		m_AnimateFromPrevious = animateFromPrevious && !previousScores.empty();
 		m_ScoresAdded = false;
 		m_RevealDuration = 0.5f;
@@ -261,4 +263,6 @@ private:
 	bool m_AnimateFromPrevious = false;
 	bool m_ScoresAdded = false;
 	float m_RevealDuration = 0.55f;
+	float m_SwapElapsed = 0.0f;
+	bool m_SwapStarted = false;
 };
