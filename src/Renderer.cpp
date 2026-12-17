@@ -263,9 +263,9 @@ void CRenderer::Begin(void)
 	// バックバッファを保存
 	m_pD3DDevice->GetRenderTarget(0, &m_pBackBuffer);
 
-	//// 描画先をSceneRTへ切り替え
-	//m_SceneRT.Set();
-	//m_ZSceneRT.Set();
+	// 描画先をSceneRTへ切り替え
+	m_SceneRT.Set();
+	m_ZSceneRT.Set();
 
 	// クリア
 	m_pD3DDevice->Clear(
@@ -444,17 +444,17 @@ HRESULT CRenderer::CreateRenderTargets(void)
 	UINT w = m_d3dpp.BackBufferWidth;
 	UINT h = m_d3dpp.BackBufferHeight;
 
-	//// Scene
-	//if (FAILED(m_SceneRT.Create(w, h, D3DFMT_A32B32G32R32F, D3DFMT_D24S8)))
-	//{
-	//	return E_FAIL;
-	//}
+	// Scene
+	if (FAILED(m_SceneRT.Create(w, h, D3DFMT_A32B32G32R32F, D3DFMT_D24S8)))
+	{
+		return E_FAIL;
+	}
 
-	//// ZScene
-	//if (FAILED(m_ZSceneRT.Create(w, h, D3DFMT_A32B32G32R32F, D3DFMT_D24S8)))
-	//{
-	//	return E_FAIL;
-	//}
+	// ZScene
+	if (FAILED(m_ZSceneRT.Create(w, h, D3DFMT_A32B32G32R32F, D3DFMT_D24S8)))
+	{
+		return E_FAIL;
+	}
 
 	// Bright
 	if (FAILED(m_BrightRT.Create(w / 2, h / 2, D3DFMT_A32B32G32R32F, D3DFMT_UNKNOWN)))
