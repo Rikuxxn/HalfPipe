@@ -165,9 +165,9 @@ HRESULT CRenderer::Init(HWND hWnd, BOOL bWindow)
 
 	m_pCombineShader = shaderMgr->Load("data/Shader/Bloom/BloomCombine.hlsl");
 
-	m_pVDShader = shaderMgr->Load("data/Shader/Hex/VDShader.hlsl");
+	//m_pVDShader = shaderMgr->Load("data/Shader/Hex/VDShader.hlsl");
 
-	m_pHexBlurShader = shaderMgr->Load("data/Shader/Hex/HexShader.hlsl");
+	//m_pHexBlurShader = shaderMgr->Load("data/Shader/Hex/HexShader.hlsl");
 
 
 	// レンダーターゲット生成
@@ -474,23 +474,23 @@ HRESULT CRenderer::CreateRenderTargets(void)
 		return E_FAIL;
 	}
 
-	// HexBlur1
-	if (FAILED(m_VerticalRT.Create(w/2 , h/2 , D3DFMT_A32B32G32R32F, D3DFMT_UNKNOWN)))
-	{
-		return E_FAIL;
-	}
+	//// HexBlur1
+	//if (FAILED(m_VerticalRT.Create(w/2 , h/2 , D3DFMT_A32B32G32R32F, D3DFMT_UNKNOWN)))
+	//{
+	//	return E_FAIL;
+	//}
 
-	// HexBlur2
-	if (FAILED(m_DiagonalRT.Create(w/2 , h/2 , D3DFMT_A32B32G32R32F, D3DFMT_UNKNOWN)))
-	{
-		return E_FAIL;
-	}
+	//// HexBlur2
+	//if (FAILED(m_DiagonalRT.Create(w/2 , h/2 , D3DFMT_A32B32G32R32F, D3DFMT_UNKNOWN)))
+	//{
+	//	return E_FAIL;
+	//}
 
-	// HexBlur3
-	if (FAILED(m_HexRT.Create(w, h, D3DFMT_A32B32G32R32F, D3DFMT_UNKNOWN)))
-	{
-		return E_FAIL;
-	}
+	//// HexBlur3
+	//if (FAILED(m_HexRT.Create(w, h, D3DFMT_A32B32G32R32F, D3DFMT_UNKNOWN)))
+	//{
+	//	return E_FAIL;
+	//}
 
 	return S_OK;
 }
