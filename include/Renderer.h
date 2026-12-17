@@ -12,7 +12,6 @@
 //*****************************************************************************
 //#include "imguimaneger.h"
 #include "RenderTarget.h"
-#include "RenderTargetMulti.h"
 
 //*****************************************************************************
 // 前方宣言
@@ -22,7 +21,6 @@ class CDebugProc3D;
 class CLightComponent;
 class CShaderResource;
 class CShadowMap;
-class CSceneTexture;
 
 
 //*****************************************************************************
@@ -50,8 +48,6 @@ public:
 
 	void RenderBloom(void);
 
-	void HexBlur(void);
-
 	void ReleaseRenderTargets(void);
 
 	//*****************************************************************************
@@ -75,12 +71,8 @@ public:
 	UINT GetBackBufferWidth(void) { return m_d3dpp.BackBufferWidth; }
 	UINT GetBackBufferHeight(void) { return m_d3dpp.BackBufferHeight; }
 	float GetBloomPower(void) { return m_bloomPower; }
-	CRenderTarget GetSceneRT(void) { return m_SceneRT; }
-	CRenderTargetMulti GetZScene(void) { return m_ZSceneRT; }
-	CRenderTarget GetHexBlur(void) { return m_VerticalRT; }
 
 	CShadowMap* GetShadowMap(void);
-	CSceneTexture* GetSceneTexture(void);
 
 private:
 	LPDIRECT3D9						m_pD3D;				// DirectX3Dオブジェクトへのポインタ
@@ -100,15 +92,6 @@ private:
 	CRenderTarget m_BlurRT1;
 	CRenderTarget m_BlurRT2;
 
-	CRenderTargetMulti m_ZSceneRT;
-	//*****************************************************************************
-	// 六角形ブラー用変数
-	//*****************************************************************************
-	CRenderTarget m_VerticalRT;
-	CRenderTarget m_HexRT;
-	CRenderTargetMulti m_DiagonalRT;
-
-
 	// BackBuffer
 	LPDIRECT3DSURFACE9 m_pBackBuffer = nullptr;
 
@@ -118,16 +101,11 @@ private:
 	std::shared_ptr<CShaderResource> m_pVerticalShader;
 	std::shared_ptr<CShaderResource> m_pCombineShader;
 
-	// 六角形ブラーシェーダ―変数
-	std::shared_ptr<CShaderResource> m_pVDShader;
-	std::shared_ptr<CShaderResource> m_pHexBlurShader;
-
 	// ブルーム強さ(輝度)
 	float m_bloomPower;
 
 	// シャドウマップ
 	std::unique_ptr<CShadowMap> m_ShadowMap;
-	std::unique_ptr<CSceneTexture> m_SceneTexture;
 };
 
 #endif

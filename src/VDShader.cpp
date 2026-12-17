@@ -26,9 +26,9 @@
 //=============================================================================
 void CVDShader::Apply(CGameObject* owner)
 {
-    auto effect = GetEffect();
+    //auto effect = GetEffect();
 
-    m_MainTexture = CManager::Instance()->GetRenderer()->GetSceneRT().GetTexture();
+    //m_MainTexture = CManager::Instance()->GetRenderer()->GetSceneRT().GetTexture();
 
-    effect->SetTexture("g_mainTexture", m_MainTexture);
+    //effect->SetTexture("g_mainTexture", m_MainTexture);
 }

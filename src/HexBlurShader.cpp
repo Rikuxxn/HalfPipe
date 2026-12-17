@@ -26,11 +26,11 @@
 //=============================================================================
 void CHexShader::Apply(CGameObject* owner)
 {
-    auto effect = GetEffect();
+    //auto effect = GetEffect();
 
-    m_VerticalTexture = CManager::Instance()->GetRenderer()->GetSceneRT().GetTexture();
-    m_DiagonalTexture = CManager::Instance()->GetRenderer()->GetHexBlur().GetTexture();
+    //m_VerticalTexture = CManager::Instance()->GetRenderer()->GetSceneRT().GetTexture();
+    //m_DiagonalTexture = CManager::Instance()->GetRenderer()->GetHexBlur().GetTexture();
 
-    effect->SetTexture("g_verticalTexture", m_VerticalTexture);
-    effect->SetTexture("g_diagonalTexture", m_DiagonalTexture);
+    //effect->SetTexture("g_verticalTexture", m_VerticalTexture);
+    //effect->SetTexture("g_diagonalTexture", m_DiagonalTexture);
 }
