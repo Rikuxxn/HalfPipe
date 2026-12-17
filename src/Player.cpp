@@ -78,7 +78,8 @@ CPlayer::CPlayer() :
 	m_ParticleObject	(nullptr),				// パーティクル
 	m_bAutoMove			(false),
 	m_IsReady			(false),
-	m_IsSkipWaiting		(false)					// スキップ待ち状態
+	m_IsSkipWaiting		(false),					// スキップ待ち状態
+	m_IsGoal			(false)
 {
 
 }
