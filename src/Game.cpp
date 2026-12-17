@@ -45,6 +45,7 @@
 #include <StageObjectList.h>
 #include <DepthOfField.h>
 #include <PlayerState.h>
+#include <CountRenderComponent.h>
 
 
 //=============================================================================
@@ -158,6 +159,7 @@ HRESULT CGame::Init(void)
 		score->SetDigitSize(0.02f, 0.04f);
 		score->SetCountSpeed(150.0f);
 		score->SetScore(network ? network->GetPlayerScore(network->GetLocalPlayerId()) : 0);
+		score->SetVisible(false);
 	}
 
 	//-----------------------------------------------------
@@ -183,7 +185,7 @@ HRESULT CGame::Init(void)
 
 		if (sprite)
 		{
-			sprite->SetIsVisible(true);
+			sprite->SetIsVisible(false);
 		}
 	}
 
@@ -499,6 +501,50 @@ void CGame::Update(void)
 
 		if (m_IsCameraReadyAfterMovie)
 		{
+			// スコアを表示
+			auto score = FindGameObject("Score");
+
+			if (score)
+			{
+				auto scoreRender = score->GetComponent<CScoreRenderComponent>();
+
+				scoreRender->SetVisible(true);
+			}
+
+			if (m_pPointUI)
+			{
+				auto pointRender = m_pPointUI->GetComponent<CSpriteRenderComponent>();
+
+				pointRender->SetIsVisible(true);
+			}
+
+			CPlayer* player = nullptr;
+			for (auto& object : GetObjects())
+			{
+				auto candidate = dynamic_cast<CPlayer*>(object.get());
+				if (candidate && candidate->IsLocalPlayer())
+				{
+					player = candidate;
+					break;
+				}
+			}
+
+			if (player)
+			{
+				// ムービーが終わったら雪玉カウントを表示
+				auto snowball = FindGameObject("SnowBallCount");
+				auto ballCount = player->GetBallCountUI();
+
+				if (snowball && ballCount)
+				{
+					auto icon = ballCount->GetComponent<CSpriteRenderComponent>();
+					auto count = snowball->GetComponent<CCountRenderComponent>();
+
+					icon->SetIsVisible(true);
+					count->SetIsVisible(true);
+				}
+			}
+
 			const int playerCount = static_cast<int>(network->GetActivePlayerIds().size());
 			const bool participantsArePresent = playerCount > 0 && m_nReadyCount == playerCount;
 			if (participantsArePresent)

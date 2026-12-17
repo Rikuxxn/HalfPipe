@@ -65,6 +65,8 @@ public:
 	void OnDeviceReset(void) override;
 	void SetEnablePause(bool bPause);
 
+	bool IsMovieEnd(void) const { return m_IsCameraReadyAfterMovie; }
+
 	CPauseManager* GetPauseManager(void);
 
 private:

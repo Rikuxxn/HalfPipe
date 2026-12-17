@@ -156,7 +156,7 @@ HRESULT CPlayer::Init(void)
 
 		if (sprite)
 		{
-			sprite->SetIsVisible(true);
+			sprite->SetIsVisible(false);
 		}
 
 		// 雪玉カウントの生成
@@ -178,7 +178,7 @@ HRESULT CPlayer::Init(void)
 		count->SetDigitSize(0.03f, 0.05f);
 		count->SetCount(throwCmp->GetCurrentThrowCount());
 		count->SetCountType(CountType::Dec);
-
+		count->SetIsVisible(false);
 
 		// 3D炎パーティクルオブジェクトの生成
 		m_ParticleObject = scene->CreateObject();

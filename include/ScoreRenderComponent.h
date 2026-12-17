@@ -34,6 +34,9 @@ public:
     // 描画
     void Draw(void) override;
 
+    // 表示設定
+    void SetVisible(bool flag) { m_isVisible = flag; }
+
     // スコア設定
     void SetScore(int score);
 
@@ -54,6 +57,7 @@ public:
     
     // 加算中かどうか 
     bool IsCounting(void) const { return m_Score != m_TargetScore; }
+
 
     // 影を描画するか
     bool IsShadowCaster(void) override
@@ -78,6 +82,9 @@ private:
     // 1文字のサイズ
     float m_DigitWidth;
     float m_DigitHeight;
+
+    // 表示状態
+    bool m_isVisible;
 
     // 頂点バッファ
     Microsoft::WRL::ComPtr<IDirect3DVertexBuffer9> m_pVtxBuff;

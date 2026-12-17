@@ -32,7 +32,8 @@ CScoreRenderComponent::CScoreRenderComponent() :
     m_CountSpeed    (200.0f),   // 1秒あたりの加算ポイント数 
     m_CountRemainder(0.0f),     // 加算量の小数部分を保持 
     m_DigitWidth    (50.0f),    // 1文字当たりの幅
-    m_DigitHeight   (50.0f)     // 1文字当たりの高さ
+    m_DigitHeight   (50.0f),    // 1文字当たりの高さ
+    m_isVisible     (true)      // 表示状態
 {
 
 }
@@ -123,7 +124,7 @@ void CScoreRenderComponent::Update(void)
 //=============================================================================
 void CScoreRenderComponent::Draw(void)
 {
-    if (/*!m_isVisible ||*/ !m_pOwner || !m_pVtxBuff)
+    if (!m_isVisible || !m_pOwner || !m_pVtxBuff)
     {
         return;
     }

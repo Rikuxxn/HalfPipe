@@ -32,6 +32,8 @@ public:
     void    SetIsAutoMove   (bool flag);
     void    PlayJumpEffect(void);
 
+    CGameObject* GetBallCountUI(void) { return m_pSnowBallIconUI; }
+
     StateMachine<CPlayer>& GetStateMachine(void) { return m_stateMachine; }
 
 #ifdef _DEBUG
