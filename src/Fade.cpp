@@ -22,9 +22,12 @@
 // コンストラクタ
 //=============================================================================
 CFade::CFade() :
-	m_State		(FADE_NONE),		// 状態
-	m_NextMode	(CScene::Mode::Max),// 次のモード
-	m_Alpha		(1.0f)				// アルファ値
+	m_Logo				(nullptr),			// 画面真ん中に表示するロゴ
+	m_State				(FADE_NONE),		// 状態
+	m_NextMode			(CScene::Mode::Max),// 次のモード
+	m_RevealElapsed		(0.0f),				// 時間
+	m_LogoFadeTimer		(0.0f),				// ロゴのフェード時間
+	m_ChangeWaitTimer	(CHANGE_DELEY_TIME)	// 遷移までの遅延時間
 {
 
 }
@@ -47,6 +50,28 @@ HRESULT CFade::Init(void)
 	SpawnUI(0, "data/TEXTURE/scenefade_01.png");
 	SpawnUI(1, "data/TEXTURE/scenefade_02.png");
 	SpawnUI(2, "data/TEXTURE/scenefade_03.png");
+
+	// フェード用のシーン取得(exe閉じるまで破棄されないように)
+	auto scene = CManager::Instance()->GetSceneManager()->GetFadeScene();
+
+	if (!scene)
+	{
+		return E_FAIL;
+	}
+
+	// 画面真ん中に表示するロゴUI
+	m_Logo = scene->CreateObject<CGameObject>();
+	m_Logo->SetTag("FadeLogo");
+
+	auto warningUI = m_Logo->AddComponent<CUIComponent>();
+	warningUI->SetPosition({ 0.5f, 0.5f });
+	warningUI->SetScale({ 0.006f, 0.005f });
+	warningUI->SetAlpha(0.0f);
+
+	auto warningSprite = m_Logo->AddComponent<CSpriteRenderComponent>();
+	warningSprite->SetLayer(RenderLayer::UI);
+	warningSprite->SetTexture("data/TEXTURE/Title_1.png");
+	warningSprite->SetIsVisible(false);
 
 	return S_OK;
 }
@@ -73,7 +98,34 @@ void CFade::Update(void)
 			m_RevealElapsed = 0.0f;
 
 			// 全ポリゴンが中央に到達
-			m_State = FADE_WAIT_CHANGE;
+			m_State = /*FADE_WAIT_CHANGE*/ FADE_IN_LOGO;
+		}
+
+		break;
+	}
+
+	case FADE_IN_LOGO:
+	{
+		// ロゴUIフェードイン
+		auto warningUI = m_Logo ? m_Logo->GetComponent<CUIComponent>() : nullptr;
+		auto warningSprite = m_Logo ? m_Logo->GetComponent<CSpriteRenderComponent>() : nullptr;
+		const float deltaTime = CManager::Instance()->GetTimeSystem()->GetDeltaTime();
+
+		m_LogoFadeTimer += deltaTime;
+
+		if (warningUI)
+		{
+			const float t = std::min(m_LogoFadeTimer / LOGO_FADE_DURATION, 1.0f);
+			warningUI->SetAlpha(CEasing::EaseOutCubic(t));
+			if (warningSprite) warningSprite->SetIsVisible(true);
+			if (t >= 1.0f)
+			{
+				m_LogoFadeTimer = 0.0f;
+				warningUI->SetAlpha(1.0f);
+
+				// ロゴが表示された
+				m_State = FADE_WAIT_CHANGE;
+			}
 		}
 
 		break;
@@ -81,9 +133,19 @@ void CFade::Update(void)
 
 	case FADE_WAIT_CHANGE:
 	{
+		const float deltaTime = CManager::Instance()->GetTimeSystem()->GetDeltaTime();
+
+		m_ChangeWaitTimer -= deltaTime;
+
+		if (m_ChangeWaitTimer > 0.0f)
+		{
+			return;
+		}
+
 		// シーン切り替え
 		CManager::Instance()->GetSceneManager()->SetMode(m_NextMode);
 
+		m_ChangeWaitTimer = CHANGE_DELEY_TIME;
 		m_RevealElapsed = 0.0f;
 		m_State = FADE_SLIDE_OUT;
 
@@ -94,9 +156,25 @@ void CFade::Update(void)
 	{
 		UpdateUISlideOut();
 
+		// ロゴUIフェードアウト
+		auto warningUI = m_Logo ? m_Logo->GetComponent<CUIComponent>() : nullptr;
+		auto warningSprite = m_Logo ? m_Logo->GetComponent<CSpriteRenderComponent>() : nullptr;
+		const float deltaTime = CManager::Instance()->GetTimeSystem()->GetDeltaTime();
+
+		m_LogoFadeTimer += deltaTime;
+
+		const float t = std::min(m_LogoFadeTimer / LOGO_FADE_DURATION, 1.0f);
+		warningUI->SetAlpha(1.0f - CEasing::EaseInCubic(t));
+		if (t >= 1.0f)
+		{
+			warningUI->SetAlpha(0.0f);
+			if (warningSprite) warningSprite->SetIsVisible(false);
+			m_LogoFadeTimer = 0.0f;
+		}
+
 		const float finishTime = (m_UIEntries.size() - 1) * SLIDE_STAGGER + SLIDE_DURATION;
 
-		if (m_RevealElapsed >= finishTime)
+		if (m_RevealElapsed >= finishTime && t >= 1.0f)
 		{
 			m_RevealElapsed = 0.0f;
 			m_State = FADE_NONE;
@@ -163,8 +241,7 @@ void CFade::SpawnUI(int n, const std::string& path)
 //=============================================================================
 void CFade::UpdateUISlideIn(void)
 {
-	const float dt = CManager::Instance()
-		->GetTimeSystem()->GetDeltaTime();
+	const float dt = CManager::Instance()->GetTimeSystem()->GetDeltaTime();
 
 	m_RevealElapsed += dt;
 

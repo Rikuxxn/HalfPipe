@@ -27,6 +27,7 @@ public:
 	{
 		FADE_NONE = 0,
 		FADE_SLIDE_IN,
+		FADE_IN_LOGO,
 		FADE_WAIT_CHANGE,
 		FADE_SLIDE_OUT,
 		FADE_MAX
@@ -65,12 +66,16 @@ private:
 
 	static constexpr float SLIDE_STAGGER = 0.2f;
 	static constexpr float SLIDE_DURATION = 0.8f;
+	static constexpr float LOGO_FADE_DURATION = 0.3f;
+	static constexpr float CHANGE_DELEY_TIME = 1.5f;
 
-	std::vector<UIEntry> m_UIEntries;
+	std::vector<UIEntry>			m_UIEntries;
+	CGameObject*					m_Logo;					// 画面真ん中に表示するロゴ
 	FadeState						m_State;				// 状態
 	CScene::Mode					m_NextMode;				// 次のモード
-	float							m_Alpha;
-	float m_RevealElapsed = 0.0f;
+	float							m_RevealElapsed;		// 時間
+	float							m_LogoFadeTimer;		// ロゴのフェード時間
+	float							m_ChangeWaitTimer;		// 遷移までの遅延時間
 };
 
 #endif
