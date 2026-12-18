@@ -1574,7 +1574,7 @@ void CPlayer::UpdateNetworkTransform(float dt)
 	}
 
 	// ï‚ä‘ë¨ìx
-	float t = std::min(dt * 30.0f, 1.0f);
+	float t = std::min(dt/* * 30.0f*/, 1.0f);
 
 	// à íuï‚ä‘
 	D3DXVec3Lerp(
