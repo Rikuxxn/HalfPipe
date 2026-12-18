@@ -184,16 +184,9 @@ public:
 
 		for (auto& entry : m_Entries)
 		{
-			const float stagger =
-				static_cast<float>(entry.currentRank - 1) * RANK_REVEAL_STAGGER;
+			const float stagger = static_cast<float>(entry.currentRank - 1) * RANK_REVEAL_STAGGER;
 
-			const float rowReveal = std::min(
-				std::max(
-					(m_Elapsed - stagger) / REVEAL_DURATION,
-					0.0f
-				),
-				1.0f
-			);
+			const float rowReveal = std::min(std::max((m_Elapsed - stagger) / REVEAL_DURATION, 0.0f), 1.0f);
 
 			const float rowEase =
 				1.0f - (1.0f - rowReveal) *
@@ -240,8 +233,7 @@ public:
 			{
 				if (entry.scoreRender)
 				{
-					const int addScore =
-						entry.currentScore - entry.previousScore;
+					const int addScore = entry.currentScore - entry.previousScore;
 
 					entry.scoreRender->AddScore(addScore);
 				}
@@ -294,9 +286,7 @@ public:
 			for (auto& entry : m_Entries)
 			{
 				// ‘O‰ñ‡ˆÊ‚©‚ç¡‰ñ‡ˆÊ‚ÖˆÚ“®
-				const float y =
-					entry.startY +
-					(entry.targetY - entry.startY) * eased;
+				const float y = entry.startY + (entry.targetY - entry.startY) * eased;
 
 				if (entry.rankUI)
 				{
