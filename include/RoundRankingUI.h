@@ -115,7 +115,56 @@ public:
 		}
 	}
 
+	//// 更新処理
+	//void Update(float deltaTime)
+	//{
+	//	if (m_Entries.empty())
+	//	{
+	//		return;
+	//	}
+
+	//	m_Elapsed += deltaTime;
+	//	const float revealStart = m_AnimateFromPrevious ? m_RevealDuration + HOLD_PREVIOUS_DURATION : m_RevealDuration;
+
+	//	if (!m_ScoresAdded && m_Elapsed >= revealStart)
+	//	{
+	//		m_ScoresAdded = true;
+
+	//		for (auto& entry : m_Entries)
+	//		{
+	//			if (entry.scoreRender)
+	//			{
+	//				entry.scoreRender->AddScore(entry.currentScore - entry.previousScore);
+	//			}
+	//		}
+	//	}
+
+	//	const float t = m_AnimateFromPrevious
+	//		? std::min(std::max((m_Elapsed - revealStart) / SWAP_DURATION, 0.0f), 1.0f)
+	//		: 1.0f;
+	//	const float eased = 1.0f - (1.0f - t) * (1.0f - t) * (1.0f - t);
+	//	const float revealT = std::min(m_Elapsed / m_RevealDuration, 1.0f);
+	//	for (auto& entry : m_Entries)
+	//	{
+	//		const float y = entry.startY + (entry.targetY - entry.startY) * eased;
+	//		const float stagger = static_cast<float>(entry.currentRank - 1) * RANK_REVEAL_STAGGER;
+	//		const float rowReveal = std::min(std::max((m_Elapsed - stagger) / REVEAL_DURATION, 0.0f), 1.0f);
+	//		const float rowEase = 1.0f - (1.0f - rowReveal) * (1.0f - rowReveal) * (1.0f - rowReveal);
+
+	//		if (entry.rankUI) entry.rankUI->SetPosition({ RANK_X - REVEAL_OFFSET * (1.0f - rowEase), y });
+	//		if (entry.playerUI) entry.playerUI->SetPosition({ PLAYER_ID_X - REVEAL_OFFSET * (1.0f - rowEase), y });
+	//		if (entry.scoreUI) entry.scoreUI->SetPosition({ SCORE_X - REVEAL_OFFSET * (1.0f - rowEase), y });
+	//		
+	//		if (entry.rankUI && t >= 0.5f)
+	//		{
+	//			entry.rankUI->SetUVFrame(static_cast<int>(entry.currentRank - 1), 4);
+	//		}
+	//	}
+	//}
+
+	//=============================================================================
 	// 更新処理
+	//=============================================================================
 	void Update(float deltaTime)
 	{
 		if (m_Entries.empty())
@@ -124,9 +173,66 @@ public:
 		}
 
 		m_Elapsed += deltaTime;
-		const float revealStart = m_AnimateFromPrevious ? m_RevealDuration + HOLD_PREVIOUS_DURATION : m_RevealDuration;
 
-		if (!m_ScoresAdded && m_Elapsed >= revealStart)
+		//=============================================================
+		// ランキング表示アニメーション
+		//=============================================================
+		const float revealT = std::min(
+			m_Elapsed / m_RevealDuration,
+			1.0f
+		);
+
+		for (auto& entry : m_Entries)
+		{
+			const float stagger =
+				static_cast<float>(entry.currentRank - 1) * RANK_REVEAL_STAGGER;
+
+			const float rowReveal = std::min(
+				std::max(
+					(m_Elapsed - stagger) / REVEAL_DURATION,
+					0.0f
+				),
+				1.0f
+			);
+
+			const float rowEase =
+				1.0f - (1.0f - rowReveal) *
+				(1.0f - rowReveal) *
+				(1.0f - rowReveal);
+
+			if (entry.rankUI)
+			{
+				entry.rankUI->SetPosition({
+					RANK_X - REVEAL_OFFSET * (1.0f - rowEase),
+					entry.startY
+					});
+			}
+
+			if (entry.playerUI)
+			{
+				entry.playerUI->SetPosition({
+					PLAYER_ID_X - REVEAL_OFFSET * (1.0f - rowEase),
+					entry.startY
+					});
+			}
+
+			if (entry.scoreUI)
+			{
+				entry.scoreUI->SetPosition({
+					SCORE_X - REVEAL_OFFSET * (1.0f - rowEase),
+					entry.startY
+					});
+			}
+		}
+
+		//=============================================================
+		// 前回の結果を表示した後、今回のスコアを加算
+		//=============================================================
+		const float scoreAddStart =
+			m_RevealDuration +
+			(m_AnimateFromPrevious ? HOLD_PREVIOUS_DURATION : 0.0f);
+
+		if (!m_ScoresAdded && m_Elapsed >= scoreAddStart)
 		{
 			m_ScoresAdded = true;
 
@@ -134,36 +240,106 @@ public:
 			{
 				if (entry.scoreRender)
 				{
-					entry.scoreRender->AddScore(entry.currentScore - entry.previousScore);
+					const int addScore =
+						entry.currentScore - entry.previousScore;
+
+					entry.scoreRender->AddScore(addScore);
 				}
 			}
 		}
 
-		const float t = m_AnimateFromPrevious
-			? std::min(std::max((m_Elapsed - revealStart) / SWAP_DURATION, 0.0f), 1.0f)
-			: 1.0f;
-		const float eased = 1.0f - (1.0f - t) * (1.0f - t) * (1.0f - t);
-		const float revealT = std::min(m_Elapsed / m_RevealDuration, 1.0f);
-		for (auto& entry : m_Entries)
+		//=============================================================
+		// 全員のスコア加算が完了したか確認
+		//=============================================================
+		if (m_ScoresAdded && m_AnimateFromPrevious && !m_SwapStarted)
 		{
-			const float y = entry.startY + (entry.targetY - entry.startY) * eased;
-			const float stagger = static_cast<float>(entry.currentRank - 1) * RANK_REVEAL_STAGGER;
-			const float rowReveal = std::min(std::max((m_Elapsed - stagger) / REVEAL_DURATION, 0.0f), 1.0f);
-			const float rowEase = 1.0f - (1.0f - rowReveal) * (1.0f - rowReveal) * (1.0f - rowReveal);
+			bool allScoresComplete = true;
 
-			if (entry.rankUI) entry.rankUI->SetPosition({ RANK_X - REVEAL_OFFSET * (1.0f - rowEase), y });
-			if (entry.playerUI) entry.playerUI->SetPosition({ PLAYER_ID_X - REVEAL_OFFSET * (1.0f - rowEase), y });
-			if (entry.scoreUI) entry.scoreUI->SetPosition({ SCORE_X - REVEAL_OFFSET * (1.0f - rowEase), y });
-			
-			if (entry.rankUI && t >= 0.5f)
+			for (const auto& entry : m_Entries)
 			{
-				entry.rankUI->SetUVFrame(static_cast<int>(entry.currentRank - 1), 4);
+				if (entry.scoreRender &&
+					entry.scoreRender->GetScore() < entry.currentScore)
+				{
+					allScoresComplete = false;
+					break;
+				}
+			}
+
+			// 全員のスコア加算が完了
+			if (allScoresComplete)
+			{
+				m_SwapStarted = true;
+				m_SwapElapsed = 0.0f;
+			}
+		}
+
+		//=============================================================
+		// スコア加算完了後に順位を入れ替える
+		//=============================================================
+		if (m_AnimateFromPrevious && m_SwapStarted)
+		{
+			m_SwapElapsed += deltaTime;
+
+			const float t = std::min(
+				m_SwapElapsed / SWAP_DURATION,
+				1.0f
+			);
+
+			// EaseOutCubic
+			const float eased =
+				1.0f - (1.0f - t) *
+				(1.0f - t) *
+				(1.0f - t);
+
+			for (auto& entry : m_Entries)
+			{
+				// 前回順位から今回順位へ移動
+				const float y =
+					entry.startY +
+					(entry.targetY - entry.startY) * eased;
+
+				if (entry.rankUI)
+				{
+					entry.rankUI->SetPosition({
+						RANK_X,
+						y
+						});
+
+					// 順位番号の画像を切り替える
+					if (t >= 0.5f)
+					{
+						entry.rankUI->SetUVFrame(
+							static_cast<int>(entry.currentRank - 1),
+							4
+						);
+					}
+				}
+
+				if (entry.playerUI)
+				{
+					entry.playerUI->SetPosition({
+						PLAYER_ID_X,
+						y
+						});
+				}
+
+				if (entry.scoreUI)
+				{
+					entry.scoreUI->SetPosition({
+						SCORE_X,
+						y
+						});
+				}
 			}
 		}
 	}
 
+	//=============================================================================
+	// 演出完了判定
+	//=============================================================================
 	bool IsPresentationComplete(void) const
 	{
+		// ランキング表示が完了していない
 		if (m_Elapsed < m_RevealDuration || !m_ScoresAdded)
 		{
 			return false;
@@ -186,6 +362,40 @@ public:
 		}
 
 		return true;
+
+		//// ランキング表示が完了していない
+		//if (m_Elapsed < m_RevealDuration)
+		//{
+		//	return false;
+		//}
+
+		//// スコア加算が開始されていない
+		//if (!m_ScoresAdded)
+		//{
+		//	return false;
+		//}
+
+		//// 全員のスコア加算が完了しているか
+		//for (const auto& entry : m_Entries)
+		//{
+		//	if (entry.scoreRender &&
+		//		entry.scoreRender->GetScore() < entry.currentScore)
+		//	{
+		//		return false;
+		//	}
+		//}
+
+		//// 2試合目以降は順位入れ替え完了まで待つ
+		//if (m_AnimateFromPrevious)
+		//{
+		//	if (!m_SwapStarted ||
+		//		m_SwapElapsed < SWAP_DURATION)
+		//	{
+		//		return false;
+		//	}
+		//}
+
+		//return true;
 	}
 
 private:
