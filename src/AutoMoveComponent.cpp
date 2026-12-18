@@ -390,7 +390,7 @@ void CAutoMoveComponent::UpdateAutoMove(float deltaTime)
 			{
 				m_CurrentMovePointPlusPlus = targetPoint + 1;
 			}
-			m_CurrentTime = m_fDeltaSpeed * deltaTime * 60.0f;
+			m_CurrentTime = m_fDeltaSpeed * deltaTime/* * 60.0f*/;
 			m_fPressCount = 0.0f;
 	m_fPressDuration = 0.0f;
 			m_HasTimingResult = false;
@@ -448,7 +448,7 @@ void CAutoMoveComponent::UpdateAutoMove(float deltaTime)
 	m_fDeltaSpeed = m_Jump ? DELTA_JUMP : m_fBasicSpeed;
 
 	// éûä‘ÇêiÇﬂÇÈ
-	m_CurrentTime += m_fDeltaSpeed * deltaTime * 60.0f;
+	m_CurrentTime += m_fDeltaSpeed * deltaTime/* * 60.0f*/;
 
 	// ê≥ãKâª
 	D3DXVec3Normalize(&direction, &direction);
