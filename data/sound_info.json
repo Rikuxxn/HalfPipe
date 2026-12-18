@@ -162,9 +162,9 @@
   {
     "label": "CHARGE",
     "filePath": "data/SE/charge.wav",
-    "loopCount": 0,
+    "loopCount": -1,
     "category": "SE",
-    "baseVolume": 0.8,
+    "baseVolume": 0.6,
     "comment": "チャージSE"
   },
   {

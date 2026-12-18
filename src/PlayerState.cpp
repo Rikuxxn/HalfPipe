@@ -205,8 +205,8 @@ void CPlayerChargeState::OnStart(CPlayer* pPlayer)
 	// 溜めモーション
 	character->PlayMotion(2, 10);
 
-	//// チャージ音の再生
-	//CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::CHARGE);
+	// チャージ音の再生
+	CManager::Instance()->GetSound()->Play(CSound::SOUND_LABEL::CHARGE);
 }
 //=============================================================================
 // 溜め状態の更新処理
@@ -265,8 +265,8 @@ void CPlayerChargeState::OnUpdate(CPlayer* pPlayer)
 //=============================================================================
 void CPlayerChargeState::OnExit(CPlayer* /*pPlayer*/)
 {
-	//// チャージ音の停止
-	//CManager::Instance()->GetSound()->StopByLabel(CSound::SOUND_LABEL::CHARGE);
+	// チャージ音の停止
+	CManager::Instance()->GetSound()->StopByLabel(CSound::SOUND_LABEL::CHARGE);
 }
 
 //=============================================================================
