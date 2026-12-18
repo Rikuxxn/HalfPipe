@@ -37,7 +37,7 @@ private:
 
 private:
     static constexpr float OFFSET_PLAYER_DISTANCE   = 20.0f;
-    static constexpr float PLAYER_EYE               = 60.0f;
+    static constexpr float PLAYER_EYE               = 70.0f;
     static constexpr float HIT_POINT                = 10.0f;
 
     float       m_fDistance;

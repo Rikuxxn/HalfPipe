@@ -17,6 +17,7 @@
 #include <comdef.h>
 #include "TimeSystem.h"
 #include "Camera.h"
+#include <thread>
 
 // OGG—pstbƒ‰ƒCƒuƒ‰ƒŠ
 #undef STB_VORBIS_HEADER_ONLY
