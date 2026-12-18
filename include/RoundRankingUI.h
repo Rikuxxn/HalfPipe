@@ -36,6 +36,8 @@ public:
 		m_Elapsed = 0.0f;
 		m_SwapElapsed = 0.0f;
 		m_SwapStarted = false;
+		m_WaitSwapStarted = false;
+		m_WaitSwapTimer = 1.5f;
 		m_AnimateFromPrevious = animateFromPrevious && !previousScores.empty();
 		m_ScoresAdded = false;
 		m_RevealDuration = 0.5f;
@@ -213,8 +215,21 @@ public:
 			// 全員のスコア加算が完了
 			if (allScoresComplete)
 			{
-				m_SwapStarted = true;
+				//m_SwapStarted = true;
+				m_WaitSwapStarted = true;
 				m_SwapElapsed = 0.0f;
+			}
+		}
+
+		// 加算が完了した後、少し待ってから順位を入れ替える
+		if (m_AnimateFromPrevious && m_WaitSwapStarted)
+		{
+			m_WaitSwapTimer -= deltaTime;
+
+			if (m_WaitSwapTimer <= 0.0f)
+			{
+				m_WaitSwapTimer = 0.0f;
+				m_SwapStarted = true;
 			}
 		}
 
@@ -418,4 +433,6 @@ private:
 	float m_RevealDuration = 0.55f;
 	float m_SwapElapsed = 0.0f;
 	bool m_SwapStarted = false;
+	bool m_WaitSwapStarted = false;
+	float m_WaitSwapTimer = 0.0f;
 };
