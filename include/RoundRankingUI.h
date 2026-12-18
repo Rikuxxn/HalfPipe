@@ -115,53 +115,6 @@ public:
 		}
 	}
 
-	//// 更新処理
-	//void Update(float deltaTime)
-	//{
-	//	if (m_Entries.empty())
-	//	{
-	//		return;
-	//	}
-
-	//	m_Elapsed += deltaTime;
-	//	const float revealStart = m_AnimateFromPrevious ? m_RevealDuration + HOLD_PREVIOUS_DURATION : m_RevealDuration;
-
-	//	if (!m_ScoresAdded && m_Elapsed >= revealStart)
-	//	{
-	//		m_ScoresAdded = true;
-
-	//		for (auto& entry : m_Entries)
-	//		{
-	//			if (entry.scoreRender)
-	//			{
-	//				entry.scoreRender->AddScore(entry.currentScore - entry.previousScore);
-	//			}
-	//		}
-	//	}
-
-	//	const float t = m_AnimateFromPrevious
-	//		? std::min(std::max((m_Elapsed - revealStart) / SWAP_DURATION, 0.0f), 1.0f)
-	//		: 1.0f;
-	//	const float eased = 1.0f - (1.0f - t) * (1.0f - t) * (1.0f - t);
-	//	const float revealT = std::min(m_Elapsed / m_RevealDuration, 1.0f);
-	//	for (auto& entry : m_Entries)
-	//	{
-	//		const float y = entry.startY + (entry.targetY - entry.startY) * eased;
-	//		const float stagger = static_cast<float>(entry.currentRank - 1) * RANK_REVEAL_STAGGER;
-	//		const float rowReveal = std::min(std::max((m_Elapsed - stagger) / REVEAL_DURATION, 0.0f), 1.0f);
-	//		const float rowEase = 1.0f - (1.0f - rowReveal) * (1.0f - rowReveal) * (1.0f - rowReveal);
-
-	//		if (entry.rankUI) entry.rankUI->SetPosition({ RANK_X - REVEAL_OFFSET * (1.0f - rowEase), y });
-	//		if (entry.playerUI) entry.playerUI->SetPosition({ PLAYER_ID_X - REVEAL_OFFSET * (1.0f - rowEase), y });
-	//		if (entry.scoreUI) entry.scoreUI->SetPosition({ SCORE_X - REVEAL_OFFSET * (1.0f - rowEase), y });
-	//		
-	//		if (entry.rankUI && t >= 0.5f)
-	//		{
-	//			entry.rankUI->SetUVFrame(static_cast<int>(entry.currentRank - 1), 4);
-	//		}
-	//	}
-	//}
-
 	//=============================================================================
 	// 更新処理
 	//=============================================================================
