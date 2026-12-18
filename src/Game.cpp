@@ -447,72 +447,6 @@ void CGame::Update(void)
 		m_RoundTransitionTimer = 2.0f; 
 	}
 	
-	//============================================================
-// Client：Serverから受信したPlayer状態を反映
-//============================================================
-	{
-		if (network && network->IsConnected())
-		{
-			auto players = FindGameObjects<CPlayer>();
-
-			for (auto player : players)
-			{
-				if (!player)
-				{
-					continue;
-				}
-
-				// 自分のPlayerは自分で操作する
-				if (player->IsLocalPlayer())
-				{
-					continue;
-				}
-
-				uint8_t playerId = player->GetPlayerId();
-
-				if (playerId >= Network::MAX_PLAYERS)
-				{
-					continue;
-				}
-
-				Network::PlayerState state{};
-
-				if (!network->GetPlayerState(playerId, state))
-				{
-					continue;
-				}
-
-				auto transform = player->GetComponent<CTransformComponent>();
-
-				if (!transform)
-				{
-					continue;
-				}
-
-				D3DXVECTOR3 position = { state.posX, state.posY,	state.posZ };
-				D3DXVECTOR3 rotation = { state.rotX, state.rotY,	state.rotZ };
-				D3DXQUATERNION  quaternion = { state.quatX, state.quatY, state.quatZ, state.quatW };
-				transform->UseQuaternion = true;
-
-				// 目標位置として保存
-				player->SetNetworkTransform(
-					position,
-					rotation,
-					quaternion
-				);
-
-				auto rigid = player->GetComponent<CRigidBodyComponent>();
-
-				if (rigid)
-				{
-					rigid->Transform();
-				}
-
-				player->UpdateNetworkMotion(state.isMoving != 0);
-			}
-		}
-	}
-
     if (m_IsRoundTransition)
 	{
         if (!m_IsRoundUIStarted)
@@ -657,6 +591,72 @@ void CGame::Update(void)
 				{
 					player->SetControlFlag(true);
 				}
+			}
+		}
+	}
+
+	//============================================================
+	// Client：Serverから受信したPlayer状態を反映
+	//============================================================
+	{
+		if (network && network->IsConnected())
+		{
+			auto players = FindGameObjects<CPlayer>();
+
+			for (auto player : players)
+			{
+				if (!player)
+				{
+					continue;
+				}
+
+				// 自分のPlayerは自分で操作する
+				if (player->IsLocalPlayer())
+				{
+					continue;
+				}
+
+				uint8_t playerId = player->GetPlayerId();
+
+				if (playerId >= Network::MAX_PLAYERS)
+				{
+					continue;
+				}
+
+				Network::PlayerState state{};
+
+				if (!network->GetPlayerState(playerId, state))
+				{
+					continue;
+				}
+
+				auto transform = player->GetComponent<CTransformComponent>();
+
+				if (!transform)
+				{
+					continue;
+				}
+
+				D3DXVECTOR3 position = { state.posX, state.posY,	state.posZ };
+				D3DXVECTOR3 rotation		= { state.rotX, state.rotY,	state.rotZ };
+				D3DXQUATERNION  quaternion	= { state.quatX, state.quatY, state.quatZ, state.quatW };
+				transform->UseQuaternion = true;
+
+				// 目標位置として保存
+				player->SetNetworkTransform(
+					position,
+					rotation,
+					quaternion
+				);
+
+				auto rigid = player->GetComponent<CRigidBodyComponent>();
+
+				if (rigid)
+				{
+					rigid->Transform();
+				}
+
+				player->UpdateNetworkMotion(state.isMoving != 0);
 			}
 		}
 	}
