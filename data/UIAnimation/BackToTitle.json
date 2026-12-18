@@ -1,0 +1,29 @@
+{
+    "animationName": "BackToTitle",
+    "animations": [],
+    "objectTag": "BackToTitle",
+    "size": {
+        "height": 0.5,
+        "width": 0.5
+    },
+    "texture": "data/TEXTURE/BackToTitle.png",
+    "transform": {
+        "alpha": 1.0,
+        "position": [
+            0.14000000059604645,
+            0.875
+        ],
+        "scale": [
+            0.46000000834465027,
+            0.14000000059604645
+        ],
+        "uvPosition": [
+            0.0,
+            0.0
+        ],
+        "uvSize": [
+            1.0,
+            1.0
+        ]
+    }
+}

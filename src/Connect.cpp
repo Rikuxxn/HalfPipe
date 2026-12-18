@@ -45,6 +45,8 @@
 #include <ParticleSizeModule.h>
 #include <ParticleColorModule.h>
 #include <DepthOfField.h>
+#include "UIAnimationManager.h"
+#include <UIFactory.h>
 
 
 
@@ -110,6 +112,32 @@ HRESULT CConnect::Init(void)
 	//auto DoF = std::make_unique<CDepthOfField>();
 	//DoF->Init();
 
+	//-----------------------------------------------------
+	// JSONに保存したUI (タイトルに戻る UI)
+	//-----------------------------------------------------
+	{
+		// UIアニメーションデータの読み込み
+		auto uiManager = CManager::Instance()->GetUIAnimationManager();
+
+		if (uiManager)
+		{
+			uiManager->Load("data/UIAnimation/BackToTitle.json");
+		}
+
+		// 登録済みのUIデータを取得
+		UIAnimationData* data = uiManager->GetData("BackToTitle");
+
+		// UI生成
+		auto uiTitleBack = CUIFactory::Create(this, *data);
+
+		// 最初は非表示
+		auto sprite = uiTitleBack->GetComponent<CSpriteRenderComponent>();
+
+		if (sprite)
+		{
+			sprite->SetIsVisible(true);
+		}
+	}
 
 	//==================================
 	// 参加 UIオブジェクトの生成
