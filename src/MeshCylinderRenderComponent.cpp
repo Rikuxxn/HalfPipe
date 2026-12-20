@@ -53,6 +53,8 @@ HRESULT CMeshCylinderRenderComponent::StartRipple(const D3DXCOLOR& color, float 
         return E_INVALIDARG;
     }
 
+    m_Inward = false;
+    m_FollowPosition.reset();
     m_RippleMesh = std::make_shared<CMeshResource>();
     if (FAILED(m_RippleMesh->CreateRippleRing(8.0f, 24.0f, 48)))
     {
@@ -83,6 +85,16 @@ HRESULT CMeshCylinderRenderComponent::StartRipple(const D3DXCOLOR& color, float 
 //=============================================================================
 // çXêVèàóù
 //=============================================================================
+HRESULT CMeshCylinderRenderComponent::StartInwardRipple(const D3DXCOLOR& color,
+    float maxRadius, float lifetime, const std::weak_ptr<D3DXVECTOR3>& position)
+{
+    const HRESULT hr = StartRipple(color, maxRadius, lifetime);
+    if (FAILED(hr)) return hr;
+    m_Inward = true;
+    m_FollowPosition = position;
+    return S_OK;
+}
+
 void CMeshCylinderRenderComponent::Update(void)
 {
     if (!m_RippleMesh || !m_pOwner)
@@ -98,6 +110,18 @@ void CMeshCylinderRenderComponent::Update(void)
         return;
     }
 
+    if (m_Inward)
+    {
+        const auto position = m_FollowPosition.lock();
+        if (!position)
+        {
+            m_pOwner->Destroy();
+            return;
+        }
+        transform->Position = *position;
+        transform->Position.y += 2.0f;
+    }
+
     m_Elapsed += timeSystem->GetDeltaTime();
     if (m_Elapsed >= m_Lifetime)
     {
@@ -107,7 +131,9 @@ void CMeshCylinderRenderComponent::Update(void)
 
     const float progress = std::min(m_Elapsed / m_Lifetime, 1.0f);
     const float expansion = 1.0f - (1.0f - progress) * (1.0f - progress);
-    const float radius = 24.0f + (m_MaxRadius - 24.0f) * expansion;
+    const float radius = m_Inward
+        ? 8.0f + (m_MaxRadius - 8.0f) * (1.0f - progress)
+        : 24.0f + (m_MaxRadius - 24.0f) * expansion;
     const float innerRadius = (std::max)(radius - 15.0f, 0.0f);
     transform->Scale = D3DXVECTOR3(1.0f, 1.0f, 1.0f);
 
@@ -119,7 +145,7 @@ void CMeshCylinderRenderComponent::Update(void)
 
     const UINT vertexCount = m_RippleMesh->GetVertexCount();
     const UINT segmentCount = vertexCount / 2 - 1;
-    const float fade = 1.0f - progress;
+    const float fade = m_Inward ? (std::min)(1.0f, (1.0f - progress) * 3.0f) : 1.0f - progress;
     for (UINT i = 0; i < vertexCount; ++i)
     {
         const UINT segment = i / 2;

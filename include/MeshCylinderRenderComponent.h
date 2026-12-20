@@ -12,6 +12,7 @@
 // インクルードファイル
 //*****************************************************************************
 #include "MeshRenderComponent.h"
+#include <memory>
 
 // 前方宣言
 class CMeshResource;
@@ -31,6 +32,8 @@ public:
     void Draw(void) override;
 
     HRESULT StartRipple(const D3DXCOLOR& color, float maxRadius, float lifetime);
+    HRESULT StartInwardRipple(const D3DXCOLOR& color, float maxRadius, float lifetime,
+        const std::weak_ptr<D3DXVECTOR3>& position);
 
 private:
     std::shared_ptr<CMeshResource> m_RippleMesh;
@@ -38,6 +41,8 @@ private:
     float m_Elapsed;
     float m_Lifetime;
     float m_MaxRadius;
+    bool m_Inward = false;
+    std::weak_ptr<D3DXVECTOR3> m_FollowPosition;
 };
 
 #endif

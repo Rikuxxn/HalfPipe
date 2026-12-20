@@ -9,6 +9,7 @@
 // インクルードファイル
 //*****************************************************************************
 #include "AimComponent.h"
+#include "MeshCylinderRenderComponent.h"
 #include "AimTargetComponent.h"
 #include "GameObject.h"
 #include "TransformComponent.h"
@@ -21,6 +22,7 @@
 #include "MathUtility.h"
 #include "CharacterComponent.h"
 #include "AutoMoveComponent.h"
+#include "TimeSystem.h"
 
 
 // 名前空間の使用
@@ -58,6 +60,7 @@ HRESULT CAimComponent::Init(void)
 {
     // エイム表示の生成
     CreateAimMarker();
+
     // 予測線の生成
     CreatePredictionLine();
 
@@ -87,6 +90,7 @@ void CAimComponent::Update(void)
 
     UpdateAimMarker();
     UpdatePredictionLine();
+    UpdateAimRipple();
 }
 
 //=============================================================================
@@ -224,13 +228,22 @@ void CAimComponent::MoveAim(const D3DXVECTOR3& moveDirection, float deltaTime)
 //=============================================================================
 void CAimComponent::VisibleAim(void)
 {
-    // 3D板ポリゴン取得
-    auto sprite = m_pAimMarker->GetComponent<C3DSpriteRenderComponent>();
+    if (!m_pAimMarker) return;
 
-    if (sprite)
+    if (!m_IsAimVisible)
     {
-        sprite->SetIsVisible(true);
+        m_IsAimVisible = true;
+        m_RippleTimer = 0.0f;
+        m_RipplePosition = std::make_shared<D3DXVECTOR3>(m_AimPosition);
     }
+
+    //// 3D板ポリゴン取得
+    //auto sprite = m_pAimMarker->GetComponent<C3DSpriteRenderComponent>();
+
+    //if (sprite)
+    //{
+    //    sprite->SetIsVisible(true);
+    //}
 
     // 予測線
     for (int nCount = 0; nCount < m_pPointObj.size(); nCount++)
@@ -259,6 +272,10 @@ void CAimComponent::VisibleAim(void)
 //=============================================================================
 void CAimComponent::InvisibleAim(void)
 {
+    m_IsAimVisible = false;
+    m_RipplePosition.reset();
+    m_RippleTimer = 0.0f;
+    if (!m_pAimMarker) return;
     // 3D板ポリゴン取得
     auto sprite = m_pAimMarker->GetComponent<C3DSpriteRenderComponent>();
 
@@ -287,6 +304,65 @@ void CAimComponent::InvisibleAim(void)
         model->SetVisible(false);
     }
 
+}
+
+//=============================================================================
+// エイム表示の生成 (リップル)
+//=============================================================================
+void CAimComponent::UpdateAimRipple(void)
+{
+    if (!m_IsAimVisible || !m_RipplePosition || !m_pOwner)
+    {
+        return;
+    }
+
+    *m_RipplePosition = m_AimPosition;
+
+    // タイムシステムの取得
+    auto time = CManager::Instance()->GetTimeSystem();
+
+    // シーンの取得
+    auto scene = m_pOwner->GetScene();
+
+    if (!time || !scene)
+    {
+        return;
+    }
+
+    m_RippleTimer -= time->GetDeltaTime();
+
+    if (m_RippleTimer > 0.0f)
+    {
+        return;
+    }
+
+    m_RippleTimer = AIM_RIPPLE_INTERVAL;
+
+    auto object = scene->CreateObject();
+
+    if (!object)
+    {
+        return;
+    }
+
+    auto transform = object->AddComponent<CTransformComponent>();
+    auto ripple = object->AddComponent<CMeshCylinderRenderComponent>();
+
+    if (!transform || !ripple)
+    {
+        object->Destroy();
+        return;
+    }
+
+    transform->Position = m_AimPosition;
+    transform->Position.y += 2.0f;
+    
+    // 外から内に小さくなる波紋
+    if (FAILED(ripple->StartInwardRipple(D3DXCOLOR(0.2f, 0.85f, 1.0f, 0.95f),
+        AIM_RIPPLE_RADIUS, AIM_RIPPLE_LIFETIME, m_RipplePosition)))
+    {
+        object->Destroy();
+    }
 }
 
 //=============================================================================
@@ -327,7 +403,7 @@ void CAimComponent::CreateAimMarker(void)
         sprite->SetTexture("data/TEXTURE/WhiteCircle.png");
         sprite->SetSize(85.0f, 85.0f);
         sprite->SetColor(D3DXCOLOR(0.0f, 0.8f, 1.0f, 1.0f));
-        sprite->SetIsVisible(true);
+        sprite->SetIsVisible(false);
     }
 
     // 初期位置
