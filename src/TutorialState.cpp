@@ -731,7 +731,7 @@ void CJumpPracticeState::OnUpdate(CTutorial* /*pTutorial*/)
 
 	int point = autoMove->GetCurrentMovePoint();
 
-	if (point == 40)
+	if (point == 39)
 	{
 		// “Š±à–¾ó‘Ô‚ÖˆÚs
 		m_pMachine->ChangeState<CThrowState>();
@@ -959,7 +959,7 @@ void CThrowPracticeState::OnStart(CTutorial* pTutorial)
 		return;
 	}
 
-	autoMove->StartAutoMove(40);
+	autoMove->StartAutoMove(39);
 
 	// ÄŠJ‚·‚é
 	CManager::Instance()->GetSound()->Resume(CSound::SOUND_LABEL::SNOWBOARD);
