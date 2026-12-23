@@ -322,8 +322,12 @@ void CManager::Update(void)
 	// ネットワーク受信
 	m_pNetworkManager->Update();
 
-	// カメラの更新
-	m_pCamera->Update();
+	// 三人称だけは、このフレームの移動が終わってから追従させる。
+	const bool updateAfterMove = m_pCamera->GetMode() == CCamera::MODE_THIRD_PERSON;
+	if (!updateAfterMove)
+	{
+		m_pCamera->Update();
+	}
 
 	// サウンドの更新
 	m_pSound->Update();
@@ -336,6 +340,11 @@ void CManager::Update(void)
 
 	// シーンマネージャーの更新
 	m_pSceneManager->Update();
+
+	if (updateAfterMove)
+	{
+		m_pCamera->Update();
+	}
 
 #ifdef _DEBUG
 	// ステージマネージャーの更新処理
